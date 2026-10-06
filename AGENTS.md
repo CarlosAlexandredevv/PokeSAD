@@ -1,0 +1,200 @@
+# AGENTS.md
+
+Guia para agentes de código (e para a equipe) trabalharem neste projeto.
+
+## Visão geral
+
+Sistema de Apoio à Decisão (SAD) para o PetProject da faculdade. Nome do projeto: **a definir** (sugestões: TeamDex, Dexcisão, CounterDex).
+
+**Decisão apoiada:** qual Pokémon escolher para completar o time de um treinador, de forma livre (modo _complementar_) ou para enfrentar um oponente (modo _oponente_).
+
+O sistema cruza dados da PokéAPI com as regras de tipos do universo Pokémon e devolve um ranking com justificativa. A decisão final é do usuário.
+
+## Stack
+
+- Next.js (App Router) + TypeScript
+- Backend: API routes do próprio Next.js (`app/api/*`)
+- Fonte de dados: PokéAPI (https://pokeapi.co), pública e sem chave
+- IA: opcional, apenas para reescrever a justificativa (nunca decide o ranking)
+
+## Comandos
+
+> Ajustar conforme o `package.json` real do projeto.
+
+```bash
+npm install           # instala dependências
+npm run dev           # servidor de desenvolvimento
+npm run build         # build de produção
+npm run lint          # lint
+npm test              # testes do motor de decisão
+npx tsx scripts/build-pool.ts   # gera data/pool.json a partir da PokéAPI
+```
+
+## Estrutura de pastas
+
+```
+app/
+  page.tsx                interface: time, modo, sliders, ranking
+  api/
+    pokemon/route.ts      GET  busca/autocomplete por nome
+    types/route.ts        GET  tabela de tipos 18 x 18
+    recommend/route.ts    POST motor de decisão (ranking + justificativas)
+    explain/route.ts      POST (opcional) justificativa reescrita por IA
+components/
+  PokemonPicker.tsx  WeightSliders.tsx  RankingList.tsx  PokemonCard.tsx
+lib/
+  pokeapi.ts              cliente da PokéAPI e cache
+  engine/
+    typeChart.ts          mult(tipoAtacante, tiposDefensor)
+    scoring.ts            s(m), ataque, defesa, stats, redundância
+    recommend.ts          ranking, desempate, time completo (guloso)
+    explain.ts            justificativas geradas por regras
+data/pool.json            Pokémon do pool (id, nome, tipos, stats, sprite)
+scripts/build-pool.ts     gera data/pool.json
+```
+
+## Modos de uso
+
+| Modo         | Entrada                                           | Saída                                                                     |
+| ------------ | ------------------------------------------------- | ------------------------------------------------------------------------- |
+| `complement` | Time com 1 a 5 Pokémon (padrão: 3)                | Top 5 candidatos para a próxima vaga e, opcionalmente, time completo de 6 |
+| `opponent`   | 1 a 6 Pokémon do oponente + time opcional (0 a 5) | Top 5 que acertam o oponente com vantagem e resistem aos tipos dele       |
+
+## Regras de negócio
+
+- **RN01** Time do usuário: 1 a 5 Pokémon (padrão 3). Com o recomendado, nunca passa de 6.
+- **RN02** Sem Pokémon repetido no time; candidatos que já estão no time são excluídos do ranking.
+- **RN03** Modo oponente: oponente com 1 a 6 Pokémon; time do usuário opcional.
+- **RN04** Cada Pokémon tem 1 ou 2 tipos, vindos da PokéAPI. A tabela de tipos (18 tipos) também.
+- **RN05** Multiplicador de um ataque = produto dos multiplicadores contra cada tipo do defensor (0, 0,5, 1 ou 2 por tipo). Resultados possíveis: 0, 0,25, 0,5, 1, 2, 4.
+- **RN06** O ataque de um Pokémon é representado pelos seus próprios tipos. Movimentos, habilidades e itens não entram.
+- **RN07** Critérios: ataque, defesa, stats base e redundância. Os três primeiros têm peso ajustável (0 a 10), normalizados para somar 1.
+- **RN08** Redundância é penalidade (peso de 0 a 0,30, padrão 0,20) para quem repete tipos do time.
+- **RN09** Desempate: maior BST (soma dos stats base); depois menor número na Pokédex.
+- **RN10** Toda recomendação traz score, componentes e **pelo menos 3 justificativas** em texto.
+- **RN11** A IA só reescreve a justificativa; não altera o ranking. O sistema funciona sem ela.
+- **RN12** Resultado determinístico: mesma entrada e mesmos pesos geram o mesmo ranking.
+- **RN13** Pool de candidatos: Pokédex 1 a 386 (gerações 1 a 3), configurável por variável de ambiente. Formas alternativas ficam de fora.
+
+## Modelo de pontuação
+
+Função de escala do multiplicador `m`:
+
+```
+s(m) = 0                      se m = 0
+s(m) = (log2(m) + 2) / 4      se m > 0
+# m:    0     0,25  0,5   1     2     4
+# s(m): 0,00  0,00  0,25  0,50  0,75  1,00
+```
+
+**Modo oponente**
+
+```
+ataque(c) = média, para cada alvo o, de: max entre tipos t de c de s(mult(t, tipos de o))
+defesa(c) = média, para cada alvo o, de: 1 - max entre tipos u de o de s(mult(u, tipos de c))
+```
+
+**Modo complementar**
+
+```
+tipo defensor "coberto" = algum membro do time tem tipo com mult >= 2 contra ele
+ataque(c) = (tipos não cobertos que c acerta com >= 2) / (tipos não cobertos)   [1 se o time cobre tudo]
+
+fraqueza crítica = tipo atacante X em que nº de membros com mult(X, membro) >= 2
+                   supera o nº dos que resistem (mult < 1)
+defesa(c) = (fraquezas críticas a que c resiste, mult < 1) / (nº de fraquezas críticas)
+            [sem fraquezas críticas: média dos 18 tipos X de 1 - s(mult(X, c))]
+```
+
+**Comuns**
+
+```
+stats(c)       = min(BST(c) / 600, 1)
+redundancia(c) = (tipos de c já presentes no time) / (nº de tipos de c)   [0 no modo oponente sem time]
+
+score(c) = 100 * (wA*ataque + wD*defesa + wS*stats - wR*redundancia)   # limitado a 0..100
+```
+
+Pesos padrão: `wA = 0,35`, `wD = 0,35`, `wS = 0,30`, `wR = 0,20`.
+
+**Time completo (guloso):** calcula o ranking, adiciona o 1º ao time, recalcula e repete até 6 Pokémon.
+
+### Casos de teste obrigatórios
+
+Cenário: modo oponente, oponente = Charizard (Fogo/Voador), sem time, pesos padrão.
+
+| Candidato                       | ataque | defesa | stats | score     |
+| ------------------------------- | ------ | ------ | ----- | --------- |
+| Golem (Pedra/Terra), BST 495    | 1,00   | 0,75   | 0,825 | **86,0**  |
+| Gyarados (Água/Voador), BST 540 | 0,75   | 0,50   | 0,900 | **70,75** |
+
+Os testes de `lib/engine` devem reproduzir esses valores.
+
+## Contrato da API de recomendação
+
+```jsonc
+// POST /api/recommend
+{
+  "mode": "complement",            // ou "opponent"
+  "team": [6, 9, 25],              // ids da Pokédex
+  "opponent": [],                  // usado no modo "opponent"
+  "weights": { "attack": 5, "defense": 5, "stats": 4, "redundancy": 0.2 },
+  "limit": 5
+}
+
+// 200 OK
+{
+  "ranking": [
+    { "id": 76, "name": "golem", "score": 86.0,
+      "components": { "attack": 1.0, "defense": 0.75, "stats": 0.825, "redundancy": 0 },
+      "reasons": ["...", "...", "..."] }
+  ]
+}
+```
+
+## Dados e PokéAPI
+
+- `GET /api/v2/type/{nome}`: `damage_relations` monta a tabela 18 x 18 (`double_damage_to` = 2, `half_damage_to` = 0,5, `no_damage_to` = 0, o resto = 1).
+- `GET /api/v2/pokemon/{id}`: tipos, stats e sprites.
+- `GET /api/v2/pokemon?limit=386`: lista de nomes para o autocomplete.
+- **Não chamar a PokéAPI em tempo de execução para montar o ranking.** Usar `data/pool.json`, gerado por `scripts/build-pool.ts`.
+
+### Sprites (ordem de fallback)
+
+1. `sprites.other.showdown.front_default` (GIF animado), usado nos cards do ranking
+2. `sprites.other["official-artwork"].front_default`, usado na tela de detalhes
+3. `sprites.front_default`
+
+Guardar apenas a URL no pool; não baixar os arquivos. Avatar de treinador (opcional): PNG do Pokémon Showdown, de preferência copiado para `public/trainers/`, com animação de idle em CSS (`image-rendering: pixelated`).
+
+## Convenções de código
+
+- TypeScript em modo estrito; sem `any` no motor de decisão.
+- `lib/engine` contém **funções puras**, sem I/O, sem `fetch`, sem acesso a `process.env`.
+- Qualquer mudança em fórmula, peso padrão ou regra de negócio deve atualizar este arquivo e os testes no mesmo commit.
+- Comentários e textos de interface em português do Brasil; identificadores de código em inglês.
+- A interface recalcula o ranking ao mexer nos sliders, sem recarregar a página.
+- Interface responsiva (utilizável no celular).
+
+## Segurança
+
+- Chave de IA (se existir) apenas em variável de ambiente no servidor; nunca no cliente nem no repositório.
+- Não versionar `.env*`.
+
+## Fora do escopo (não implementar)
+
+- Movimentos específicos, habilidades, itens, naturezas, níveis, EVs e IVs
+- Evoluções e formas alternativas (regionais, megas, Gigantamax)
+- Moveset real do oponente (ele é representado só pelos tipos)
+- Mecânicas de batalha em turnos (ordem, clima, terreno, status)
+
+Essas decisões são premissas do modelo e devem ser apresentadas assim.
+
+## Critérios de aceite
+
+- Com um time de 3 Pokémon, o modo complementar devolve 5 candidatos sem repetir os do time.
+- Mexer em um slider reordena o ranking sem recarregar a página.
+- Toda recomendação traz score, componentes e pelo menos 3 justificativas.
+- Mesma entrada e mesmos pesos produzem sempre o mesmo resultado.
+- O app funciona com a IA desligada.
+- Recomendação em até 1 segundo com o pool em cache.
