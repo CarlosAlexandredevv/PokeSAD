@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/8bit/button";
 import { TrainerPicker } from "@/components/trainer-picker";
 import { TrainerSprite } from "@/components/trainer-sprite";
@@ -13,7 +14,7 @@ export function GoogleSignIn() {
   const [busy, setBusy] = useState(false);
 
   if (isPending) {
-    return <p className="text-sm text-muted-foreground">Carregando sessão…</p>;
+    return <p className="text-xs retro text-muted-foreground animate-pulse">Carregando sessão…</p>;
   }
 
   if (session) {
@@ -25,14 +26,22 @@ export function GoogleSignIn() {
     }
 
     return (
-      <div className="flex flex-col items-center gap-4">
+      <div className="flex flex-col items-center gap-4 w-full">
         <TrainerSprite trainer={trainer} />
-        <p className="text-sm">
-          Olá, <span className="font-medium">{session.user.name}</span>
-          <br />
-          <span className="text-muted-foreground">Treinador {trainer.name}</span>
-        </p>
-        <Button type="button" onClick={() => void authClient.signOut()}>
+        <div className="text-center space-y-1">
+          <p className="text-sm font-medium">
+            Olá, <span className="text-primary font-bold">{session.user.name}</span>
+          </p>
+          <p className="text-xs text-muted-foreground retro">
+            Treinador {trainer.name}
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-2"
+          onClick={() => void authClient.signOut()}
+        >
           Sair
         </Button>
       </div>
@@ -40,10 +49,11 @@ export function GoogleSignIn() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-col items-center gap-4 w-full">
       <Button
         type="button"
         disabled={busy}
+        className="w-full max-w-xs py-5 text-xs flex items-center justify-center gap-3 cursor-pointer"
         onClick={() => {
           setBusy(true);
           setError(null);
@@ -60,15 +70,17 @@ export function GoogleSignIn() {
             });
         }}
       >
-        <img
+        <Image
           src="/google-8bit.svg"
-          alt=""
+          alt="Google logo"
+          width={24}
+          height={24}
           aria-hidden
-          className="size-6 [image-rendering:pixelated]"
+          className="size-6 pixelated"
         />
-        Entrar com Google
+        {busy ? "Entrando..." : "Entrar com Google"}
       </Button>
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p className="text-xs text-destructive text-center">{error}</p> : null}
     </div>
   );
 }
