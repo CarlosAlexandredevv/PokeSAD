@@ -13,7 +13,8 @@ O sistema cruza dados da PokéAPI com as regras de tipos do universo Pokémon e 
 ## Stack
 
 - Next.js (App Router) + TypeScript
-- Backend: API routes do próprio Next.js (`app/api/*`)
+- Mutações de dados do usuário: Server Actions em `src/actions/<feature>/<ação>.ts` (ex.: `src/actions/trainer/choose.ts`). Tratar a action como entrada não confiável: sessão, validação e retorno só do que a UI precisa.
+- Route Handlers (`app/api/*`) só quando o cliente é HTTP de fora do app (auth do Better Auth) ou o contrato já é uma rota (recomendação, PokéAPI interna).
 - Fonte de dados: PokéAPI (https://pokeapi.co), pública e sem chave
 - IA: opcional, apenas para reescrever a justificativa (nunca decide o ranking)
 
@@ -174,6 +175,7 @@ Guardar apenas a URL no pool; não baixar os arquivos. Avatar de treinador (opci
 - Qualquer mudança em fórmula, peso padrão ou regra de negócio deve atualizar este arquivo e os testes no mesmo commit.
 - Comentários e textos de interface em português do Brasil; identificadores de código em inglês.
 - A interface recalcula o ranking ao mexer nos sliders, sem recarregar a página.
+- Gravação no servidor (ex.: treinador escolhido) passa por Server Action chamada com `startTransition`, não por `fetch` para uma rota própria.
 - Interface responsiva (utilizável no celular).
 
 ## Segurança

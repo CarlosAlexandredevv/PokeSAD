@@ -108,10 +108,12 @@ O usuário escolhe uma das duas opções:
 | Identificador da conta Google | Reconhecer o usuário nos acessos seguintes      |
 | Treinador escolhido           | Pular a etapa de escolha após o primeiro acesso |
 
+## Decisões de produto (treinador)
+
+- **Persistência:** campo `trainer` no usuário (PostgreSQL via Prisma), sincronizado entre aparelhos.
+- **Catálogo:** Red, Blue, Leaf, Ethan, Lyra, Brendan, May, Lucas, Dawn, Cynthia, N e Leon — PNGs do Pokémon Showdown em `public/trainers/` (um quadro de 80×80 cada).
+- **Trocar depois:** fora do escopo; a escolha é única no primeiro acesso.
+
 ## Pontos em aberto
 
-- **Onde guardar o treinador:** banco de dados (vale entre aparelhos) ou `localStorage` (mais simples, mas se perde ao trocar de aparelho).
-- **Fonte dos sprites de treinador 2D:** ainda não definida. O Pokémon Showdown publica PNGs de avatares; o ideal é copiar alguns para `public/trainers/` no projeto.
-- **Trocar de treinador depois:** não definido se o usuário poderá fazer isso.
 - **Nome do projeto:** a definir.
-  ''

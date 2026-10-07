@@ -1,11 +1,14 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Button } from '@/components/ui/8bit/button';
-import { authClient } from '@/lib/auth-client';
+import { useState } from "react";
+import { Button } from "@/components/ui/8bit/button";
+import { TrainerPicker } from "@/components/trainer-picker";
+import { TrainerSprite } from "@/components/trainer-sprite";
+import { authClient } from "@/lib/auth-client";
+import { getTrainer } from "@/lib/trainers";
 
 export function GoogleSignIn() {
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending, refetch } = authClient.useSession();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -14,10 +17,20 @@ export function GoogleSignIn() {
   }
 
   if (session) {
+    const trainerId = session.user.trainer;
+    const trainer = trainerId ? getTrainer(trainerId) : undefined;
+
+    if (!trainerId || !trainer) {
+      return <TrainerPicker onChosen={() => void refetch()} />;
+    }
+
     return (
       <div className="flex flex-col items-center gap-4">
+        <TrainerSprite trainer={trainer} />
         <p className="text-sm">
           Olá, <span className="font-medium">{session.user.name}</span>
+          <br />
+          <span className="text-muted-foreground">Treinador {trainer.name}</span>
         </p>
         <Button type="button" onClick={() => void authClient.signOut()}>
           Sair
@@ -36,12 +49,12 @@ export function GoogleSignIn() {
           setError(null);
           void authClient.signIn
             .social({
-              provider: 'google',
-              callbackURL: '/',
+              provider: "google",
+              callbackURL: "/",
             })
             .then((result) => {
               if (result.error) {
-                setError('Não foi possível entrar com o Google.');
+                setError("Não foi possível entrar com o Google.");
                 setBusy(false);
               }
             });
