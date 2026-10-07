@@ -1,0 +1,61 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { chooseTrainer } from "@/actions/trainer/choose";
+import { Button } from "@/components/ui/8bit/button";
+import { TrainerSprite } from "@/components/trainer-sprite";
+import { TRAINERS, type TrainerId } from "@/lib/trainers";
+
+type TrainerPickerProps = {
+  onChosen: () => void;
+};
+
+export function TrainerPicker({ onChosen }: TrainerPickerProps) {
+  const [busyId, setBusyId] = useState<TrainerId | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+
+  function choose(id: TrainerId) {
+    setBusyId(id);
+    setError(null);
+    startTransition(async () => {
+      try {
+        const result = await chooseTrainer(id);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        onChosen();
+      } catch {
+        setError("Não foi possível salvar o treinador.");
+      } finally {
+        setBusyId(null);
+      }
+    });
+  }
+
+  return (
+    <div className="flex w-full max-w-md flex-col items-center gap-4">
+      <p className="text-sm text-muted-foreground">
+        Escolha seu treinador para começar.
+      </p>
+      <ul className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3">
+        {TRAINERS.map((trainer) => (
+          <li key={trainer.id}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busyId !== null}
+              className="flex h-auto w-full flex-col items-center gap-2 py-3"
+              onClick={() => void choose(trainer.id)}
+            >
+              <TrainerSprite trainer={trainer} />
+              <span className="text-xs">{trainer.name}</span>
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+    </div>
+  );
+}

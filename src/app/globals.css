@@ -144,3 +144,13 @@
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
+
+@keyframes trainer-idle {
+  to {
+    background-position: var(--trainer-shift) 0;
+  }
+}
+
+.animate-trainer-idle {
+  animation: trainer-idle 0.8s steps(4) infinite;
+}
