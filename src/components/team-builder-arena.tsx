@@ -323,9 +323,9 @@ export function TeamBuilderArena({
         </div>
 
         {/* LEFT / TAB 1: Equipe Aliada (Blue Team) */}
-        <div className={`${activeTab === "ally" ? "block" : "hidden lg:block"}`}>
-          <Card className="border-4 border-blue-600 shadow-xl bg-card">
-            <CardHeader className="flex flex-row items-center justify-between pb-3 bg-blue-600/10 border-b-2 border-blue-600/30">
+        <div className={`${activeTab === "ally" ? "block" : "hidden lg:block"} h-full`}>
+          <Card className="h-full border-4 border-blue-600 shadow-xl bg-card">
+            <CardHeader className="flex flex-row items-center justify-between min-h-20 pb-3 bg-blue-600/10 border-b-2 border-blue-600/30">
               <div className="flex items-center gap-2">
                 <span className="size-3 bg-blue-600 inline-block" />
                 <CardTitle className="text-xs sm:text-base retro text-blue-600 dark:text-blue-400">
@@ -368,14 +368,14 @@ export function TeamBuilderArena({
                       <Trash2 className="size-3.5" />
                     </button>
 
-                    <div className="size-14 sm:size-16 flex items-center justify-center my-1">
+                    <div className="size-14 sm:size-16 shrink-0 overflow-hidden flex items-center justify-center my-1">
                       <Image
                         src={pokemon.sprite}
                         alt={pokemon.name}
                         width={56}
                         height={56}
                         unoptimized
-                        className="pixelated drop-shadow hover:scale-110 transition-transform"
+                        className="pixelated size-full object-contain drop-shadow hover:scale-110 transition-transform"
                       />
                     </div>
 
@@ -430,9 +430,9 @@ export function TeamBuilderArena({
         </div>
 
         {/* RIGHT / TAB 2: Equipe Inimiga (Red Team) */}
-        <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"}`}>
-          <Card className="border-4 border-red-600 shadow-xl bg-card">
-            <CardHeader className="flex flex-row items-center justify-between pb-3 bg-red-600/10 border-b-2 border-red-600/30">
+        <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"} h-full`}>
+          <Card className="h-full border-4 border-red-600 shadow-xl bg-card">
+            <CardHeader className="flex flex-row items-center justify-between min-h-20 pb-3 bg-red-600/10 border-b-2 border-red-600/30">
               <div className="flex items-center gap-2">
                 <span className="size-3 bg-red-600 inline-block" />
                 <CardTitle className="text-xs sm:text-base retro text-red-600 dark:text-red-400">
@@ -475,14 +475,14 @@ export function TeamBuilderArena({
                       <Trash2 className="size-3.5" />
                     </button>
 
-                    <div className="size-14 sm:size-16 flex items-center justify-center my-1">
+                    <div className="size-14 sm:size-16 shrink-0 overflow-hidden flex items-center justify-center my-1">
                       <Image
                         src={pokemon.sprite}
                         alt={pokemon.name}
                         width={56}
                         height={56}
                         unoptimized
-                        className="pixelated drop-shadow hover:scale-110 transition-transform"
+                        className="pixelated size-full object-contain drop-shadow hover:scale-110 transition-transform"
                       />
                     </div>
 

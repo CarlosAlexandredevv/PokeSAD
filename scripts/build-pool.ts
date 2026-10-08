@@ -24,57 +24,70 @@ export type PoolPokemon = {
   spriteArtwork?: string;
 };
 
+function delay(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function fetchJson<T>(url: string): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) return (await res.json()) as T;
+      lastError = new Error(`HTTP ${res.status} em ${url}`);
+      if (res.status !== 429 && res.status < 500) break;
+    } catch (err) {
+      lastError = err;
+    }
+    if (attempt < 5) await delay(500 * attempt);
+  }
+  throw lastError;
+}
+
+function toPoolPokemon(data: PokeApiPokemon): PoolPokemon {
+  const sprite =
+    data.sprites.other?.showdown?.front_default ||
+    data.sprites.other?.["official-artwork"]?.front_default ||
+    data.sprites.front_default ||
+    `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${data.id}.png`;
+
+  return {
+    id: data.id,
+    name: data.name,
+    types: data.types.map((t) => t.type.name),
+    bst: data.stats.reduce((acc, s) => acc + s.base_stat, 0),
+    sprite,
+    spriteArtwork:
+      data.sprites.other?.["official-artwork"]?.front_default ||
+      data.sprites.front_default ||
+      sprite,
+  };
+}
+
 async function buildPool() {
-  console.log("Fetching Gen 1-3 Pokemon pool (1 to 386)...");
+  const { count: limit } = await fetchJson<{ count: number }>(
+    "https://pokeapi.co/api/v2/pokemon-species?limit=1"
+  );
+  console.log(`Fetching national dex (1 to ${limit}). Alternate forms stay out.`);
   const pool: PoolPokemon[] = [];
-  const limit = 386;
-  const batchSize = 25;
+  const batchSize = 20;
 
   for (let i = 1; i <= limit; i += batchSize) {
     const end = Math.min(i + batchSize - 1, limit);
-    const promises: Promise<PoolPokemon | null>[] = [];
-
-    for (let id = i; id <= end; id++) {
-      promises.push(
-        fetch(`https://pokeapi.co/api/v2/pokemon/${id}`)
-          .then((res) => {
-            if (!res.ok) throw new Error(`Failed to fetch #${id}`);
-            return res.json() as Promise<PokeApiPokemon>;
-          })
-          .then((data) => {
-            const types = data.types.map((t) => t.type.name);
-            const bst = data.stats.reduce((acc, s) => acc + s.base_stat, 0);
-            const sprite =
-              data.sprites.other?.showdown?.front_default ||
-              data.sprites.other?.["official-artwork"]?.front_default ||
-              data.sprites.front_default ||
-              `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
-            const spriteArtwork =
-              data.sprites.other?.["official-artwork"]?.front_default ||
-              data.sprites.front_default ||
-              sprite;
-
-            return {
-              id: data.id,
-              name: data.name,
-              types,
-              bst,
-              sprite,
-              spriteArtwork,
-            };
-          })
-          .catch((err) => {
-            console.error(`Error fetching #${id}:`, err);
-            return null;
-          })
-      );
-    }
-
-    const results = await Promise.all(promises);
-    for (const r of results) {
-      if (r) pool.push(r);
-    }
+    const batch = await Promise.all(
+      Array.from({ length: end - i + 1 }, (_, offset) =>
+        fetchJson<PokeApiPokemon>(
+          `https://pokeapi.co/api/v2/pokemon/${i + offset}`
+        ).then(toPoolPokemon)
+      )
+    );
+    pool.push(...batch);
     console.log(`Fetched ${pool.length}/${limit} Pokemon...`);
+    if (end < limit) await delay(200);
+  }
+
+  if (pool.length !== limit) {
+    throw new Error(`Pool incompleto: ${pool.length}/${limit}. Arquivo não foi gravado.`);
   }
 
   const outDir = path.join(process.cwd(), "data");

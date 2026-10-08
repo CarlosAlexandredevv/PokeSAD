@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type UIEvent } from "react";
 import Image from "next/image";
 import { Search, X, Sparkles } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
 import { POKEMON_POOL, type Pokemon } from "@/lib/pokemon-pool";
 import { TYPE_COLORS } from "@/lib/pokemon-types";
 import { playRetroHopSound, playRetroSelectSound } from "@/lib/sound-effects";
+
+const PAGE = 40;
 
 type PokemonSearchModalProps = {
   isOpen: boolean;
@@ -27,6 +29,14 @@ export function PokemonSearchModal({
 }: PokemonSearchModalProps) {
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(PAGE);
+  const listRef = useRef<HTMLDivElement>(null);
+  const scope = isOpen ? `${query}|${selectedType ?? ""}` : "";
+  const [scopeKey, setScopeKey] = useState(scope);
+  if (scopeKey !== scope) {
+    setScopeKey(scope);
+    setVisibleCount(PAGE);
+  }
 
   const filtered = useMemo(() => {
     let list = POKEMON_POOL.filter((p) => !excludeIds.includes(p.id));
@@ -49,14 +59,27 @@ export function PokemonSearchModal({
       list = list.filter((p) => p.types.includes(selectedType));
     }
 
-    return list.slice(0, 80);
+    return list;
   }, [query, selectedType, excludeIds]);
+
+  const shown = filtered.slice(0, visibleCount);
+
+  useLayoutEffect(() => {
+    listRef.current?.scrollTo(0, 0);
+  }, [scope]);
+
+  function loadMore(event: UIEvent<HTMLDivElement>) {
+    const el = event.currentTarget;
+    if (visibleCount >= filtered.length) return;
+    if (el.scrollTop + el.clientHeight < el.scrollHeight - 240) return;
+    setVisibleCount((count) => Math.min(count + PAGE, filtered.length));
+  }
 
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-background/80 backdrop-blur-sm animate-in fade-in">
-      <Card className="w-full max-w-3xl h-[92vh] sm:h-auto sm:max-h-[85vh] flex flex-col shadow-2xl bg-card border-t-4 sm:border-4 border-foreground rounded-none sm:rounded-none">
+      <Card className="w-full max-w-3xl h-[92vh] sm:h-[85vh] flex flex-col shadow-2xl bg-card border-t-4 sm:border-4 border-foreground rounded-none sm:rounded-none">
         {/* Header */}
         <CardHeader className="flex flex-row items-center justify-between p-3 sm:p-4 border-b-2 border-border shrink-0">
           <div className="flex items-center gap-2 min-w-0">
@@ -82,7 +105,7 @@ export function PokemonSearchModal({
         </CardHeader>
 
         {/* Content */}
-        <CardContent className="flex flex-col gap-3 p-3 sm:p-4 overflow-hidden flex-1">
+        <CardContent className="flex flex-col gap-3 p-3 sm:p-4 overflow-hidden flex-1 min-h-0">
           {/* Search Input */}
           <div className="relative flex items-center shrink-0">
             <Search className="absolute left-3 size-4 text-muted-foreground pointer-events-none" />
@@ -141,14 +164,18 @@ export function PokemonSearchModal({
           </div>
 
           {/* Pokemon Grid Results (Mobile: 2 cols, Desktop: 4 cols) */}
-          <div className="flex-1 overflow-y-auto pr-1">
+          <div
+            ref={listRef}
+            onScroll={loadMore}
+            className="flex-1 min-h-0 overflow-y-auto pr-1"
+          >
             {filtered.length === 0 ? (
               <div className="py-16 text-center text-xs retro text-muted-foreground">
-                Nenhum Pokémon encontrado no pool Gen 1-3.
+                Nenhum Pokémon encontrado.
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                {filtered.map((pokemon) => (
+                {shown.map((pokemon) => (
                   <button
                     key={pokemon.id}
                     type="button"
@@ -164,14 +191,15 @@ export function PokemonSearchModal({
                       <span className="opacity-70">BST {pokemon.bst}</span>
                     </div>
 
-                    <div className="size-14 sm:size-16 flex items-center justify-center relative my-0.5">
+                    <div className="size-14 sm:size-16 shrink-0 overflow-hidden flex items-center justify-center my-0.5">
                       <Image
                         src={pokemon.sprite}
                         alt={pokemon.name}
                         width={56}
                         height={56}
                         unoptimized
-                        className="pixelated drop-shadow group-hover:scale-110 transition-transform"
+                        loading="lazy"
+                        className="pixelated size-full object-contain drop-shadow group-hover:scale-110 transition-transform"
                       />
                     </div>
 
