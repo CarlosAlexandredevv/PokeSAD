@@ -1,15 +1,53 @@
-import { GoogleSignIn } from "@/components/google-sign-in";
+import Image from "next/image";
+import { PokeSadApp } from "@/components/pokesad-app";
+import { RetroBgmPlayer } from "@/components/retro-bgm-player";
 
 export default function Home() {
   return (
-    <main className="flex flex-1 items-center justify-center px-6 py-16">
-      <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
-        <h1 className="retro text-lg">PokeSAD</h1>
-        <p className="max-w-sm text-sm leading-6 text-muted-foreground">
-          Entre com sua conta Google para montar o time.
-        </p>
-        <GoogleSignIn />
+    <main className="relative flex flex-1 items-center justify-center min-h-screen px-3 py-6 sm:p-8 bg-pokemon-pattern overflow-x-hidden">
+      {/* 8-bit Retro Music Player (HUD) */}
+      <RetroBgmPlayer />
+
+      {/* Background pixel Pokéballs */}
+      <div className="absolute top-4 left-4 sm:top-10 sm:left-10 opacity-20 pointer-events-none select-none animate-pulse">
+        <Image
+          src="/pokeball-pixel.svg"
+          alt=""
+          width={64}
+          height={64}
+          className="pixelated size-12 sm:size-20 -rotate-12"
+        />
       </div>
+      <div className="absolute bottom-6 right-4 sm:bottom-12 sm:right-12 opacity-20 pointer-events-none select-none animate-pulse delay-500">
+        <Image
+          src="/pokeball-pixel.svg"
+          alt=""
+          width={80}
+          height={80}
+          className="pixelated size-14 sm:size-24 rotate-12"
+        />
+      </div>
+      <div className="absolute top-8 right-6 sm:top-1/4 sm:right-16 opacity-15 pointer-events-none select-none">
+        <Image
+          src="/pokeball-pixel.svg"
+          alt=""
+          width={48}
+          height={48}
+          className="pixelated size-8 sm:size-14 -rotate-45"
+        />
+      </div>
+      <div className="absolute bottom-8 left-6 sm:bottom-1/3 sm:left-16 opacity-15 pointer-events-none select-none">
+        <Image
+          src="/pokeball-pixel.svg"
+          alt=""
+          width={48}
+          height={48}
+          className="pixelated size-8 sm:size-14 rotate-45"
+        />
+      </div>
+
+      {/* PokeSAD Application Controller */}
+      <PokeSadApp />
     </main>
   );
 }

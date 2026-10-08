@@ -4,6 +4,7 @@ import type { ButtonHTMLAttributes, Ref } from "react";
 
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { playRetroSelectSound } from "@/lib/sound-effects";
 
 export const buttonVariants = cva("", {
   variants: {
@@ -99,13 +100,20 @@ function Button({
   font,
   size,
   variant,
+  onClick,
   ...props
 }: BitButtonProps) {
   const decorations = <ButtonDecorations size={size} variant={variant} />;
 
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    playRetroSelectSound();
+    onClick?.(e);
+  };
+
   return (
     <ShadcnButton
       {...props}
+      onClick={handleClick}
       className={cn(
         "rounded-none active:translate-y-1 transition-transform relative inline-flex items-center justify-center gap-1.5 border-none",
         size === "icon" && "mx-1 my-0",
@@ -122,3 +130,4 @@ function Button({
 }
 
 export { Button };
+

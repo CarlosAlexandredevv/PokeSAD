@@ -5,6 +5,7 @@ import { chooseTrainer } from "@/actions/trainer/choose";
 import { Button } from "@/components/ui/8bit/button";
 import { TrainerSprite } from "@/components/trainer-sprite";
 import { TRAINERS, type TrainerId } from "@/lib/trainers";
+import { playRetroConfirmSound } from "@/lib/sound-effects";
 
 type TrainerPickerProps = {
   onChosen: () => void;
@@ -16,6 +17,7 @@ export function TrainerPicker({ onChosen }: TrainerPickerProps) {
   const [, startTransition] = useTransition();
 
   function choose(id: TrainerId) {
+    playRetroConfirmSound();
     setBusyId(id);
     setError(null);
     startTransition(async () => {
@@ -46,11 +48,13 @@ export function TrainerPicker({ onChosen }: TrainerPickerProps) {
               type="button"
               variant="outline"
               disabled={busyId !== null}
-              className="flex h-auto w-full flex-col items-center gap-2 py-3"
+              className="flex h-auto w-full flex-col items-center gap-2 py-3 cursor-pointer"
               onClick={() => void choose(trainer.id)}
             >
-              <TrainerSprite trainer={trainer} />
-              <span className="text-xs">{trainer.name}</span>
+              <div className="size-16 flex items-center justify-center overflow-hidden">
+                <TrainerSprite trainer={trainer} scale={0.75} />
+              </div>
+              <span className="text-xs retro">{trainer.name}</span>
             </Button>
           </li>
         ))}
