@@ -1,6 +1,17 @@
-"use client";
-
 // Web Audio API Retro 8-bit Sound Effects Engine
+// Ausente ou diferente de "1" = desligado.
+
+export const SFX_COOKIE = "pokesad-sfx";
+export const BGM_COOKIE = "pokesad-bgm";
+
+export function soundCookieEnabled(name: string): boolean {
+  if (typeof document === "undefined") return false;
+  return document.cookie.split("; ").includes(`${name}=1`);
+}
+
+export function writeSoundCookie(name: string, enabled: boolean) {
+  document.cookie = `${name}=${enabled ? "1" : "0"}; Path=/; Max-Age=31536000; SameSite=Lax`;
+}
 
 let audioCtx: AudioContext | null = null;
 
@@ -20,6 +31,7 @@ function getAudioContext(): AudioContext | null {
  * Classic Game Boy / Pokemon Menu Selection "Bip-Bip" sound
  */
 export function playRetroSelectSound() {
+  if (!soundCookieEnabled(SFX_COOKIE)) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -51,6 +63,7 @@ export function playRetroSelectSound() {
  * Classic Pokemon Battle / Character Selection Confirm Fanfare
  */
 export function playRetroConfirmSound() {
+  if (!soundCookieEnabled(SFX_COOKIE)) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -82,6 +95,7 @@ export function playRetroConfirmSound() {
  * Pokemon Cry / Hop Chirp Sound Effect
  */
 export function playRetroHopSound() {
+  if (!soundCookieEnabled(SFX_COOKIE)) return;
   try {
     const ctx = getAudioContext();
     if (!ctx) return;

@@ -1,12 +1,27 @@
+import { Suspense } from "react";
 import Image from "next/image";
+import { cookies } from "next/headers";
 import { PokeSadApp } from "@/components/pokesad-app";
 import { RetroBgmPlayer } from "@/components/retro-bgm-player";
+import { BGM_COOKIE, SFX_COOKIE } from "@/lib/sound-effects";
+
+async function SoundHud() {
+  const jar = await cookies();
+  return (
+    <RetroBgmPlayer
+      sfxOn={jar.get(SFX_COOKIE)?.value === "1"}
+      bgmOn={jar.get(BGM_COOKIE)?.value === "1"}
+    />
+  );
+}
 
 export default function Home() {
   return (
     <main className="relative flex flex-1 items-center justify-center min-h-screen px-3 py-6 sm:p-8 bg-pokemon-pattern overflow-x-hidden">
       {/* 8-bit Retro Music Player (HUD) */}
-      <RetroBgmPlayer />
+      <Suspense fallback={<RetroBgmPlayer sfxOn={false} bgmOn={false} />}>
+        <SoundHud />
+      </Suspense>
 
       {/* Background pixel Pokéballs */}
       <div className="absolute top-4 left-4 sm:top-10 sm:left-10 opacity-20 pointer-events-none select-none animate-pulse">
