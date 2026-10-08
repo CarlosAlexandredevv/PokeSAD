@@ -113,11 +113,11 @@ export function TeamBuilderArena({
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto flex flex-col gap-4 sm:gap-6 p-2 sm:p-6 pb-28 sm:pb-12 animate-in fade-in duration-300">
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-3 overflow-y-auto px-2 pt-2 pb-24 sm:gap-4 sm:px-3 sm:pt-3 sm:pb-3 lg:overflow-hidden animate-in fade-in duration-300">
       {/* Top Trainer Header Bar (Mobile Optimized) */}
-      <header className="flex items-center justify-between gap-2 p-3 sm:p-4 bg-card border-4 border-foreground shadow-xl">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-4 border-foreground bg-card p-2 shadow-xl sm:p-3">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div className="bg-background border-2 border-foreground size-12 sm:size-16 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
+          <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden border-2 border-foreground bg-background shadow-md sm:size-14">
             <TrainerSprite trainer={trainer} scale={0.65} />
           </div>
           <div className="min-w-0">
@@ -150,13 +150,13 @@ export function TeamBuilderArena({
       </header>
 
       {/* Main Mode / Question Selector */}
-      <div className="text-center flex flex-col items-center gap-2 sm:gap-3 px-1">
+      <div className="flex shrink-0 flex-col items-center gap-2 px-1 text-center sm:gap-2.5">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-primary text-primary-foreground text-[9px] sm:text-[10px] retro border-2 border-foreground shadow-md">
           <Sparkles className="size-3 text-yellow-400" />
           <span>PASSO 1: MONTE OS TIMES</span>
         </div>
 
-        <h1 className="text-sm sm:text-2xl retro tracking-wide text-foreground max-w-2xl leading-relaxed">
+        <h1 className="max-w-2xl text-sm leading-tight! tracking-wide text-foreground retro sm:text-xl">
           ESCOLHA SEU TIME E A EQUIPE INIMIGA
         </h1>
 
@@ -194,7 +194,7 @@ export function TeamBuilderArena({
       </div>
 
       {/* Mobile Mini-Stadium Matchup Deck (Visible on Mobile Screens) */}
-      <div className="flex lg:hidden flex-col bg-card border-4 border-foreground p-3 shadow-lg gap-2">
+      <div className="flex shrink-0 flex-col gap-2 border-4 border-foreground bg-card p-3 shadow-lg lg:hidden">
         <div className="flex items-center justify-between text-[9px] retro text-muted-foreground">
           <span className="text-blue-600 font-bold">AZUL ({allyTeam.length}/6)</span>
           <span className="font-bold text-foreground">ARENA DE BATALHA</span>
@@ -314,7 +314,7 @@ export function TeamBuilderArena({
       </div>
 
       {/* Arena Grid (Tabs on Mobile, Dual-Column Split on Desktop) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 relative">
+      <div className="relative grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-2 lg:gap-6">
         {/* Central VS Badge (Desktop) */}
         <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 items-center justify-center pointer-events-none">
           <div className="size-12 bg-foreground text-background border-4 border-background font-black text-sm retro flex items-center justify-center shadow-2xl rotate-12">
@@ -323,9 +323,9 @@ export function TeamBuilderArena({
         </div>
 
         {/* LEFT / TAB 1: Equipe Aliada (Blue Team) */}
-        <div className={`${activeTab === "ally" ? "block" : "hidden lg:block"} h-full`}>
-          <Card className="h-full border-4 border-blue-600 shadow-xl bg-card">
-            <CardHeader className="flex flex-row items-center justify-between min-h-20 pb-3 bg-blue-600/10 border-b-2 border-blue-600/30">
+        <div className={`${activeTab === "ally" ? "block" : "hidden lg:block"} h-full min-h-0`}>
+          <Card className="flex h-full min-h-0 flex-col overflow-hidden border-4 border-blue-600 bg-card shadow-xl">
+            <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b-2 border-blue-600/30 bg-blue-600/10 py-2 sm:py-3">
               <div className="flex items-center gap-2">
                 <span className="size-3 bg-blue-600 inline-block" />
                 <CardTitle className="text-xs sm:text-base retro text-blue-600 dark:text-blue-400">
@@ -348,13 +348,13 @@ export function TeamBuilderArena({
               </div>
             </CardHeader>
 
-            <CardContent className="p-3 sm:p-4 flex flex-col gap-3">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            <CardContent className="flex min-h-0 flex-1 flex-col gap-2 p-3 sm:p-4">
+              <div className="grid h-full min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-2 sm:grid-cols-3 sm:grid-rows-2 sm:gap-3">
                 {/* Occupied slots */}
                 {allyTeam.map((pokemon, idx) => (
                   <div
                     key={pokemon.id}
-                    className="relative flex flex-col items-center p-2.5 sm:p-3 bg-background border-2 border-blue-600/60 shadow-md group"
+                    className="relative flex h-full min-h-0 flex-col items-center justify-center overflow-hidden bg-background p-2 border-2 border-blue-600/60 shadow-md group sm:p-2.5"
                   >
                     <span className="absolute top-1.5 left-2 text-[8px] retro text-blue-500 font-bold">
                       #{idx + 1}
@@ -368,7 +368,7 @@ export function TeamBuilderArena({
                       <Trash2 className="size-3.5" />
                     </button>
 
-                    <div className="size-14 sm:size-16 shrink-0 overflow-hidden flex items-center justify-center my-1">
+                    <div className="my-0.5 flex aspect-square h-1/2 max-h-16 min-h-0 w-auto shrink items-center justify-center overflow-hidden">
                       <Image
                         src={pokemon.sprite}
                         alt={pokemon.name}
@@ -379,11 +379,11 @@ export function TeamBuilderArena({
                       />
                     </div>
 
-                    <span className="text-[10px] sm:text-[11px] retro font-bold capitalize text-foreground truncate w-full text-center">
+                    <span className="w-full shrink-0 truncate text-center text-[10px] retro font-bold capitalize text-foreground sm:text-[11px]">
                       {pokemon.name}
                     </span>
 
-                    <div className="flex items-center gap-1 mt-1 flex-wrap justify-center">
+                    <div className="mt-0.5 flex shrink-0 flex-wrap items-center justify-center gap-1">
                       {pokemon.types.map((t) => {
                         const cfg = TYPE_COLORS[t] || { bg: "bg-zinc-600", text: "text-white", label: t };
                         return (
@@ -408,7 +408,7 @@ export function TeamBuilderArena({
                       playRetroSelectSound();
                       setModalTarget("ally");
                     }}
-                    className="flex flex-col items-center justify-center p-3 min-h-[120px] sm:min-h-[140px] border-2 border-dashed border-blue-600/40 hover:border-blue-600 bg-blue-600/5 hover:bg-blue-600/10 cursor-pointer transition-all active:scale-95 text-blue-600 dark:text-blue-400 group"
+                    className="flex h-full min-h-0 flex-col items-center justify-center border-2 border-dashed border-blue-600/40 bg-blue-600/5 p-2 text-blue-600 transition-all hover:border-blue-600 hover:bg-blue-600/10 cursor-pointer active:scale-95 group dark:text-blue-400"
                   >
                     <div className="size-7 sm:size-8 rounded-none border-2 border-current flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
                       <Plus className="size-4 sm:size-5" />
@@ -430,9 +430,9 @@ export function TeamBuilderArena({
         </div>
 
         {/* RIGHT / TAB 2: Equipe Inimiga (Red Team) */}
-        <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"} h-full`}>
-          <Card className="h-full border-4 border-red-600 shadow-xl bg-card">
-            <CardHeader className="flex flex-row items-center justify-between min-h-20 pb-3 bg-red-600/10 border-b-2 border-red-600/30">
+        <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"} h-full min-h-0`}>
+          <Card className="flex h-full min-h-0 flex-col overflow-hidden border-4 border-red-600 bg-card shadow-xl">
+            <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b-2 border-red-600/30 bg-red-600/10 py-2 sm:py-3">
               <div className="flex items-center gap-2">
                 <span className="size-3 bg-red-600 inline-block" />
                 <CardTitle className="text-xs sm:text-base retro text-red-600 dark:text-red-400">
@@ -455,13 +455,13 @@ export function TeamBuilderArena({
               </div>
             </CardHeader>
 
-            <CardContent className="p-3 sm:p-4 flex flex-col gap-3">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+            <CardContent className="flex min-h-0 flex-1 flex-col gap-2 p-3 sm:p-4">
+              <div className="grid h-full min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-2 sm:grid-cols-3 sm:grid-rows-2 sm:gap-3">
                 {/* Occupied slots */}
                 {opponentTeam.map((pokemon, idx) => (
                   <div
                     key={pokemon.id}
-                    className="relative flex flex-col items-center p-2.5 sm:p-3 bg-background border-2 border-red-600/60 shadow-md group"
+                    className="relative flex h-full min-h-0 flex-col items-center justify-center overflow-hidden bg-background p-2 border-2 border-red-600/60 shadow-md group sm:p-2.5"
                   >
                     <span className="absolute top-1.5 left-2 text-[8px] retro text-red-500 font-bold">
                       #{idx + 1}
@@ -475,7 +475,7 @@ export function TeamBuilderArena({
                       <Trash2 className="size-3.5" />
                     </button>
 
-                    <div className="size-14 sm:size-16 shrink-0 overflow-hidden flex items-center justify-center my-1">
+                    <div className="my-0.5 flex aspect-square h-1/2 max-h-16 min-h-0 w-auto shrink items-center justify-center overflow-hidden">
                       <Image
                         src={pokemon.sprite}
                         alt={pokemon.name}
@@ -486,11 +486,11 @@ export function TeamBuilderArena({
                       />
                     </div>
 
-                    <span className="text-[10px] sm:text-[11px] retro font-bold capitalize text-foreground truncate w-full text-center">
+                    <span className="w-full shrink-0 truncate text-center text-[10px] retro font-bold capitalize text-foreground sm:text-[11px]">
                       {pokemon.name}
                     </span>
 
-                    <div className="flex items-center gap-1 mt-1 flex-wrap justify-center">
+                    <div className="mt-0.5 flex shrink-0 flex-wrap items-center justify-center gap-1">
                       {pokemon.types.map((t) => {
                         const cfg = TYPE_COLORS[t] || { bg: "bg-zinc-600", text: "text-white", label: t };
                         return (
@@ -515,7 +515,7 @@ export function TeamBuilderArena({
                       playRetroSelectSound();
                       setModalTarget("opponent");
                     }}
-                    className="flex flex-col items-center justify-center p-3 min-h-[120px] sm:min-h-[140px] border-2 border-dashed border-red-600/40 hover:border-red-600 bg-red-600/5 hover:bg-red-600/10 cursor-pointer transition-all active:scale-95 text-red-600 dark:text-red-400 group"
+                    className="flex h-full min-h-0 flex-col items-center justify-center border-2 border-dashed border-red-600/40 bg-red-600/5 p-2 text-red-600 transition-all hover:border-red-600 hover:bg-red-600/10 cursor-pointer active:scale-95 group dark:text-red-400"
                   >
                     <div className="size-7 sm:size-8 rounded-none border-2 border-current flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
                       <Plus className="size-4 sm:size-5" />
@@ -538,7 +538,7 @@ export function TeamBuilderArena({
       </div>
 
       {/* Desktop Action Footer */}
-      <div className="hidden sm:flex flex-col items-center gap-3 pt-4 border-t-2 border-border">
+      <div className="hidden shrink-0 flex-col items-center gap-2 border-t-2 border-border pt-2 sm:flex">
         <Button
           type="button"
           size="lg"

@@ -34,7 +34,7 @@ export function PokeSadApp() {
 
   if (isPending) {
     return (
-      <div className="flex flex-col items-center justify-center p-12">
+      <div className="flex h-full flex-col items-center justify-center p-12">
         <p className="text-xs retro text-muted-foreground animate-pulse">
           Carregando dados do treinador…
         </p>
@@ -45,12 +45,12 @@ export function PokeSadApp() {
   // Not logged in -> Show Retro Login Screen
   if (!session) {
     return (
-      <div className="relative z-10 w-full max-w-md flex flex-col items-center p-2 sm:p-0">
+      <div className="relative z-10 flex h-full w-full flex-col items-center justify-center overflow-y-auto p-2">
         <div className="mb-2 sm:mb-3">
           <DancingPokemon />
         </div>
 
-        <Card className="w-full shadow-2xl backdrop-blur-[2px]">
+        <Card className="w-full max-w-md shadow-2xl backdrop-blur-[2px]">
           <CardHeader className="flex flex-col items-center gap-2.5 text-center pt-6 pb-2 sm:pt-8 sm:pb-3 px-4">
             <div className="flex items-center gap-2">
               <Image
@@ -89,8 +89,8 @@ export function PokeSadApp() {
 
   if (!trainerId || !trainer) {
     return (
-      <div className="relative z-10 w-full max-w-lg flex flex-col items-center p-2 sm:p-4">
-        <Card className="w-full shadow-2xl">
+      <div className="relative z-10 flex h-full w-full items-center justify-center overflow-y-auto p-2 sm:p-4">
+        <Card className="w-full max-w-lg shadow-2xl">
           <CardHeader className="text-center flex flex-col items-center gap-2 pb-2">
             <Badge variant="outline" className="text-[9px] retro uppercase">
               CRIAR PERFIL
@@ -110,7 +110,7 @@ export function PokeSadApp() {
   // Step 2: Recommendation & Decision Analysis View
   if (activeStep === "decision") {
     return (
-      <div className="relative z-10 w-full py-2 sm:py-4">
+      <div className="relative z-10 h-full min-h-0 w-full overflow-y-auto">
         <RecommendationView
           allyTeam={battleSetup.team}
           opponentTeam={battleSetup.opponent}
@@ -134,7 +134,7 @@ export function PokeSadApp() {
 
   // Step 1: Split Battle Team Builder Arena
   return (
-    <div className="relative z-10 w-full py-2 sm:py-4">
+    <div className="relative z-10 flex h-full min-h-0 w-full flex-col">
       <TeamBuilderArena
         userName={session.user.name}
         trainer={trainer}

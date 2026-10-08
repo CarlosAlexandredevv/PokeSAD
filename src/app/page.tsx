@@ -17,7 +17,7 @@ async function SoundHud() {
 
 export default function Home() {
   return (
-    <main className="relative flex flex-1 items-center justify-center min-h-screen px-3 py-6 sm:p-8 bg-pokemon-pattern overflow-x-hidden">
+    <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-pokemon-pattern px-3 pt-12 pb-2 sm:px-6 sm:pt-14 sm:pb-3">
       {/* 8-bit Retro Music Player (HUD) */}
       <Suspense fallback={<RetroBgmPlayer sfxOn={false} bgmOn={false} />}>
         <SoundHud />
