@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { isTrainerId, type TrainerId } from "@/lib/trainers";
+import { isReplaceableTrainer, isTrainerId, TRAINERS, type TrainerId } from "@/lib/trainers";
 
 export type ChooseTrainerResult =
   | { ok: true; trainer: TrainerId }
@@ -20,7 +20,13 @@ export async function chooseTrainer(id: string): Promise<ChooseTrainerResult> {
   }
 
   const updated = await prisma.user.updateMany({
-    where: { id: session.user.id, trainer: null },
+    where: {
+      id: session.user.id,
+      OR: [
+        { trainer: null },
+        { trainer: { notIn: TRAINERS.map((trainer) => trainer.id) } },
+      ],
+    },
     data: { trainer: id },
   });
 
@@ -29,10 +35,13 @@ export async function chooseTrainer(id: string): Promise<ChooseTrainerResult> {
       where: { id: session.user.id },
       select: { trainer: true },
     });
-    if (user?.trainer) {
+    if (!user) {
+      return { ok: false, error: "Usuário não encontrado." };
+    }
+    if (!isReplaceableTrainer(user.trainer)) {
       return { ok: false, error: "Treinador já escolhido." };
     }
-    return { ok: false, error: "Usuário não encontrado." };
+    return { ok: false, error: "Não foi possível salvar o treinador." };
   }
 
   return { ok: true, trainer: id };
