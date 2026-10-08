@@ -43,6 +43,10 @@ export function isTrainerId(value: string): value is TrainerId {
   return trainerById.has(value as TrainerId);
 }
 
+export function isReplaceableTrainer(current: string | null | undefined): boolean {
+  return !current || !isTrainerId(current);
+}
+
 export function getTrainer(id: string): TrainerDefinition | undefined {
   return isTrainerId(id) ? trainerById.get(id) : undefined;
 }
