@@ -80,8 +80,8 @@ export function TeamBuilderArena({
       {/* Top Trainer Header Bar */}
       <header className="flex flex-wrap items-center justify-between gap-4 p-4 bg-card border-4 border-foreground shadow-xl">
         <div className="flex items-center gap-3">
-          <div className="p-1 bg-background border-2 border-border size-12 flex items-center justify-center">
-            <TrainerSprite trainer={trainer} />
+          <div className="bg-background border-2 border-foreground size-14 sm:size-16 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
+            <TrainerSprite trainer={trainer} scale={0.7} />
           </div>
           <div>
             <div className="flex items-center gap-2">
