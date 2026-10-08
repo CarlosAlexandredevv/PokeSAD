@@ -1,17 +1,36 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { DancingPokemon } from "@/components/dancing-pokemon";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { TrainerPicker } from "@/components/trainer-picker";
 import { TeamBuilderArena } from "@/components/team-builder-arena";
+import { RecommendationView } from "@/components/recommendation-view";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
 import { authClient } from "@/lib/auth-client";
 import { getTrainer } from "@/lib/trainers";
+import { type Pokemon, getPokemonById } from "@/lib/pokemon-pool";
+
+type BattleSetup = {
+  team: Pokemon[];
+  opponent: Pokemon[];
+  mode: "complement" | "opponent";
+};
 
 export function PokeSadApp() {
   const { data: session, isPending, refetch } = authClient.useSession();
+  const [activeStep, setActiveStep] = useState<"arena" | "decision">("arena");
+  const [battleSetup, setBattleSetup] = useState<BattleSetup>(() => {
+    const pika = getPokemonById(25);
+    const charizard = getPokemonById(6);
+    return {
+      team: pika ? [pika] : [],
+      opponent: charizard ? [charizard] : [],
+      mode: "opponent",
+    };
+  });
 
   if (isPending) {
     return (
@@ -26,7 +45,7 @@ export function PokeSadApp() {
   // Not logged in -> Show Retro Login Screen
   if (!session) {
     return (
-      <div className="relative z-10 w-full max-w-md flex flex-col items-center">
+      <div className="relative z-10 w-full max-w-md flex flex-col items-center p-2 sm:p-0">
         <div className="mb-2 sm:mb-3">
           <DancingPokemon />
         </div>
@@ -70,7 +89,7 @@ export function PokeSadApp() {
 
   if (!trainerId || !trainer) {
     return (
-      <div className="relative z-10 w-full max-w-lg flex flex-col items-center p-4">
+      <div className="relative z-10 w-full max-w-lg flex flex-col items-center p-2 sm:p-4">
         <Card className="w-full shadow-2xl">
           <CardHeader className="text-center flex flex-col items-center gap-2 pb-2">
             <Badge variant="outline" className="text-[9px] retro uppercase">
@@ -80,7 +99,7 @@ export function PokeSadApp() {
               ESCOLHA SEU TREINADOR
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-4 flex flex-col items-center">
+          <CardContent className="p-3 sm:p-4 flex flex-col items-center">
             <TrainerPicker onChosen={() => void refetch()} />
           </CardContent>
         </Card>
@@ -88,14 +107,43 @@ export function PokeSadApp() {
     );
   }
 
-  // Logged in with Trainer -> Split Battle Team Builder Arena!
+  // Step 2: Recommendation & Decision Analysis View
+  if (activeStep === "decision") {
+    return (
+      <div className="relative z-10 w-full py-2 sm:py-4">
+        <RecommendationView
+          allyTeam={battleSetup.team}
+          opponentTeam={battleSetup.opponent}
+          initialMode={battleSetup.mode}
+          onBack={() => setActiveStep("arena")}
+          onAddPokemonToAlly={(chosen) => {
+            setBattleSetup((prev) => {
+              if (prev.team.length >= 6 || prev.team.some((p) => p.id === chosen.id)) {
+                return prev;
+              }
+              return {
+                ...prev,
+                team: [...prev.team, chosen],
+              };
+            });
+          }}
+        />
+      </div>
+    );
+  }
+
+  // Step 1: Split Battle Team Builder Arena
   return (
-    <div className="relative z-10 w-full py-4">
+    <div className="relative z-10 w-full py-2 sm:py-4">
       <TeamBuilderArena
         userName={session.user.name}
         trainer={trainer}
+        initialAllyTeam={battleSetup.team}
+        initialOpponentTeam={battleSetup.opponent}
+        initialMode={battleSetup.mode}
         onAdvanceToDecision={(data) => {
           setBattleSetup(data);
+          setActiveStep("decision");
         }}
         onSignOut={() => void authClient.signOut()}
       />
