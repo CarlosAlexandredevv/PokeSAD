@@ -7,6 +7,7 @@ import { GoogleSignIn } from "@/components/google-sign-in";
 import { TrainerPicker } from "@/components/trainer-picker";
 import { TeamBuilderArena } from "@/components/team-builder-arena";
 import { RecommendationView } from "@/components/recommendation-view";
+import { RetroBattleArena } from "@/components/retro-battle-arena";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
 import { authClient } from "@/lib/auth-client";
@@ -21,7 +22,7 @@ type BattleSetup = {
 
 export function PokeSadApp() {
   const { data: session, isPending, refetch } = authClient.useSession();
-  const [activeStep, setActiveStep] = useState<"arena" | "decision">("arena");
+  const [activeStep, setActiveStep] = useState<"arena" | "decision" | "battle">("arena");
   const [battleSetup, setBattleSetup] = useState<BattleSetup>(() => {
     const pika = getPokemonById(25);
     const charizard = getPokemonById(6);
@@ -31,6 +32,7 @@ export function PokeSadApp() {
       mode: "opponent",
     };
   });
+  const [battleCustomTeam, setBattleCustomTeam] = useState<Pokemon[] | null>(null);
 
   if (isPending) {
     return (
@@ -107,6 +109,24 @@ export function PokeSadApp() {
     );
   }
 
+  // Step 3: Retro Battle Gameplay Arena
+  if (activeStep === "battle") {
+    const finalAllyTeam = battleCustomTeam && battleCustomTeam.length > 0 ? battleCustomTeam : battleSetup.team;
+    // Fallback opponent if empty in complement mode
+    const fallbackOpponents = [getPokemonById(6)!, getPokemonById(9)!, getPokemonById(3)!].filter(Boolean);
+    const finalOpponentTeam = battleSetup.opponent.length > 0 ? battleSetup.opponent : fallbackOpponents;
+
+    return (
+      <div className="relative z-10 w-full py-2 sm:py-4">
+        <RetroBattleArena
+          allyTeam={finalAllyTeam.length > 0 ? finalAllyTeam : [getPokemonById(25)!]}
+          opponentTeam={finalOpponentTeam}
+          onBack={() => setActiveStep("decision")}
+        />
+      </div>
+    );
+  }
+
   // Step 2: Recommendation & Decision Analysis View
   if (activeStep === "decision") {
     return (
@@ -126,6 +146,10 @@ export function PokeSadApp() {
                 team: [...prev.team, chosen],
               };
             });
+          }}
+          onStartBattle={(battleSquad) => {
+            setBattleCustomTeam(battleSquad);
+            setActiveStep("battle");
           }}
         />
       </div>
@@ -150,3 +174,4 @@ export function PokeSadApp() {
     </div>
   );
 }
+

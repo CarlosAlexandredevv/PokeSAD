@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   HelpCircle,
   Plus,
+  Gamepad2,
 } from "lucide-react";
 import { Button } from "@/components/ui/8bit/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
@@ -29,6 +30,7 @@ type RecommendationViewProps = {
   initialMode: "complement" | "opponent";
   onBack: () => void;
   onAddPokemonToAlly: (pokemon: Pokemon) => void;
+  onStartBattle?: (battleTeam: Pokemon[]) => void;
 };
 
 export function RecommendationView({
@@ -37,6 +39,7 @@ export function RecommendationView({
   initialMode,
   onBack,
   onAddPokemonToAlly,
+  onStartBattle,
 }: RecommendationViewProps) {
   const [mode, setMode] = useState<"complement" | "opponent">(initialMode);
   const [showSliders, setShowSliders] = useState(false);
@@ -87,7 +90,7 @@ export function RecommendationView({
           <span>EDITAR TIMES</span>
         </Button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Badge
             variant="outline"
             className={`text-[9px] retro uppercase py-1 ${
@@ -110,6 +113,22 @@ export function RecommendationView({
             <Sliders className="size-3" />
             <span className="hidden sm:inline">PESOS</span>
           </Button>
+
+          {onStartBattle && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                playRetroConfirmSound();
+                const battleSquad = allyTeam.length > 0 ? allyTeam : (top1 ? [top1.pokemon] : []);
+                onStartBattle(battleSquad);
+              }}
+              className="text-[10px] retro flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white shadow-lg cursor-pointer"
+            >
+              <Gamepad2 className="size-3.5" />
+              <span>TESTAR NA BATALHA</span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -495,6 +514,23 @@ export function RecommendationView({
                 );
               })}
             </div>
+
+            {onStartBattle && (
+              <div className="mt-4 flex justify-end">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    playRetroConfirmSound();
+                    onStartBattle(result.fullTeamPreview!);
+                  }}
+                  className="text-[10px] retro flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-md"
+                >
+                  <Gamepad2 className="size-3.5" />
+                  <span>BATALHAR COM ESTE TIME COMPLETO (6)</span>
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
