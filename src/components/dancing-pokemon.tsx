@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { playRetroHopSound } from "@/lib/sound-effects";
 
 const DANCING_POKEMON = [
   {
@@ -41,6 +42,7 @@ export function DancingPokemon() {
   const current = DANCING_POKEMON[index];
 
   function nextPokemon() {
+    playRetroHopSound();
     setIndex((prev) => (prev + 1) % DANCING_POKEMON.length);
   }
 

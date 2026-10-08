@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX, Music } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/8bit/button";
 
 // Iconic 8-bit Pokémon Theme sequence (Opening / Route theme inspired chiptune melody)
@@ -43,11 +43,11 @@ const MELODY: { note: string; dur: number }[] = [
 ];
 
 export function RetroBgmPlayer() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [hasStartedOnce, setHasStartedOnce] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const isPlayingRef = useRef(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const masterGainRef = useRef<GainNode | null>(null);
 
   // Play chiptune note with 8-bit Game Boy square wave
   const playNote = (freq: number, duration: number, ctx: AudioContext, gainNode: GainNode) => {
@@ -61,7 +61,7 @@ export function RetroBgmPlayer() {
     osc.frequency.setValueAtTime(freq, ctx.currentTime);
 
     // Chiptune envelope: crisp attack and decay
-    noteGain.gain.setValueAtTime(0.12, ctx.currentTime);
+    noteGain.gain.setValueAtTime(0.1, ctx.currentTime);
     noteGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration * 0.95);
 
     osc.connect(noteGain);
@@ -71,7 +71,9 @@ export function RetroBgmPlayer() {
     osc.stop(ctx.currentTime + duration);
   };
 
-  const startChiptuneLoop = () => {
+  const startChiptuneLoop = useCallback(() => {
+    if (isPlayingRef.current) return;
+
     if (!audioCtxRef.current) {
       const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       audioCtxRef.current = new AudioCtx();
@@ -82,13 +84,15 @@ export function RetroBgmPlayer() {
       void ctx.resume();
     }
 
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.15, ctx.currentTime);
-    masterGain.connect(ctx.destination);
+    if (!masterGainRef.current) {
+      const masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.12, ctx.currentTime);
+      masterGain.connect(ctx.destination);
+      masterGainRef.current = masterGain;
+    }
 
     isPlayingRef.current = true;
     setIsPlaying(true);
-    setHasStartedOnce(true);
 
     let noteIndex = 0;
 
@@ -97,26 +101,28 @@ export function RetroBgmPlayer() {
 
       const item = MELODY[noteIndex];
       const freq = NOTE_FREQS[item.note] || 0;
-      playNote(freq, item.dur, ctx, masterGain);
+      if (masterGainRef.current && audioCtxRef.current) {
+        playNote(freq, item.dur, audioCtxRef.current, masterGainRef.current);
+      }
 
       noteIndex = (noteIndex + 1) % MELODY.length;
       timerRef.current = setTimeout(scheduleNext, item.dur * 1000);
     };
 
     scheduleNext();
-  };
+  }, []);
 
-  const stopChiptune = () => {
+  const stopChiptune = useCallback(() => {
     isPlayingRef.current = false;
     setIsPlaying(false);
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-  };
+  }, []);
 
   const toggleMusic = () => {
-    if (isPlaying) {
+    if (isPlayingRef.current) {
       stopChiptune();
     } else {
       startChiptuneLoop();
@@ -124,39 +130,59 @@ export function RetroBgmPlayer() {
   };
 
   useEffect(() => {
+    // Attempt auto-start immediately
+    startChiptuneLoop();
+
+    // If blocked by browser autoplay policy, resume on first user interaction
+    const handleFirstInteraction = () => {
+      if (isPlayingRef.current) {
+        if (audioCtxRef.current && audioCtxRef.current.state === "suspended") {
+          void audioCtxRef.current.resume();
+        }
+      } else {
+        startChiptuneLoop();
+      }
+      window.removeEventListener("pointerdown", handleFirstInteraction);
+      window.removeEventListener("keydown", handleFirstInteraction);
+      window.removeEventListener("touchstart", handleFirstInteraction);
+    };
+
+    window.addEventListener("pointerdown", handleFirstInteraction);
+    window.addEventListener("keydown", handleFirstInteraction);
+    window.addEventListener("touchstart", handleFirstInteraction);
+
     return () => {
       stopChiptune();
+      window.removeEventListener("pointerdown", handleFirstInteraction);
+      window.removeEventListener("keydown", handleFirstInteraction);
+      window.removeEventListener("touchstart", handleFirstInteraction);
       if (audioCtxRef.current) {
         void audioCtxRef.current.close();
       }
     };
-  }, []);
+  }, [startChiptuneLoop, stopChiptune]);
 
   return (
-    <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
+    <div className="fixed top-3 right-3 sm:top-4 sm:right-4 z-50 flex items-center gap-2">
       <Button
         type="button"
         size="sm"
         variant={isPlaying ? "default" : "outline"}
         onClick={toggleMusic}
-        className="flex items-center gap-2 text-[10px] retro py-2 px-3 shadow-lg transition-all active:scale-95"
+        className="flex items-center gap-2 text-[9px] sm:text-[10px] retro py-1.5 sm:py-2 px-2.5 sm:px-3 shadow-lg transition-all active:scale-95"
         title={isPlaying ? "Mutar música de fundo" : "Tocar música 8-Bit"}
       >
         {isPlaying ? (
           <>
             <Volume2 className="size-3.5 animate-bounce text-yellow-400" />
             <span className="hidden sm:inline">8-BIT BGM: ON</span>
+            <span className="sm:hidden">ON</span>
           </>
         ) : (
           <>
-            {hasStartedOnce ? (
-              <VolumeX className="size-3.5 text-muted-foreground" />
-            ) : (
-              <Music className="size-3.5 text-primary animate-pulse" />
-            )}
-            <span className="hidden sm:inline">
-              {hasStartedOnce ? "8-BIT BGM: OFF" : "TOCAR MÚSICA"}
-            </span>
+            <VolumeX className="size-3.5 text-muted-foreground" />
+            <span className="hidden sm:inline">8-BIT BGM: MUTADO</span>
+            <span className="sm:hidden">OFF</span>
           </>
         )}
       </Button>

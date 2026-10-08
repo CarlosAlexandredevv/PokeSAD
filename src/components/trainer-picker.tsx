@@ -5,6 +5,7 @@ import { chooseTrainer } from "@/actions/trainer/choose";
 import { Button } from "@/components/ui/8bit/button";
 import { TrainerSprite } from "@/components/trainer-sprite";
 import { TRAINERS, type TrainerId } from "@/lib/trainers";
+import { playRetroConfirmSound } from "@/lib/sound-effects";
 
 type TrainerPickerProps = {
   onChosen: () => void;
@@ -16,6 +17,7 @@ export function TrainerPicker({ onChosen }: TrainerPickerProps) {
   const [, startTransition] = useTransition();
 
   function choose(id: TrainerId) {
+    playRetroConfirmSound();
     setBusyId(id);
     setError(null);
     startTransition(async () => {
