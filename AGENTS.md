@@ -75,7 +75,7 @@ scripts/build-pool.ts     gera data/pool.json
 - **RN10** Toda recomendação traz score, componentes e **pelo menos 3 justificativas** em texto.
 - **RN11** A IA só reescreve a justificativa; não altera o ranking. O sistema funciona sem ela.
 - **RN12** Resultado determinístico: mesma entrada e mesmos pesos geram o mesmo ranking.
-- **RN13** Pool de candidatos: Pokédex 1 a 386 (gerações 1 a 3), configurável por variável de ambiente. Formas alternativas ficam de fora.
+- **RN13** Pool de candidatos: todas as espécies da Pokédex nacional (ids 1 até o total de `pokemon-species` na PokéAPI). Formas alternativas ficam de fora.
 
 ## Modelo de pontuação
 
@@ -157,7 +157,7 @@ Os testes de `lib/engine` devem reproduzir esses valores.
 
 - `GET /api/v2/type/{nome}`: `damage_relations` monta a tabela 18 x 18 (`double_damage_to` = 2, `half_damage_to` = 0,5, `no_damage_to` = 0, o resto = 1).
 - `GET /api/v2/pokemon/{id}`: tipos, stats e sprites.
-- `GET /api/v2/pokemon?limit=386`: lista de nomes para o autocomplete.
+- `GET /api/v2/pokemon-species?limit=1`: o campo `count` define até onde o script busca as espécies base.
 - **Não chamar a PokéAPI em tempo de execução para montar o ranking.** Usar `data/pool.json`, gerado por `scripts/build-pool.ts`.
 
 ### Sprites (ordem de fallback)

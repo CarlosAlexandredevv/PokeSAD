@@ -308,14 +308,14 @@ export function RecommendationView({
                       </div>
 
                       {/* Pokemon Sprite */}
-                      <div className="size-14 sm:size-16 flex items-center justify-center relative shrink-0">
+                      <div className="size-14 sm:size-16 shrink-0 overflow-hidden flex items-center justify-center relative">
                         <Image
                           src={item.pokemon.sprite}
                           alt={item.pokemon.name}
                           width={60}
                           height={60}
                           unoptimized
-                          className="pixelated drop-shadow hover:scale-110 transition-transform"
+                          className="pixelated size-full object-contain drop-shadow hover:scale-110 transition-transform"
                         />
                       </div>
 

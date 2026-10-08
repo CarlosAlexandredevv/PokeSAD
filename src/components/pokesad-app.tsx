@@ -77,7 +77,7 @@ export function PokeSadApp() {
         </Card>
 
         <p className="text-center text-[9px] sm:text-[10px] text-muted-foreground/70 retro mt-5 tracking-wide">
-          PRESS START • GERAÇÕES 1 A 3
+          PRESS START • TODAS AS GERAÇÕES
         </p>
       </div>
     );
