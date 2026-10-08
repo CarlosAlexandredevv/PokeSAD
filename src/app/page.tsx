@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { DancingPokemon } from "@/components/dancing-pokemon";
+import { RetroBgmPlayer } from "@/components/retro-bgm-player";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { Badge } from "@/components/ui/8bit/badge";
 import {
@@ -13,6 +14,8 @@ import {
 export default function Home() {
   return (
     <main className="relative flex flex-1 items-center justify-center min-h-screen px-4 py-8 sm:p-8 bg-pokemon-pattern overflow-hidden">
+      {/* 8-bit Retro Music Player (HUD) */}
+      <RetroBgmPlayer />
       {/* Background pixel Pokéballs - visible on mobile and desktop */}
       <div className="absolute top-4 left-4 sm:top-10 sm:left-10 opacity-20 pointer-events-none select-none animate-pulse">
         <Image
