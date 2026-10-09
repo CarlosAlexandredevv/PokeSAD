@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   Plus,
@@ -17,8 +17,16 @@ import { Button } from "@/components/ui/8bit/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
 import { PokemonSearchModal } from "@/components/pokemon-search-modal";
+import { SavedTeamsPanel } from "@/components/saved-teams-panel";
 import { TrainerSprite } from "@/components/trainer-sprite";
+import { createTeam } from "@/actions/team/create";
+import { deleteTeam } from "@/actions/team/delete";
+import { listTeams } from "@/actions/team/list";
+import { renameTeam } from "@/actions/team/rename";
+import { updateTeam } from "@/actions/team/update";
 import { type Pokemon, getPokemonById, POKEMON_POOL } from "@/features/pokemon/pool";
+import { samePokemonIds } from "@/features/teams/validate";
+import type { OpenTeam, SavedTeam } from "@/features/teams/types";
 import { TYPE_COLORS } from "@/features/pokemon/types";
 import { type TrainerDefinition } from "@/features/trainers/trainers";
 import { authClient } from "@/lib/auth-client";
@@ -40,6 +48,10 @@ type TeamBuilderArenaProps = {
     mode: "complement" | "opponent";
   }) => void;
   onSignOut?: () => void;
+  openTeam: OpenTeam | null;
+  appliedAllyKey: number;
+  onOpenTeamChange: (team: OpenTeam | null) => void;
+  onApplyTeam: (team: SavedTeam, pokemon: Pokemon[]) => void;
 };
 
 export function TeamBuilderArena({
@@ -50,6 +62,10 @@ export function TeamBuilderArena({
   initialMode = "opponent",
   onAdvanceToDecision,
   onSignOut,
+  openTeam,
+  appliedAllyKey,
+  onOpenTeamChange,
+  onApplyTeam,
 }: TeamBuilderArenaProps) {
   // Initial demo pokemon (e.g. Pikachu for ally, Charizard for opponent)
   const [allyTeam, setAllyTeam] = useState<Pokemon[]>(() => {
@@ -68,6 +84,18 @@ export function TeamBuilderArena({
   const showOpponent = mode === "opponent";
   const [modalTarget, setModalTarget] = useState<"ally" | "opponent" | null>(null);
   const [randomCount, setRandomCount] = useState(3);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelMode, setPanelMode] = useState<"list" | "create">("list");
+  const [panelError, setPanelError] = useState<string | null>(null);
+  const [savedTeams, setSavedTeams] = useState<SavedTeam[]>([]);
+  const [teamsLoading, setTeamsLoading] = useState(false);
+  const appliedKey = useRef(appliedAllyKey);
+
+  useEffect(() => {
+    if (appliedKey.current === appliedAllyKey) return;
+    appliedKey.current = appliedAllyKey;
+    setAllyTeam(initialAllyTeam && initialAllyTeam.length > 0 ? initialAllyTeam : []);
+  }, [appliedAllyKey, initialAllyTeam]);
 
   const maxSlots = 6;
 
@@ -117,6 +145,90 @@ export function TeamBuilderArena({
     });
   };
 
+  const allyIds = allyTeam.map((pokemon) => pokemon.id);
+  const dirty = openTeam !== null && !samePokemonIds(openTeam.savedIds, allyIds);
+
+  async function refreshTeams() {
+    setTeamsLoading(true);
+    const result = await listTeams();
+    setTeamsLoading(false);
+    if (!result.ok) {
+      setPanelError(result.error);
+      return;
+    }
+    setSavedTeams(result.teams);
+  }
+
+  function openPanel(nextMode: "list" | "create") {
+    setPanelError(null);
+    setPanelMode(nextMode);
+    setPanelOpen(true);
+    void refreshTeams();
+  }
+
+  async function saveOpen() {
+    setPanelError(null);
+    if (!openTeam) {
+      openPanel("create");
+      return;
+    }
+    const result = await updateTeam(openTeam.id, allyIds);
+    if (!result.ok) {
+      setPanelError(result.error);
+      setPanelMode("list");
+      setPanelOpen(true);
+      return;
+    }
+    onOpenTeamChange({
+      id: result.team.id,
+      name: result.team.name,
+      savedIds: result.team.pokemonIds,
+    });
+    await refreshTeams();
+  }
+
+  async function createNamed(name: string): Promise<string | null> {
+    setPanelError(null);
+    const result = await createTeam({ name, pokemonIds: allyIds });
+    if (!result.ok) return result.error;
+    onOpenTeamChange({
+      id: result.team.id,
+      name: result.team.name,
+      savedIds: result.team.pokemonIds,
+    });
+    await refreshTeams();
+    setPanelMode("list");
+    return null;
+  }
+
+  async function renameNamed(id: string, name: string): Promise<string | null> {
+    setPanelError(null);
+    const result = await renameTeam(id, name);
+    if (!result.ok) return result.error;
+    if (openTeam?.id === id) {
+      onOpenTeamChange({ ...openTeam, name: result.team.name });
+    }
+    await refreshTeams();
+    return null;
+  }
+
+  async function deleteNamed(id: string): Promise<string | null> {
+    setPanelError(null);
+    const result = await deleteTeam(id);
+    if (!result.ok) return result.error;
+    if (openTeam?.id === id) onOpenTeamChange(null);
+    await refreshTeams();
+    return null;
+  }
+
+  function useSaved(team: SavedTeam) {
+    const pokemon = team.pokemonIds.flatMap((id) => {
+      const found = getPokemonById(id);
+      return found ? [found] : [];
+    });
+    onApplyTeam(team, pokemon);
+  }
+
   return (
     <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-3 overflow-y-auto px-2 pt-2 pb-24 sm:gap-4 sm:px-3 sm:pt-3 sm:pb-3 lg:overflow-hidden animate-in fade-in duration-300">
       {/* Top Trainer Header Bar (Mobile Optimized) */}
@@ -145,6 +257,15 @@ export function TeamBuilderArena({
             type="button"
             variant="outline"
             size="sm"
+            onClick={() => (panelOpen ? setPanelOpen(false) : openPanel("list"))}
+            className="text-[9px] sm:text-[10px] retro px-2 sm:px-3"
+          >
+            TIMES
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
             onClick={() => (onSignOut ? onSignOut() : void authClient.signOut())}
             className="text-[9px] sm:text-[10px] retro flex items-center gap-1 px-2 sm:px-3"
           >
@@ -153,6 +274,21 @@ export function TeamBuilderArena({
           </Button>
         </div>
       </header>
+
+      <SavedTeamsPanel
+        open={panelOpen}
+        mode={panelMode}
+        teams={savedTeams}
+        loading={teamsLoading}
+        openTeamId={openTeam?.id ?? null}
+        dirty={dirty}
+        externalError={panelError}
+        onClose={() => setPanelOpen(false)}
+        onUse={useSaved}
+        onCreate={createNamed}
+        onRename={renameNamed}
+        onDelete={deleteNamed}
+      />
 
       {/* Main Mode / Question Selector */}
       <div className="flex shrink-0 flex-col items-center gap-2 px-1 text-center sm:gap-2.5">
@@ -385,6 +521,20 @@ export function TeamBuilderArena({
                 </span>
               </div>
             </CardHeader>
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-2 border-blue-600/20 px-3 py-2">
+              <p className="text-[10px] retro text-blue-600 dark:text-blue-400">
+                {openTeam ? openTeam.name : "SEM TIME SALVO"}
+                {dirty ? " • NÃO SALVO" : ""}
+              </p>
+              <div className="flex gap-1">
+                <Button type="button" size="sm" variant="outline" onClick={() => void saveOpen()} className="text-[9px] retro">
+                  SALVAR
+                </Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => openPanel("create")} className="text-[9px] retro">
+                  SALVAR COMO
+                </Button>
+              </div>
+            </div>
 
             <CardContent className="flex min-h-0 flex-1 flex-col gap-2 p-3 sm:p-4">
               <div className="grid h-full min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-2 sm:grid-cols-3 sm:grid-rows-2 sm:gap-3">
