@@ -10,7 +10,7 @@ import { RecommendationView } from "@/components/recommendation-view";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
 import { authClient } from "@/lib/auth-client";
-import { getTrainer } from "@/lib/trainers";
+import { getTrainer } from "@/trainers";
 import { type Pokemon, getPokemonById } from "@/lib/pokemon-pool";
 
 type BattleSetup = {

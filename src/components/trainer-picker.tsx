@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { chooseTrainer } from "@/actions/trainer/choose";
 import { Button } from "@/components/ui/8bit/button";
 import { TrainerSprite } from "@/components/trainer-sprite";
-import { TRAINERS, type TrainerId } from "@/lib/trainers";
+import { TRAINERS, type TrainerId } from "@/trainers";
 import { playRetroConfirmSound } from "@/audio/sound-effects";
 
 type TrainerPickerProps = {

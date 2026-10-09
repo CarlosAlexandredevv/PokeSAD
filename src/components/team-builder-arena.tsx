@@ -20,7 +20,7 @@ import { PokemonSearchModal } from "@/components/pokemon-search-modal";
 import { TrainerSprite } from "@/components/trainer-sprite";
 import { type Pokemon, getPokemonById, POKEMON_POOL } from "@/lib/pokemon-pool";
 import { TYPE_COLORS } from "@/lib/pokemon-types";
-import { type TrainerDefinition } from "@/lib/trainers";
+import { type TrainerDefinition } from "@/trainers";
 import { authClient } from "@/lib/auth-client";
 import {
   playRetroConfirmSound,
