@@ -31,6 +31,74 @@ type RecommendationViewProps = {
   onAddPokemonToAlly: (pokemon: Pokemon) => void;
 };
 
+const PARTY_SIZE = 6;
+
+const partyTone = {
+  ally: {
+    title: "text-blue-600 dark:text-blue-400",
+    filled: "border-blue-600/50 bg-blue-600/10",
+    empty: "border-dashed border-blue-600/35 bg-blue-600/5 text-blue-600/50",
+  },
+  opponent: {
+    title: "text-red-600 dark:text-red-400",
+    filled: "border-red-600/50 bg-red-600/10",
+    empty: "border-dashed border-red-600/35 bg-red-600/5 text-red-600/50",
+  },
+} as const;
+
+function PartyStrip({
+  label,
+  team,
+  tone,
+}: {
+  label: string;
+  team: Pokemon[];
+  tone: keyof typeof partyTone;
+}) {
+  const styles = partyTone[tone];
+  const openSlots = PARTY_SIZE - team.length;
+
+  return (
+    <div className="min-w-0">
+      <div className={`mb-1.5 flex items-baseline justify-between gap-2 text-[10px] retro font-bold ${styles.title}`}>
+        <span>{label}</span>
+        <span>
+          {team.length}/{PARTY_SIZE}
+        </span>
+      </div>
+      <ul className="flex min-h-8 flex-wrap items-center gap-1">
+        {team.map((pokemon) => (
+          <li
+            key={pokemon.id}
+            className={`flex items-center gap-1 border py-0.5 pr-1.5 pl-0.5 ${styles.filled}`}
+          >
+            <Image
+              src={pokemon.sprite}
+              alt=""
+              width={24}
+              height={24}
+              unoptimized
+              className="pixelated size-6 object-contain"
+            />
+            <span className="text-[9px] leading-none retro font-bold capitalize text-foreground">
+              {pokemon.name}
+            </span>
+          </li>
+        ))}
+        {Array.from({ length: openSlots }, (_, index) => (
+          <li
+            key={`vaga-${team.length + index + 1}`}
+            title={`Vaga ${team.length + index + 1}`}
+            className={`flex size-7 items-center justify-center border text-[8px] retro ${styles.empty}`}
+          >
+            {team.length + index + 1}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function RecommendationView({
   allyTeam,
   opponentTeam,
@@ -71,30 +139,34 @@ export function RecommendationView({
 
   return (
     <div className="w-full max-w-5xl mx-auto flex flex-col gap-5 p-3 sm:p-6 pb-24 sm:pb-12 animate-in fade-in duration-300">
-      {/* Top Header Bar */}
-      <div className="flex items-center justify-between gap-3 bg-card p-3 sm:p-4 border-4 border-foreground shadow-xl">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            playRetroSelectSound();
-            onBack();
-          }}
-          className="text-[10px] retro flex items-center gap-1.5 cursor-pointer"
-        >
-          <ArrowLeft className="size-3.5" />
-          <span>EDITAR TIMES</span>
-        </Button>
+      <section className="border-4 border-foreground bg-card shadow-xl">
+        <div className="flex items-center justify-between gap-2 border-b-2 border-foreground p-2 sm:gap-3 sm:p-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              playRetroSelectSound();
+              onBack();
+            }}
+            className="text-[10px] retro flex items-center gap-1.5 cursor-pointer"
+          >
+            <ArrowLeft className="size-3.5" />
+            <span>EDITAR TIMES</span>
+          </Button>
 
-        <div className="flex items-center gap-2">
           <Badge
             variant="outline"
-            className={`text-[9px] retro uppercase py-1 ${
-              mode === "opponent" ? "bg-red-600/10 text-red-600 border-red-600" : "bg-blue-600/10 text-blue-600 border-blue-600"
+            className={`min-w-0 truncate text-[9px] retro uppercase py-1 ${
+              mode === "opponent"
+                ? "bg-red-600/10 text-red-600 border-red-600"
+                : "bg-blue-600/10 text-blue-600 border-blue-600"
             }`}
           >
-            {mode === "opponent" ? "MODO COUNTER OPONENTE" : "MODO COMPLEMENTAR"}
+            <span className="sm:hidden">{mode === "opponent" ? "COUNTER" : "COMPLEMENTAR"}</span>
+            <span className="hidden sm:inline">
+              {mode === "opponent" ? "MODO COUNTER OPONENTE" : "MODO COMPLEMENTAR"}
+            </span>
           </Badge>
 
           <Button
@@ -111,70 +183,14 @@ export function RecommendationView({
             <span className="hidden sm:inline">PESOS</span>
           </Button>
         </div>
-      </div>
 
-      {/* Arena Matchup Context Banner */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 bg-card p-3 sm:p-4 border-2 border-foreground shadow-md">
-        {/* Blue Team preview */}
-        <div className="flex flex-col gap-1.5 border-b md:border-b-0 md:border-r border-border pb-3 md:pb-0 md:pr-3">
-          <div className="flex items-center justify-between text-[10px] retro font-bold text-blue-600 dark:text-blue-400">
-            <span>SEU TIME ({allyTeam.length}/6)</span>
-            <span className="text-[9px] text-muted-foreground font-normal">ESQUADRÃO ATUAL</span>
-          </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto py-1">
-            {allyTeam.length === 0 ? (
-              <span className="text-[10px] text-muted-foreground italic">Time vazio</span>
-            ) : (
-              allyTeam.map((p) => (
-                <div
-                  key={p.id}
-                  className="flex items-center gap-1 px-1.5 py-0.5 bg-blue-600/10 border border-blue-600/30 shrink-0"
-                >
-                  <Image
-                    src={p.sprite}
-                    alt={p.name}
-                    width={24}
-                    height={24}
-                    unoptimized
-                    className="pixelated"
-                  />
-                  <span className="text-[9px] retro capitalize font-bold">{p.name}</span>
-                </div>
-              ))
-            )}
+        <div className="grid grid-cols-1 gap-3 p-2 sm:p-3 md:grid-cols-2 md:gap-4">
+          <PartyStrip label="SEU TIME" team={allyTeam} tone="ally" />
+          <div className="md:border-l md:border-border md:pl-4">
+            <PartyStrip label="OPONENTES" team={opponentTeam} tone="opponent" />
           </div>
         </div>
-
-        {/* Red Team preview */}
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between text-[10px] retro font-bold text-red-600 dark:text-red-400">
-            <span>OPONENTES ({opponentTeam.length}/6)</span>
-            <span className="text-[9px] text-muted-foreground font-normal">ALVOS ESTRATÉGICOS</span>
-          </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto py-1">
-            {opponentTeam.length === 0 ? (
-              <span className="text-[10px] text-muted-foreground italic">Sem oponentes definidos</span>
-            ) : (
-              opponentTeam.map((p) => (
-                <div
-                  key={p.id}
-                  className="flex items-center gap-1 px-1.5 py-0.5 bg-red-600/10 border border-red-600/30 shrink-0"
-                >
-                  <Image
-                    src={p.sprite}
-                    alt={p.name}
-                    width={24}
-                    height={24}
-                    unoptimized
-                    className="pixelated"
-                  />
-                  <span className="text-[9px] retro capitalize font-bold">{p.name}</span>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </div>
+      </section>
 
       {/* Weight Sliders Drawer (Collapsible) */}
       {showSliders && (
@@ -255,6 +271,72 @@ export function RecommendationView({
                 className="accent-amber-500 cursor-pointer"
               />
               <span className="text-[8px] text-muted-foreground">Penaliza tipos repetidos no time</span>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {result.fullTeamPreview && result.fullTeamPreview.length === 6 && (
+        <Card className="border-4 border-emerald-600 bg-card shadow-xl">
+          <CardHeader className="bg-emerald-600/10 border-b-2 border-emerald-600/30 pb-3">
+            <CardTitle className="text-xs sm:text-sm retro text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+              <Sparkles className="size-4 shrink-0" />
+              PROPOSTA DE TIME COMPLETO (6 POKÉMON)
+            </CardTitle>
+            <div data-slot="card-action">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  playRetroConfirmSound();
+                  for (const poke of result.fullTeamPreview ?? []) {
+                    if (!allyTeam.some((member) => member.id === poke.id)) {
+                      onAddPokemonToAlly(poke);
+                    }
+                  }
+                }}
+                className="text-[9px] retro flex items-center gap-1 cursor-pointer bg-emerald-600 text-white hover:bg-emerald-700"
+              >
+                <Plus className="size-3" />
+                ESCOLHER TIME
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="p-3 sm:p-4">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              {result.fullTeamPreview.map((poke, pIdx) => {
+                const isOriginal = allyTeam.some((member) => member.id === poke.id);
+                return (
+                  <div
+                    key={poke.id}
+                    className={`relative flex flex-col items-center border-2 p-2 text-center ${
+                      isOriginal
+                        ? "bg-blue-600/10 border-blue-600/60"
+                        : "bg-emerald-600/10 border-emerald-600/80 shadow-md"
+                    }`}
+                  >
+                    <span className="absolute top-1 left-1 text-[8px] retro font-bold">
+                      #{pIdx + 1}
+                    </span>
+                    <div className="my-1 flex h-12 w-full shrink-0 items-center justify-center overflow-hidden">
+                      <Image
+                        src={poke.sprite}
+                        alt=""
+                        width={48}
+                        height={48}
+                        unoptimized
+                        className="pixelated max-h-12 max-w-full object-contain"
+                      />
+                    </div>
+                    <span className="flex min-h-8 w-full shrink-0 items-start justify-center break-words text-center text-[9px] leading-tight retro font-bold capitalize">
+                      {poke.name}
+                    </span>
+                    <span className="text-[8px] retro text-muted-foreground">
+                      {isOriginal ? "Membro Atual" : "Recomendado"}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </CardContent>
         </Card>
@@ -450,54 +532,6 @@ export function RecommendationView({
         </div>
       </div>
 
-      {/* Greedy 6-Pokemon Full Squad Recommendation */}
-      {result.fullTeamPreview && result.fullTeamPreview.length === 6 && (
-        <Card className="border-4 border-emerald-600 bg-card shadow-xl mt-4">
-          <CardHeader className="bg-emerald-600/10 border-b-2 border-emerald-600/30 pb-3">
-            <CardTitle className="text-xs sm:text-sm retro text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-              <Sparkles className="size-4" />
-              PROPOSTA DE TIME COMPLETO (6 POKÉMON)
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-4">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
-              {result.fullTeamPreview.map((poke, pIdx) => {
-                const isOriginal = allyTeam.some((a) => a.id === poke.id);
-                return (
-                  <div
-                    key={poke.id}
-                    className={`flex flex-col items-center p-2.5 border-2 text-center relative ${
-                      isOriginal
-                        ? "bg-blue-600/10 border-blue-600/60"
-                        : "bg-emerald-600/10 border-emerald-600/80 shadow-md"
-                    }`}
-                  >
-                    <span className="text-[8px] retro absolute top-1 left-1 font-bold">
-                      #{pIdx + 1}
-                    </span>
-                    <div className="size-12 flex items-center justify-center my-1">
-                      <Image
-                        src={poke.sprite}
-                        alt={poke.name}
-                        width={48}
-                        height={48}
-                        unoptimized
-                        className="pixelated"
-                      />
-                    </div>
-                    <span className="text-[10px] retro font-bold capitalize truncate w-full">
-                      {poke.name}
-                    </span>
-                    <span className="text-[8px] retro text-muted-foreground">
-                      {isOriginal ? "Membro Atual" : "Recomendado"}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      )}
     </div>
   );
 }
