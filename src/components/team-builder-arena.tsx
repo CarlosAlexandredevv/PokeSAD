@@ -66,6 +66,7 @@ export function TeamBuilderArena({
   const [mode, setMode] = useState<"complement" | "opponent">(initialMode);
   const [activeTab, setActiveTab] = useState<"ally" | "opponent">("ally");
   const [modalTarget, setModalTarget] = useState<"ally" | "opponent" | null>(null);
+  const [randomCount, setRandomCount] = useState(3);
 
   const maxSlots = 6;
 
@@ -91,16 +92,19 @@ export function TeamBuilderArena({
     setOpponentTeam((prev) => prev.filter((p) => p.id !== id));
   };
 
+  const pickRandomTeam = () => {
+    const shuffled = [...POKEMON_POOL].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, randomCount);
+  };
+
   const randomizeAlly = () => {
     playRetroHopSound();
-    const shuffled = [...POKEMON_POOL].sort(() => 0.5 - Math.random());
-    setAllyTeam(shuffled.slice(0, 3));
+    setAllyTeam(pickRandomTeam());
   };
 
   const randomizeOpponent = () => {
     playRetroHopSound();
-    const shuffled = [...POKEMON_POOL].sort(() => 0.5 - Math.random());
-    setOpponentTeam(shuffled.slice(0, 3));
+    setOpponentTeam(pickRandomTeam());
   };
 
   const handleAdvance = () => {
@@ -333,10 +337,22 @@ export function TeamBuilderArena({
                 </CardTitle>
               </div>
               <div className="flex items-center gap-2">
+                <select
+                  value={randomCount}
+                  aria-label="Quantidade de Pokémon aleatórios do seu time"
+                  onChange={(event) => setRandomCount(Number(event.target.value))}
+                  className="h-6 cursor-pointer border border-blue-600/40 bg-background px-1 retro text-[9px] text-blue-600 dark:text-blue-400"
+                >
+                  {Array.from({ length: maxSlots }, (_, index) => index + 1).map((count) => (
+                    <option key={count} value={count}>
+                      {count}
+                    </option>
+                  ))}
+                </select>
                 <button
                   type="button"
                   onClick={randomizeAlly}
-                  title="Sortear 3 Pokémon"
+                  title={`Sortear ${randomCount} Pokémon`}
                   className="p-1 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400 retro text-[9px] flex items-center gap-1 border border-blue-600/40 cursor-pointer"
                 >
                   <Dices className="size-3" />
@@ -440,10 +456,22 @@ export function TeamBuilderArena({
                 </CardTitle>
               </div>
               <div className="flex items-center gap-2">
+                <select
+                  value={randomCount}
+                  aria-label="Quantidade de Pokémon aleatórios da equipe inimiga"
+                  onChange={(event) => setRandomCount(Number(event.target.value))}
+                  className="h-6 cursor-pointer border border-red-600/40 bg-background px-1 retro text-[9px] text-red-600 dark:text-red-400"
+                >
+                  {Array.from({ length: maxSlots }, (_, index) => index + 1).map((count) => (
+                    <option key={count} value={count}>
+                      {count}
+                    </option>
+                  ))}
+                </select>
                 <button
                   type="button"
                   onClick={randomizeOpponent}
-                  title="Sortear 3 Pokémon adversários"
+                  title={`Sortear ${randomCount} Pokémon adversários`}
                   className="p-1 hover:bg-red-600/20 text-red-600 dark:text-red-400 retro text-[9px] flex items-center gap-1 border border-red-600/40 cursor-pointer"
                 >
                   <Dices className="size-3" />
