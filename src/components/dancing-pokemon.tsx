@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { playRetroHopSound } from "@/lib/sound-effects";
+import { playRetroHopSound } from "@/audio/sound-effects";
 
 const DANCING_POKEMON = [
   {

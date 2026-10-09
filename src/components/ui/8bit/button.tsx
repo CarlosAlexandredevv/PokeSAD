@@ -4,7 +4,7 @@ import type { ButtonHTMLAttributes, Ref } from "react";
 
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { playRetroSelectSound } from "@/lib/sound-effects";
+import { playRetroSelectSound } from "@/audio/sound-effects";
 
 export const buttonVariants = cva("", {
   variants: {

@@ -26,7 +26,7 @@ import {
   playRetroConfirmSound,
   playRetroSelectSound,
   playRetroHopSound,
-} from "@/lib/sound-effects";
+} from "@/audio/sound-effects";
 
 type TeamBuilderArenaProps = {
   userName: string;

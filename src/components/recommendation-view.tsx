@@ -21,7 +21,7 @@ import { type Pokemon } from "@/lib/pokemon-pool";
 import { TYPE_COLORS } from "@/lib/pokemon-types";
 import { getRecommendations, type ScoredPokemon } from "@/lib/engine/recommend";
 import { type Weights, DEFAULT_WEIGHTS } from "@/lib/engine/scoring";
-import { playRetroConfirmSound, playRetroSelectSound } from "@/lib/sound-effects";
+import { playRetroConfirmSound, playRetroSelectSound } from "@/audio/sound-effects";
 
 type RecommendationViewProps = {
   allyTeam: Pokemon[];

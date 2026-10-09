@@ -6,7 +6,7 @@ import { Search, X, Sparkles } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
 import { POKEMON_POOL, type Pokemon } from "@/lib/pokemon-pool";
 import { TYPE_COLORS } from "@/lib/pokemon-types";
-import { playRetroHopSound, playRetroSelectSound } from "@/lib/sound-effects";
+import { playRetroHopSound, playRetroSelectSound } from "@/audio/sound-effects";
 
 const PAGE = 40;
 
