@@ -329,7 +329,7 @@ export function TeamBuilderArena({
               <div className="flex items-center gap-2">
                 <span className="size-3 bg-blue-600 inline-block" />
                 <CardTitle className="text-xs sm:text-base retro text-blue-600 dark:text-blue-400">
-                  SEU TIME (AZUL)
+                  SEU TIME
                 </CardTitle>
               </div>
               <div className="flex items-center gap-2">
@@ -436,7 +436,7 @@ export function TeamBuilderArena({
               <div className="flex items-center gap-2">
                 <span className="size-3 bg-red-600 inline-block" />
                 <CardTitle className="text-xs sm:text-base retro text-red-600 dark:text-red-400">
-                  EQUIPE INIMIGA (VERMELHO)
+                  EQUIPE INIMIGA
                 </CardTitle>
               </div>
               <div className="flex items-center gap-2">
