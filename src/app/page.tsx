@@ -3,7 +3,7 @@ import Image from "next/image";
 import { cookies } from "next/headers";
 import { PokeSadApp } from "@/components/pokesad-app";
 import { RetroBgmPlayer } from "@/components/retro-bgm-player";
-import { BGM_COOKIE, SFX_COOKIE } from "@/lib/sound-effects";
+import { BGM_COOKIE, BGM_VOL_COOKIE, SFX_COOKIE, SFX_VOL_COOKIE, parseSoundVolume } from "@/lib/sound-effects";
 
 async function SoundHud() {
   const jar = await cookies();
@@ -11,15 +11,17 @@ async function SoundHud() {
     <RetroBgmPlayer
       sfxOn={jar.get(SFX_COOKIE)?.value === "1"}
       bgmOn={jar.get(BGM_COOKIE)?.value === "1"}
+      sfxVolume={parseSoundVolume(jar.get(SFX_VOL_COOKIE)?.value)}
+      bgmVolume={parseSoundVolume(jar.get(BGM_VOL_COOKIE)?.value)}
     />
   );
 }
 
 export default function Home() {
   return (
-    <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-pokemon-pattern px-3 pt-12 pb-2 sm:px-6 sm:pt-14 sm:pb-3">
+    <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-pokemon-pattern px-3 pt-2 pb-2 sm:px-6 sm:pt-3 sm:pb-3">
       {/* 8-bit Retro Music Player (HUD) */}
-      <Suspense fallback={<RetroBgmPlayer sfxOn={false} bgmOn={false} />}>
+      <Suspense fallback={<RetroBgmPlayer sfxOn={false} bgmOn={false} sfxVolume={100} bgmVolume={100} />}>
         <SoundHud />
       </Suspense>
 
@@ -62,7 +64,9 @@ export default function Home() {
       </div>
 
       {/* PokeSAD Application Controller */}
-      <PokeSadApp />
+      <div className="relative z-10 min-h-0 flex-1">
+        <PokeSadApp />
+      </div>
     </main>
   );
 }

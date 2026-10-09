@@ -3,6 +3,8 @@
 
 export const SFX_COOKIE = "pokesad-sfx";
 export const BGM_COOKIE = "pokesad-bgm";
+export const SFX_VOL_COOKIE = "pokesad-sfx-vol";
+export const BGM_VOL_COOKIE = "pokesad-bgm-vol";
 
 export function soundCookieEnabled(name: string): boolean {
   if (typeof document === "undefined") return false;
@@ -11,6 +13,27 @@ export function soundCookieEnabled(name: string): boolean {
 
 export function writeSoundCookie(name: string, enabled: boolean) {
   document.cookie = `${name}=${enabled ? "1" : "0"}; Path=/; Max-Age=31536000; SameSite=Lax`;
+}
+
+export function parseSoundVolume(raw: string | undefined): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return 100;
+  return Math.min(100, Math.max(0, Math.round(n)));
+}
+
+export function readSoundVolume(name: string): number {
+  if (typeof document === "undefined") return 100;
+  const entry = document.cookie.split("; ").find((part) => part.startsWith(`${name}=`));
+  return parseSoundVolume(entry?.slice(name.length + 1));
+}
+
+export function writeSoundVolume(name: string, value: number) {
+  const clamped = parseSoundVolume(String(value));
+  document.cookie = `${name}=${clamped}; Path=/; Max-Age=31536000; SameSite=Lax`;
+}
+
+function sfxGain(base: number): number {
+  return base * (readSoundVolume(SFX_VOL_COOKIE) / 100);
 }
 
 let audioCtx: AudioContext | null = null;
@@ -35,6 +58,8 @@ export function playRetroSelectSound() {
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
+    const level = sfxGain(0.1);
+    if (level <= 0) return;
 
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -46,7 +71,7 @@ export function playRetroSelectSound() {
     osc.frequency.setValueAtTime(880.00, now + 0.04); // A5
     osc.frequency.setValueAtTime(1174.66, now + 0.08); // D6
 
-    gain.gain.setValueAtTime(0.1, now);
+    gain.gain.setValueAtTime(level, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
 
     osc.connect(gain);
@@ -67,6 +92,8 @@ export function playRetroConfirmSound() {
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
+    const level = sfxGain(0.12);
+    if (level <= 0) return;
 
     const now = ctx.currentTime;
 
@@ -78,7 +105,7 @@ export function playRetroConfirmSound() {
     osc1.frequency.setValueAtTime(987.77, now + 0.05); // B5
     osc1.frequency.setValueAtTime(1318.51, now + 0.1); // E6
 
-    gain1.gain.setValueAtTime(0.12, now);
+    gain1.gain.setValueAtTime(level, now);
     gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
 
     osc1.connect(gain1);
@@ -99,6 +126,8 @@ export function playRetroHopSound() {
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
+    const level = sfxGain(0.15);
+    if (level <= 0) return;
 
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
@@ -109,7 +138,7 @@ export function playRetroHopSound() {
     osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
     osc.frequency.exponentialRampToValueAtTime(400, now + 0.16);
 
-    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.setValueAtTime(level, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
 
     osc.connect(gain);

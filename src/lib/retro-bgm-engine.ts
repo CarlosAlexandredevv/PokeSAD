@@ -44,6 +44,7 @@ class RetroBgmEngine {
   private isPlaying = false;
   private timeoutId: NodeJS.Timeout | null = null;
   private step = 0;
+  private volume = 1;
   private listeners: Set<(playing: boolean) => void> = new Set();
 
   private getContext(): AudioContext | null {
@@ -59,7 +60,7 @@ class RetroBgmEngine {
   }
 
   private playVoice(freq: number, type: OscillatorType, durSec: number, volume: number, ctx: AudioContext) {
-    if (freq <= 0) return;
+    if (freq <= 0 || volume <= 0) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -87,12 +88,12 @@ class RetroBgmEngine {
 
     const melodyFreq = NOTES[current.m] || 0;
     if (melodyFreq > 0) {
-      this.playVoice(melodyFreq, "square", durSec, 0.09, ctx);
+      this.playVoice(melodyFreq, "square", durSec, 0.09 * this.volume, ctx);
     }
 
     const bassFreq = NOTES[current.b] || 0;
     if (bassFreq > 0) {
-      this.playVoice(bassFreq, "triangle", durSec, 0.12, ctx);
+      this.playVoice(bassFreq, "triangle", durSec, 0.12 * this.volume, ctx);
     }
 
     this.step = (this.step + 1) % TRACK.length;
@@ -125,6 +126,10 @@ class RetroBgmEngine {
     } else {
       this.start();
     }
+  }
+
+  public setVolume(percent: number) {
+    this.volume = Math.min(1, Math.max(0, percent / 100));
   }
 
   public getIsPlaying(): boolean {
