@@ -1,6 +1,6 @@
-import { type Pokemon } from "@/lib/pokemon-pool";
+import { type Pokemon } from "@/pokemon/pool";
 import { getAttackMultiplier, ALL_TYPES } from "./typeChart";
-import { TYPE_COLORS } from "@/lib/pokemon-types";
+import { TYPE_COLORS } from "@/pokemon/types";
 
 function getTypeName(t: string): string {
   return TYPE_COLORS[t]?.label || t;

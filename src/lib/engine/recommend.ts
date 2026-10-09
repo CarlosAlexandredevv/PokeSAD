@@ -1,4 +1,4 @@
-import { POKEMON_POOL, type Pokemon } from "@/lib/pokemon-pool";
+import { POKEMON_POOL, type Pokemon } from "@/pokemon/pool";
 import {
   type Weights,
   DEFAULT_WEIGHTS,

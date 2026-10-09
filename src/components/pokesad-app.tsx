@@ -11,7 +11,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/8bit/badge";
 import { authClient } from "@/lib/auth-client";
 import { getTrainer } from "@/trainers";
-import { type Pokemon, getPokemonById } from "@/lib/pokemon-pool";
+import { type Pokemon, getPokemonById } from "@/pokemon/pool";
 
 type BattleSetup = {
   team: Pokemon[];

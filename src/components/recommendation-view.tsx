@@ -17,8 +17,8 @@ import {
 import { Button } from "@/components/ui/8bit/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
-import { type Pokemon } from "@/lib/pokemon-pool";
-import { TYPE_COLORS } from "@/lib/pokemon-types";
+import { type Pokemon } from "@/pokemon/pool";
+import { TYPE_COLORS } from "@/pokemon/types";
 import { getRecommendations, type ScoredPokemon } from "@/lib/engine/recommend";
 import { type Weights, DEFAULT_WEIGHTS } from "@/lib/engine/scoring";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/audio/sound-effects";

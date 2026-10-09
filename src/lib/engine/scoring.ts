@@ -1,5 +1,5 @@
 import { ALL_TYPES, getAttackMultiplier } from "./typeChart";
-import { type Pokemon } from "@/lib/pokemon-pool";
+import { type Pokemon } from "@/pokemon/pool";
 
 export type Weights = {
   attack: number;
