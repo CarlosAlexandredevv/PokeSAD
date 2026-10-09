@@ -43,13 +43,13 @@ app/
     explain/route.ts      POST (opcional) justificativa reescrita por IA
 components/
   PokemonPicker.tsx  WeightSliders.tsx  RankingList.tsx  PokemonCard.tsx
-lib/
-  pokeapi.ts              cliente da PokéAPI e cache
-  engine/
-    typeChart.ts          mult(tipoAtacante, tiposDefensor)
-    scoring.ts            s(m), ataque, defesa, stats, redundância
-    recommend.ts          ranking, desempate, time completo (guloso)
-    explain.ts            justificativas geradas por regras
+src/engine/              motor de decisão (funções puras)
+  typeChart.ts            mult(tipoAtacante, tiposDefensor)
+  scoring.ts              s(m), ataque, defesa, stats, redundância
+  recommend.ts            ranking, desempate, time completo (guloso)
+  explain.ts              justificativas geradas por regras
+src/pokemon/              pool e cores de tipo
+src/lib/                  auth, prisma e utils
 data/pool.json            Pokémon do pool (id, nome, tipos, stats, sprite)
 scripts/build-pool.ts     gera data/pool.json
 ```
@@ -129,7 +129,7 @@ Cenário: modo oponente, oponente = Charizard (Fogo/Voador), sem time, pesos pad
 | Golem (Pedra/Terra), BST 495    | 1,00   | 0,75   | 0,825 | **86,0**  |
 | Gyarados (Água/Voador), BST 540 | 0,75   | 0,50   | 0,900 | **70,75** |
 
-Os testes de `lib/engine` devem reproduzir esses valores.
+Os testes de `src/engine` devem reproduzir esses valores.
 
 ## Contrato da API de recomendação
 
@@ -171,7 +171,7 @@ Guardar apenas a URL no pool; não baixar os arquivos. Avatar de treinador (opci
 ## Convenções de código
 
 - TypeScript em modo estrito; sem `any` no motor de decisão.
-- `lib/engine` contém **funções puras**, sem I/O, sem `fetch`, sem acesso a `process.env`.
+- `src/engine` contém **funções puras**, sem I/O, sem `fetch`, sem acesso a `process.env`.
 - Qualquer mudança em fórmula, peso padrão ou regra de negócio deve atualizar este arquivo e os testes no mesmo commit.
 - Comentários e textos de interface em português do Brasil; identificadores de código em inglês.
 - A interface recalcula o ranking ao mexer nos sliders, sem recarregar a página.
