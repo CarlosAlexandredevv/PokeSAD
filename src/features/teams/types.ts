@@ -1,6 +1,4 @@
-export const TEAM_NAME_MAX = 24;
-export const TEAM_POKEMON_MAX = 6;
-export const TEAM_CAPACITY = 12;
+export { TEAM_CAPACITY, TEAM_NAME_MAX, TEAM_POKEMON_MAX } from "./validate";
 
 export type SavedTeam = {
   id: string;

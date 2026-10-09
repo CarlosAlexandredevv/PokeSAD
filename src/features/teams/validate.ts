@@ -1,4 +1,8 @@
-import { TEAM_CAPACITY, TEAM_NAME_MAX, TEAM_POKEMON_MAX, type TeamResult } from "./types.ts";
+import type { TeamResult } from "./types";
+
+export const TEAM_NAME_MAX = 24;
+export const TEAM_POKEMON_MAX = 6;
+export const TEAM_CAPACITY = 12;
 
 export function validateTeamName(raw: string): TeamResult<{ name: string }> {
   const name = raw.trim();
