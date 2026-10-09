@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import type { TrainerDefinition } from "@/trainers";
-import { trainerSpriteUrl } from "@/trainers";
+import type { TrainerDefinition } from "@/features/trainers/trainers";
+import { trainerSpriteUrl } from "@/features/trainers/trainers";
 
 type TrainerSpriteProps = {
   trainer: TrainerDefinition;

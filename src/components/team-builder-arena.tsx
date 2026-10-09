@@ -18,15 +18,15 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/c
 import { Badge } from "@/components/ui/8bit/badge";
 import { PokemonSearchModal } from "@/components/pokemon-search-modal";
 import { TrainerSprite } from "@/components/trainer-sprite";
-import { type Pokemon, getPokemonById, POKEMON_POOL } from "@/pokemon/pool";
-import { TYPE_COLORS } from "@/pokemon/types";
-import { type TrainerDefinition } from "@/trainers";
+import { type Pokemon, getPokemonById, POKEMON_POOL } from "@/features/pokemon/pool";
+import { TYPE_COLORS } from "@/features/pokemon/types";
+import { type TrainerDefinition } from "@/features/trainers/trainers";
 import { authClient } from "@/lib/auth-client";
 import {
   playRetroConfirmSound,
   playRetroSelectSound,
   playRetroHopSound,
-} from "@/audio/sound-effects";
+} from "@/features/audio/sound-effects";
 
 type TeamBuilderArenaProps = {
   userName: string;

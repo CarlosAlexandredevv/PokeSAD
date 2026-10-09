@@ -4,9 +4,9 @@ import { useLayoutEffect, useMemo, useRef, useState, type UIEvent } from "react"
 import Image from "next/image";
 import { Search, X, Sparkles } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
-import { POKEMON_POOL, type Pokemon } from "@/pokemon/pool";
-import { TYPE_COLORS } from "@/pokemon/types";
-import { playRetroHopSound, playRetroSelectSound } from "@/audio/sound-effects";
+import { POKEMON_POOL, type Pokemon } from "@/features/pokemon/pool";
+import { TYPE_COLORS } from "@/features/pokemon/types";
+import { playRetroHopSound, playRetroSelectSound } from "@/features/audio/sound-effects";
 
 const PAGE = 40;
 

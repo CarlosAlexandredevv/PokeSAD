@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { isReplaceableTrainer, isTrainerId, TRAINERS, type TrainerId } from "@/trainers";
+import { isReplaceableTrainer, isTrainerId, TRAINERS, type TrainerId } from "@/features/trainers/trainers";
 
 export type ChooseTrainerResult =
   | { ok: true; trainer: TrainerId }

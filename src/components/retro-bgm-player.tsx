@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import { retroBgm } from "@/audio/retro-bgm-engine";
+import { retroBgm } from "@/features/audio/retro-bgm-engine";
 import {
   BGM_COOKIE,
   BGM_VOL_COOKIE,
@@ -12,7 +12,7 @@ import {
   soundCookieEnabled,
   writeSoundCookie,
   writeSoundVolume,
-} from "@/audio/sound-effects";
+} from "@/features/audio/sound-effects";
 
 export function RetroBgmPlayer({
   sfxOn,

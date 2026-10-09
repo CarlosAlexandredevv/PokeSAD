@@ -3,7 +3,7 @@ import Image from "next/image";
 import { cookies } from "next/headers";
 import { PokeSadApp } from "@/components/pokesad-app";
 import { RetroBgmPlayer } from "@/components/retro-bgm-player";
-import { BGM_COOKIE, BGM_VOL_COOKIE, SFX_COOKIE, SFX_VOL_COOKIE, parseSoundVolume } from "@/audio/sound-effects";
+import { BGM_COOKIE, BGM_VOL_COOKIE, SFX_COOKIE, SFX_VOL_COOKIE, parseSoundVolume } from "@/features/audio/sound-effects";
 
 async function SoundHud() {
   const jar = await cookies();
