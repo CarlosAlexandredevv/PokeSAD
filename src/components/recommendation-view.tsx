@@ -19,8 +19,8 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/c
 import { Badge } from "@/components/ui/8bit/badge";
 import { type Pokemon } from "@/pokemon/pool";
 import { TYPE_COLORS } from "@/pokemon/types";
-import { getRecommendations, type ScoredPokemon } from "@/lib/engine/recommend";
-import { type Weights, DEFAULT_WEIGHTS } from "@/lib/engine/scoring";
+import { getRecommendations, type ScoredPokemon } from "@/engine/recommend";
+import { type Weights, DEFAULT_WEIGHTS } from "@/engine/scoring";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/audio/sound-effects";
 
 type RecommendationViewProps = {
