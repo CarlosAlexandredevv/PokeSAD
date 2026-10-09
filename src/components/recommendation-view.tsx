@@ -152,7 +152,7 @@ export function RecommendationView({
             className="text-[10px] retro flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="size-3.5" />
-            <span>EDITAR TIMES</span>
+            <span>{mode === "opponent" ? "EDITAR TIMES" : "EDITAR TIME"}</span>
           </Button>
 
           <Badge
@@ -184,11 +184,17 @@ export function RecommendationView({
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 p-2 sm:p-3 md:grid-cols-2 md:gap-4">
+        <div
+          className={`grid grid-cols-1 gap-3 p-2 sm:p-3 ${
+            mode === "opponent" ? "md:grid-cols-2 md:gap-4" : ""
+          }`}
+        >
           <PartyStrip label="SEU TIME" team={allyTeam} tone="ally" />
-          <div className="md:border-l md:border-border md:pl-4">
-            <PartyStrip label="OPONENTES" team={opponentTeam} tone="opponent" />
-          </div>
+          {mode === "opponent" && (
+            <div className="md:border-l md:border-border md:pl-4">
+              <PartyStrip label="OPONENTES" team={opponentTeam} tone="opponent" />
+            </div>
+          )}
         </div>
       </section>
 

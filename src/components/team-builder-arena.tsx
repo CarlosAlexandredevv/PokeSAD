@@ -65,6 +65,7 @@ export function TeamBuilderArena({
 
   const [mode, setMode] = useState<"complement" | "opponent">(initialMode);
   const [activeTab, setActiveTab] = useState<"ally" | "opponent">("ally");
+  const showOpponent = mode === "opponent";
   const [modalTarget, setModalTarget] = useState<"ally" | "opponent" | null>(null);
   const [randomCount, setRandomCount] = useState(3);
 
@@ -157,11 +158,11 @@ export function TeamBuilderArena({
       <div className="flex shrink-0 flex-col items-center gap-2 px-1 text-center sm:gap-2.5">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-primary text-primary-foreground text-[9px] sm:text-[10px] retro border-2 border-foreground shadow-md">
           <Sparkles className="size-3 text-yellow-400" />
-          <span>PASSO 1: MONTE OS TIMES</span>
+          <span>{showOpponent ? "PASSO 1: MONTE OS TIMES" : "PASSO 1: MONTE SEU TIME"}</span>
         </div>
 
         <h1 className="max-w-2xl text-sm leading-tight! tracking-wide text-foreground retro sm:text-xl">
-          ESCOLHA SEU TIME E A EQUIPE INIMIGA
+          {showOpponent ? "ESCOLHA SEU TIME E A EQUIPE INIMIGA" : "ESCOLHA SEU TIME"}
         </h1>
 
         {/* Mode Selector Pill */}
@@ -185,6 +186,7 @@ export function TeamBuilderArena({
             onClick={() => {
               playRetroSelectSound();
               setMode("complement");
+              setActiveTab("ally");
             }}
             className={`px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] retro cursor-pointer transition-all ${
               mode === "complement"
@@ -201,13 +203,21 @@ export function TeamBuilderArena({
       <div className="flex shrink-0 flex-col gap-2 border-4 border-foreground bg-card p-3 shadow-lg lg:hidden">
         <div className="flex items-center justify-between text-[9px] retro text-muted-foreground">
           <span className="text-blue-600 font-bold">AZUL ({allyTeam.length}/6)</span>
-          <span className="font-bold text-foreground">ARENA DE BATALHA</span>
-          <span className="text-red-600 font-bold">VERMELHO ({opponentTeam.length}/6)</span>
+          <span className="font-bold text-foreground">
+            {showOpponent ? "ARENA DE BATALHA" : "SEU TIME"}
+          </span>
+          {showOpponent && (
+            <span className="text-red-600 font-bold">VERMELHO ({opponentTeam.length}/6)</span>
+          )}
         </div>
 
-        <div className="grid grid-cols-11 items-center gap-1 bg-background p-2 border-2 border-border">
-          {/* Blue team mini slots (5 cols) */}
-          <div className="col-span-5 grid grid-cols-3 gap-1">
+        <div
+          className={`grid items-center gap-1 bg-background p-2 border-2 border-border ${
+            showOpponent ? "grid-cols-11" : "grid-cols-1"
+          }`}
+        >
+          {/* Blue team mini slots */}
+          <div className={`${showOpponent ? "col-span-5 grid-cols-3" : "grid-cols-6"} grid gap-1`}>
             {Array.from({ length: 6 }).map((_, i) => {
               const p = allyTeam[i];
               return (
@@ -241,6 +251,8 @@ export function TeamBuilderArena({
             })}
           </div>
 
+          {showOpponent && (
+            <>
           {/* Center VS icon (1 col) */}
           <div className="col-span-1 flex items-center justify-center">
             <span className="text-[8px] retro font-black text-red-500">VS</span>
@@ -280,9 +292,12 @@ export function TeamBuilderArena({
               );
             })}
           </div>
+            </>
+          )}
         </div>
 
         {/* Mobile Tab Switcher Buttons */}
+        {showOpponent && (
         <div className="grid grid-cols-2 gap-2 pt-1">
           <button
             type="button"
@@ -315,19 +330,26 @@ export function TeamBuilderArena({
             <span>EDITAR INIMIGO ({opponentTeam.length})</span>
           </button>
         </div>
+        )}
       </div>
 
       {/* Arena Grid (Tabs on Mobile, Dual-Column Split on Desktop) */}
-      <div className="relative grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-2 lg:gap-6">
+      <div
+        className={`relative grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden ${
+          showOpponent ? "lg:grid-cols-2 lg:gap-6" : ""
+        }`}
+      >
         {/* Central VS Badge (Desktop) */}
+        {showOpponent && (
         <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 items-center justify-center pointer-events-none">
           <div className="size-12 bg-foreground text-background border-4 border-background font-black text-sm retro flex items-center justify-center shadow-2xl rotate-12">
             VS
           </div>
         </div>
+        )}
 
         {/* LEFT / TAB 1: Equipe Aliada (Blue Team) */}
-        <div className={`${activeTab === "ally" ? "block" : "hidden lg:block"} h-full min-h-0`}>
+        <div className={`${!showOpponent || activeTab === "ally" ? "block" : "hidden lg:block"} h-full min-h-0`}>
           <Card className="flex h-full min-h-0 flex-col overflow-hidden border-4 border-blue-600 bg-card shadow-xl">
             <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b-2 border-blue-600/30 bg-blue-600/10 py-2 sm:py-3">
               <div className="flex items-center gap-2">
@@ -446,6 +468,7 @@ export function TeamBuilderArena({
         </div>
 
         {/* RIGHT / TAB 2: Equipe Inimiga (Red Team) */}
+        {showOpponent && (
         <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"} h-full min-h-0`}>
           <Card className="flex h-full min-h-0 flex-col overflow-hidden border-4 border-red-600 bg-card shadow-xl">
             <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b-2 border-red-600/30 bg-red-600/10 py-2 sm:py-3">
@@ -563,6 +586,7 @@ export function TeamBuilderArena({
             </CardContent>
           </Card>
         </div>
+        )}
       </div>
 
       {/* Desktop Action Footer */}
@@ -570,7 +594,7 @@ export function TeamBuilderArena({
         <Button
           type="button"
           size="lg"
-          disabled={allyTeam.length === 0 && opponentTeam.length === 0}
+          disabled={showOpponent ? allyTeam.length === 0 && opponentTeam.length === 0 : allyTeam.length === 0}
           onClick={handleAdvance}
           className="w-full max-w-md py-6 text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 cursor-pointer bg-foreground hover:bg-foreground/90 shadow-2xl"
         >
@@ -589,13 +613,15 @@ export function TeamBuilderArena({
       <div className="fixed sm:hidden bottom-0 left-0 right-0 z-40 p-2.5 bg-background/95 backdrop-blur-md border-t-4 border-foreground shadow-2xl flex items-center gap-2">
         <div className="flex flex-col text-[8px] retro text-muted-foreground shrink-0 leading-tight pl-1">
           <span className="text-blue-500 font-bold">AZUL: {allyTeam.length}/6</span>
-          <span className="text-red-500 font-bold">VERM: {opponentTeam.length}/6</span>
+          {showOpponent && (
+            <span className="text-red-500 font-bold">VERM: {opponentTeam.length}/6</span>
+          )}
         </div>
 
         <Button
           type="button"
           size="sm"
-          disabled={allyTeam.length === 0 && opponentTeam.length === 0}
+          disabled={showOpponent ? allyTeam.length === 0 && opponentTeam.length === 0 : allyTeam.length === 0}
           onClick={handleAdvance}
           className="flex-1 py-5 text-[10px] retro font-black tracking-wider flex items-center justify-center gap-1.5 cursor-pointer bg-foreground text-background shadow-lg"
         >
