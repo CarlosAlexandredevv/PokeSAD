@@ -610,7 +610,7 @@ export function TeamBuilderArena({
 
       {/* Arena Grid (Tabs on Mobile, Dual-Column Split on Desktop) */}
       <div
-        className={`relative grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden ${
+        className={`relative grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:overflow-hidden ${
           showOpponent ? "lg:grid-cols-2 lg:gap-6" : ""
         }`}
       >
@@ -624,8 +624,8 @@ export function TeamBuilderArena({
         )}
 
         {/* LEFT / TAB 1: Equipe Aliada (Blue Team) */}
-        <div className={`${!showOpponent || activeTab === "ally" ? "block" : "hidden lg:block"} h-full min-h-0`}>
-          <Card className="flex h-full min-h-0 flex-col overflow-hidden border-4 border-blue-600 bg-card shadow-xl">
+        <div className={`${!showOpponent || activeTab === "ally" ? "block" : "hidden lg:block"} lg:h-full lg:min-h-0`}>
+          <Card className="flex h-auto min-h-0 flex-col overflow-visible border-4 border-blue-600 bg-card shadow-xl lg:h-full lg:overflow-hidden">
             <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b-2 border-blue-600/30 bg-blue-600/10 py-2 sm:py-3">
               <div className="flex items-center gap-2">
                 <span className="size-3 bg-blue-600 inline-block" />
@@ -673,7 +673,7 @@ export function TeamBuilderArena({
             />
 
             <CardContent className="flex min-h-0 flex-1 flex-col gap-2 p-3 sm:p-4">
-              <div className="grid h-full min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-2 sm:grid-cols-3 sm:grid-rows-2 sm:gap-3">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:grid-rows-2 sm:gap-3 lg:h-full lg:min-h-0 lg:flex-1">
                 {Array.from({ length: maxSlots }, (_, index) => {
                   const pokemon = allyTeam[index] ?? null;
                   return (
@@ -707,8 +707,8 @@ export function TeamBuilderArena({
 
         {/* RIGHT / TAB 2: Equipe Inimiga (Red Team) */}
         {showOpponent && (
-        <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"} h-full min-h-0`}>
-          <Card className="flex h-full min-h-0 flex-col overflow-hidden border-4 border-red-600 bg-card shadow-xl">
+        <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"} lg:h-full lg:min-h-0`}>
+          <Card className="flex h-auto min-h-0 flex-col overflow-visible border-4 border-red-600 bg-card shadow-xl lg:h-full lg:overflow-hidden">
             <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b-2 border-red-600/30 bg-red-600/10 py-2 sm:py-3">
               <div className="flex items-center gap-2">
                 <span className="size-3 bg-red-600 inline-block" />
@@ -745,7 +745,7 @@ export function TeamBuilderArena({
             </CardHeader>
 
             <CardContent className="flex min-h-0 flex-1 flex-col gap-2 p-3 sm:p-4">
-              <div className="grid h-full min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-2 sm:grid-cols-3 sm:grid-rows-2 sm:gap-3">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:grid-rows-2 sm:gap-3 lg:h-full lg:min-h-0 lg:flex-1">
                 {Array.from({ length: maxSlots }, (_, index) => {
                   const pokemon = opponentTeam[index] ?? null;
                   return (

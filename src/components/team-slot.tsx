@@ -30,12 +30,12 @@ export function TeamSlot({
 }: TeamSlotProps) {
   const emptyClass =
     tone === "ally"
-      ? "flex h-full min-h-0 flex-col items-center justify-center border-2 border-dashed border-blue-600/40 bg-blue-600/5 p-2 text-blue-600 cursor-pointer dark:text-blue-400"
-      : "flex h-full min-h-0 flex-col items-center justify-center border-2 border-dashed border-red-600/40 bg-red-600/5 p-2 text-red-600 cursor-pointer dark:text-red-400";
+      ? "flex h-full min-h-32 flex-col items-center justify-center border-2 border-dashed border-blue-600/40 bg-blue-600/5 p-2 text-blue-600 cursor-pointer dark:text-blue-400"
+      : "flex h-full min-h-32 flex-col items-center justify-center border-2 border-dashed border-red-600/40 bg-red-600/5 p-2 text-red-600 cursor-pointer dark:text-red-400";
   const filledClass =
     tone === "ally"
-      ? "relative flex h-full min-h-0 flex-col items-center justify-center border-2 border-blue-600/60 bg-background p-2"
-      : "relative flex h-full min-h-0 flex-col items-center justify-center border-2 border-red-600/60 bg-background p-2";
+      ? "relative flex h-full min-h-32 flex-col items-center justify-center border-2 border-blue-600/60 bg-background p-2"
+      : "relative flex h-full min-h-32 flex-col items-center justify-center border-2 border-red-600/60 bg-background p-2";
   const indexClass =
     tone === "ally"
       ? "absolute top-1.5 left-2 text-[8px] retro text-blue-500"
