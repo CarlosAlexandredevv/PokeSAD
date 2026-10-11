@@ -15,8 +15,9 @@ type PokemonSearchModalProps = {
   onClose: () => void;
   onSelect: (pokemon: Pokemon) => void;
   title: string;
-  excludeIds?: number[];
+  blockedIds?: number[];
   teamColor?: "blue" | "red";
+  closeOnSelect?: boolean;
 };
 
 export function PokemonSearchModal({
@@ -24,8 +25,9 @@ export function PokemonSearchModal({
   onClose,
   onSelect,
   title,
-  excludeIds = [],
+  blockedIds = [],
   teamColor = "blue",
+  closeOnSelect = true,
 }: PokemonSearchModalProps) {
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export function PokemonSearchModal({
   }
 
   const filtered = useMemo(() => {
-    let list = POKEMON_POOL.filter((p) => !excludeIds.includes(p.id));
+    let list = POKEMON_POOL;
     const clean = query.trim().toLowerCase();
 
     if (clean) {
@@ -60,7 +62,7 @@ export function PokemonSearchModal({
     }
 
     return list;
-  }, [query, selectedType, excludeIds]);
+  }, [query, selectedType]);
 
   const shown = filtered.slice(0, visibleCount);
 
@@ -175,16 +177,20 @@ export function PokemonSearchModal({
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                {shown.map((pokemon) => (
+                {shown.map((pokemon) => {
+                  const taken = blockedIds.includes(pokemon.id);
+                  return (
                   <button
                     key={pokemon.id}
                     type="button"
+                    disabled={taken}
                     onClick={() => {
+                      if (taken) return;
                       playRetroHopSound();
                       onSelect(pokemon);
-                      onClose();
+                      if (closeOnSelect) onClose();
                     }}
-                    className="group flex flex-col items-center gap-1 p-2 bg-background hover:bg-muted active:bg-primary/20 border-2 border-border hover:border-foreground transition-all cursor-pointer text-left active:scale-95"
+                    className="group flex flex-col items-center gap-1 p-2 bg-background hover:bg-muted active:bg-primary/20 border-2 border-border hover:border-foreground transition-all cursor-pointer text-left active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <div className="flex items-center justify-between w-full text-[8px] text-muted-foreground retro">
                       <span>#{String(pokemon.id).padStart(3, "0")}</span>
@@ -203,6 +209,7 @@ export function PokemonSearchModal({
                       />
                     </div>
 
+                    {taken ? <span className="text-[8px] retro text-foreground">NO TIME</span> : null}
                     <span className="text-[10px] sm:text-[11px] retro font-bold capitalize text-foreground truncate w-full text-center">
                       {pokemon.name}
                     </span>
@@ -222,7 +229,8 @@ export function PokemonSearchModal({
                       })}
                     </div>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
