@@ -25,7 +25,7 @@ export function TeamNameDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm animate-in fade-in">
       <form
         role="dialog"
         aria-label={title}
