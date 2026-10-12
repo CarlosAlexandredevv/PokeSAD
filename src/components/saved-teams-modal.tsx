@@ -120,7 +120,7 @@ export function SavedTeamsModal({
               playRetroSelectSound();
               onClose();
             }}
-            className="text-[9px] retro h-7 px-2"
+            className="text-[9px] retro h-7 px-2 bg-background text-foreground hover:text-foreground"
           >
             <X className="size-3 mr-1" />
             FECHAR
