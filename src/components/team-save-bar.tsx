@@ -175,7 +175,7 @@ export function TeamSaveBar({
         </div>
 
         {/* Right: Primary Save Button + 3 Dots Menu (More Options) */}
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-6 shrink-0">
           <Button
             type="button"
             size="sm"
