@@ -1,0 +1,28 @@
+name: Vercel deploy hook
+
+on:
+  push:
+    branches: [main]
+
+# O POST pede um build do commit que já está em main. Não cria commit
+# nem outro push, então este workflow não se reexecuta. Push do dono
+# fica de fora: a integração Git da Vercel já publica esses commits.
+permissions: {}
+
+jobs:
+  hook:
+    if: github.actor != 'CarlosAlexandredevv'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar deploy na Vercel
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          set -euo pipefail
+          if [ -z "${VERCEL_DEPLOY_HOOK:-}" ]; then
+            echo "::error::Secret VERCEL_DEPLOY_HOOK ausente. Na Vercel: projeto → Settings → Git → Deploy Hooks, crie um hook da branch main. No GitHub: Settings → Secrets and variables → Actions, salve a URL nesse secret."
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error --request POST "${VERCEL_DEPLOY_HOOK}"
+          echo
+          echo "Deploy hook aceito pela Vercel."
