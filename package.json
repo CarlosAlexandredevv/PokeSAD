@@ -7,8 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate --config prisma/prisma7.config.ts",
-    "db:migrate": "prisma migrate dev --config prisma/prisma7.config.ts && prisma generate --config prisma/prisma7.config.ts"
+    "db:migrate": "prisma migrate dev --config prisma/prisma7.config.ts && prisma generate --config prisma/prisma7.config.ts",
+    "db:deploy": "prisma migrate deploy --config prisma/prisma7.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
