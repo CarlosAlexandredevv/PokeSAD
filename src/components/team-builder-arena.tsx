@@ -6,9 +6,7 @@ import {
   Swords,
   Sparkles,
   ChevronRight,
-  LogOut,
   Dices,
-  FolderOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/8bit/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
@@ -101,7 +99,6 @@ export function TeamBuilderArena({
   const [picker, setPicker] = useState<Picker | null>(null);
   const [randomCount, setRandomCount] = useState(3);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [drawerError, setDrawerError] = useState<string | null>(null);
   const [leaveError, setLeaveError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [barError, setBarError] = useState<string | null>(null);
@@ -114,9 +111,28 @@ export function TeamBuilderArena({
   const closeDrawer = useCallback(() => setPanelOpen(false), []);
   const toast = useToast();
 
-  // Load saved teams on initial mount
+  const refreshTeams = useCallback(async () => {
+    setTeamsLoading(true);
+    const result = await listTeams();
+    setTeamsLoading(false);
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    setSavedTeams(result.teams);
+  }, [toast]);
+
+  // Preload saved teams for header count
   useEffect(() => {
-    void refreshTeams();
+    let cancelled = false;
+    void listTeams().then((result) => {
+      if (!cancelled && result.ok) {
+        setSavedTeams(result.teams);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -154,20 +170,9 @@ export function TeamBuilderArena({
   const allyIds = allyTeam.map((pokemon) => pokemon.id);
   const status = teamStatus(openTeam ? openTeam.savedIds : null, allyIds);
 
-  async function refreshTeams() {
-    setTeamsLoading(true);
-    const result = await listTeams();
-    setTeamsLoading(false);
-    if (!result.ok) {
-      setDrawerError(result.error);
-      return;
-    }
-    setDrawerError(null);
-    setSavedTeams(result.teams);
-  }
+
 
   function openDrawer() {
-    setDrawerError(null);
     setPanelOpen(true);
     void refreshTeams();
   }

@@ -70,7 +70,7 @@ export function getRecommendations(
   // Full 6-team greedy completion
   let fullTeamPreview: Pokemon[] | undefined;
   if (allyTeam.length < 6) {
-    let currentTeam = [...allyTeam];
+    const currentTeam = [...allyTeam];
     while (currentTeam.length < 6) {
       const currentExcluded = new Set(currentTeam.map((p) => p.id));
       const nextPool = POKEMON_POOL.filter((p) => !currentExcluded.has(p.id));

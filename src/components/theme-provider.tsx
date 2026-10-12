@@ -37,23 +37,26 @@ export function ThemeProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [theme, setThemeState] = useState<Theme>("dark");
-  const { data: session } = authClient.useSession();
-  const [, startTransition] = useTransition();
-
-  // On client mount, read client preference
-  useEffect(() => {
+  const [theme, setThemeState] = useState<Theme>(() => {
+    if (typeof document === "undefined") return "dark";
     try {
       const match = document.cookie.match(new RegExp(`(?:^|; )${THEME_COOKIE}=([^;]*)`));
       const saved = match ? match[1] : localStorage.getItem(THEME_COOKIE);
       if (saved === "light" || saved === "dark") {
-        setThemeState(saved as Theme);
-        applyThemeToDom(saved as Theme);
+        return saved as Theme;
       }
     } catch {
       // Ignore
     }
-  }, []);
+    return "dark";
+  });
+  const { data: session } = authClient.useSession();
+  const [, startTransition] = useTransition();
+
+  // Synchronize DOM class with active theme
+  useEffect(() => {
+    applyThemeToDom(theme);
+  }, [theme]);
 
   // When user is authenticated, check their persisted preference in database
   useEffect(() => {

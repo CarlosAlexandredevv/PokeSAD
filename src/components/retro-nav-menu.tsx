@@ -41,20 +41,23 @@ export function RetroNavMenu({
   onSignOut,
 }: RetroNavMenuProps) {
   const [open, setOpen] = useState(false);
-  const [sfxEnabled, setSfxEnabled] = useState(false);
-  const [bgmEnabled, setBgmEnabled] = useState(false);
-  const [sfxLevel, setSfxLevel] = useState(100);
-  const [bgmLevel, setBgmLevel] = useState(100);
+  const [sfxEnabled, setSfxEnabled] = useState(() =>
+    typeof document !== "undefined" ? soundCookieEnabled(SFX_COOKIE) : false,
+  );
+  const [bgmEnabled, setBgmEnabled] = useState(() =>
+    typeof document !== "undefined" ? soundCookieEnabled(BGM_COOKIE) : false,
+  );
+  const [sfxLevel, setSfxLevel] = useState(() =>
+    typeof document !== "undefined" ? readSoundVolume(SFX_VOL_COOKIE) : 100,
+  );
+  const [bgmLevel, setBgmLevel] = useState(() =>
+    typeof document !== "undefined" ? readSoundVolume(BGM_VOL_COOKIE) : 100,
+  );
   const menuRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
 
-  // Initialize sound settings from cookies on client mount
+  // Subscribe to BGM playing changes
   useEffect(() => {
-    setSfxEnabled(soundCookieEnabled(SFX_COOKIE));
-    setBgmEnabled(soundCookieEnabled(BGM_COOKIE));
-    setSfxLevel(readSoundVolume(SFX_VOL_COOKIE));
-    setBgmLevel(readSoundVolume(BGM_VOL_COOKIE));
-
     const unsubscribe = retroBgm.subscribe((playing) => {
       setBgmEnabled(playing);
     });
