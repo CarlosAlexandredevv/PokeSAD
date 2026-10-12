@@ -6,14 +6,15 @@ import {
   Swords,
   Sparkles,
   ChevronRight,
-  LogOut,
   Dices,
 } from "lucide-react";
 import { Button } from "@/components/ui/8bit/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
 import { PokemonSearchModal } from "@/components/pokemon-search-modal";
-import { SavedTeamsDrawer } from "@/components/saved-teams-drawer";
+import { SavedTeamsModal } from "@/components/saved-teams-modal";
+import { RetroNavMenu } from "@/components/retro-nav-menu";
+import { useToast } from "@/components/ui/retro-toast";
 import { TeamLeaveDialog } from "@/components/team-leave-dialog";
 import { TeamNameDialog } from "@/components/team-name-dialog";
 import { TeamSaveBar } from "@/components/team-save-bar";
@@ -98,7 +99,6 @@ export function TeamBuilderArena({
   const [picker, setPicker] = useState<Picker | null>(null);
   const [randomCount, setRandomCount] = useState(3);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [drawerError, setDrawerError] = useState<string | null>(null);
   const [leaveError, setLeaveError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [barError, setBarError] = useState<string | null>(null);
@@ -109,6 +109,31 @@ export function TeamBuilderArena({
   const [pendingLeave, setPendingLeave] = useState<PendingLeave | null>(null);
   const appliedKey = useRef(appliedAllyKey);
   const closeDrawer = useCallback(() => setPanelOpen(false), []);
+  const toast = useToast();
+
+  const refreshTeams = useCallback(async () => {
+    setTeamsLoading(true);
+    const result = await listTeams();
+    setTeamsLoading(false);
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    setSavedTeams(result.teams);
+  }, [toast]);
+
+  // Preload saved teams for header count
+  useEffect(() => {
+    let cancelled = false;
+    void listTeams().then((result) => {
+      if (!cancelled && result.ok) {
+        setSavedTeams(result.teams);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (appliedKey.current === appliedAllyKey) return;
@@ -145,20 +170,9 @@ export function TeamBuilderArena({
   const allyIds = allyTeam.map((pokemon) => pokemon.id);
   const status = teamStatus(openTeam ? openTeam.savedIds : null, allyIds);
 
-  async function refreshTeams() {
-    setTeamsLoading(true);
-    const result = await listTeams();
-    setTeamsLoading(false);
-    if (!result.ok) {
-      setDrawerError(result.error);
-      return;
-    }
-    setDrawerError(null);
-    setSavedTeams(result.teams);
-  }
+
 
   function openDrawer() {
-    setDrawerError(null);
     setPanelOpen(true);
     void refreshTeams();
   }
@@ -185,23 +199,29 @@ export function TeamBuilderArena({
     setLeaveError(null);
     if (pending.intent === "new") {
       clearArena();
+      toast.info("Arena limpa. Pronto para montar um novo time!");
       return;
     }
     onApplyTeam(pending.team, pokemonFromIds(pending.team.pokemonIds));
     setPanelOpen(false);
+    toast.info(`Time "${pending.team.name}" carregado na arena!`);
   }
 
   async function persistOpen(): Promise<string | null> {
     if (!openTeam) return "Time não encontrado.";
     if (!canSave(allyIds.length)) return "Time inválido.";
     const result = await updateTeam(openTeam.id, allyIds);
-    if (!result.ok) return result.error;
+    if (!result.ok) {
+      toast.error(result.error);
+      return result.error;
+    }
     onOpenTeamChange({
       id: result.team.id,
       name: result.team.name,
       savedIds: result.team.pokemonIds,
     });
     await refreshTeams();
+    toast.success(`Alterações salvas no time "${result.team.name}"!`);
     return null;
   }
 
@@ -238,14 +258,15 @@ export function TeamBuilderArena({
   }
 
   function askOpen(team: SavedTeam) {
+    setPanelOpen(false);
     if (openTeam?.id === team.id) {
-      setPanelOpen(false);
+      toast.info(`O time "${team.name}" já está na arena.`);
       return;
     }
     const choices = leaveChoices(status, allyIds.length);
     if (choices.length === 0) {
       onApplyTeam(team, pokemonFromIds(team.pokemonIds));
-      setPanelOpen(false);
+      toast.success(`Time "${team.name}" carregado na arena!`);
       return;
     }
     setLeaveError(null);
@@ -288,10 +309,12 @@ export function TeamBuilderArena({
     const name = validateTeamName(raw);
     if (!name.ok) {
       setNameError(name.error);
+      toast.error(name.error);
       return;
     }
     if (!canSave(allyIds.length)) {
       setNameError("Time inválido.");
+      toast.error("O time precisa ter entre 1 e 6 Pokémon para salvar.");
       return;
     }
     setBusy(true);
@@ -299,6 +322,7 @@ export function TeamBuilderArena({
     setBusy(false);
     if (!result.ok) {
       setNameError(result.error);
+      toast.error(result.error);
       return;
     }
     const purpose = nameRequest?.purpose;
@@ -306,6 +330,7 @@ export function TeamBuilderArena({
     setNameError(null);
     setBarError(null);
     await refreshTeams();
+    toast.success(`Time "${result.team.name}" salvo com sucesso!`);
     if (purpose === "save" || purpose === "copy") {
       onOpenTeamChange({
         id: result.team.id,
@@ -327,13 +352,60 @@ export function TeamBuilderArena({
   async function renameOpen(next: string): Promise<string | null> {
     if (!openTeam) return "Nome inválido.";
     const name = validateTeamName(next);
-    if (!name.ok) return name.error;
+    if (!name.ok) {
+      toast.error(name.error);
+      return name.error;
+    }
     setBusy(true);
     const result = await renameTeam(openTeam.id, name.name);
     setBusy(false);
-    if (!result.ok) return result.error;
+    if (!result.ok) {
+      toast.error(result.error);
+      return result.error;
+    }
     onOpenTeamChange({ ...openTeam, name: result.team.name });
     await refreshTeams();
+    toast.success(`Time renomeado para "${result.team.name}"!`);
+    return null;
+  }
+
+  async function renameNamedTeam(id: string, next: string): Promise<string | null> {
+    const name = validateTeamName(next);
+    if (!name.ok) {
+      toast.error(name.error);
+      return name.error;
+    }
+    setBusy(true);
+    const result = await renameTeam(id, name.name);
+    setBusy(false);
+    if (!result.ok) {
+      toast.error(result.error);
+      return result.error;
+    }
+    if (openTeam?.id === id) {
+      onOpenTeamChange({ ...openTeam, name: result.team.name });
+    }
+    await refreshTeams();
+    toast.success(`Time renomeado para "${result.team.name}"!`);
+    return null;
+  }
+
+  async function duplicateNamedTeam(team: SavedTeam): Promise<string | null> {
+    setBusy(true);
+    const baseName = team.name.slice(0, 16);
+    let candidateName = `${baseName} (Cópia)`.slice(0, 24);
+    let result = await createTeam({ name: candidateName, pokemonIds: team.pokemonIds });
+    if (!result.ok && result.error === "Já existe um time com esse nome.") {
+      candidateName = `${baseName} (Cópia 2)`.slice(0, 24);
+      result = await createTeam({ name: candidateName, pokemonIds: team.pokemonIds });
+    }
+    setBusy(false);
+    if (!result.ok) {
+      toast.error(result.error);
+      return result.error;
+    }
+    await refreshTeams();
+    toast.success(`Cópia criada: "${result.team.name}"!`);
     return null;
   }
 
@@ -341,9 +413,13 @@ export function TeamBuilderArena({
     setBusy(true);
     const result = await deleteTeam(id);
     setBusy(false);
-    if (!result.ok) return result.error;
+    if (!result.ok) {
+      toast.error(result.error);
+      return result.error;
+    }
     if (openTeam?.id === id) onOpenTeamChange(null);
     await refreshTeams();
+    toast.info("Time excluído da biblioteca.");
     return null;
   }
 
@@ -371,20 +447,35 @@ export function TeamBuilderArena({
 
   function takePokemon(pokemon: Pokemon) {
     if (!picker) return;
-    const setTeam = picker.grid === "ally" ? setAllyTeam : setOpponentTeam;
+    const isAlly = picker.grid === "ally";
+    const currentTeam = isAlly ? allyTeam : opponentTeam;
+    const setTeam = isAlly ? setAllyTeam : setOpponentTeam;
+
     if (picker.mode === "add") {
-      setTeam((prev) => {
-        if (prev.length >= 6 || prev.some((item) => item.id === pokemon.id)) return prev;
-        return [...prev, pokemon];
-      });
+      if (currentTeam.length >= 6) {
+        toast.info("A equipe já possui o limite máximo de 6 Pokémon.");
+        return;
+      }
+      if (currentTeam.some((item) => item.id === pokemon.id)) {
+        toast.error(`${pokemon.name} já está na equipe!`);
+        return;
+      }
+      setTeam((prev) => [...prev, pokemon]);
+      if (currentTeam.length + 1 >= 6) {
+        toast.success(`Equipe ${isAlly ? "Azul" : "Vermelha"} completa (6/6)!`);
+      } else {
+        toast.info(`${pokemon.name} adicionado (${currentTeam.length + 1}/6)`);
+      }
       return;
     }
+
     setTeam((prev) => prev.map((item, index) => (index === picker.index ? pokemon : item)));
     setPicker(null);
+    toast.info(`${pokemon.name} inserido no slot ${picker.index + 1}!`);
   }
 
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-3 overflow-y-auto px-2 pt-2 pb-24 sm:gap-4 sm:px-3 sm:pt-3 sm:pb-3 lg:overflow-hidden animate-in fade-in duration-300">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-2 pt-2 pb-24 sm:gap-4 sm:px-3 sm:pt-3 sm:pb-6 animate-in fade-in duration-300">
       {/* Top Trainer Header Bar (Mobile Optimized) */}
       <header className="flex shrink-0 items-center justify-between gap-2 border-4 border-foreground bg-card p-2 shadow-xl sm:p-3">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -407,25 +498,11 @@ export function TeamBuilderArena({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => (panelOpen ? closeDrawer() : openDrawer())}
-            className="text-[9px] sm:text-[10px] retro px-2 sm:px-3"
-          >
-            TIMES
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => (onSignOut ? onSignOut() : void authClient.signOut())}
-            className="text-[9px] sm:text-[10px] retro flex items-center gap-1 px-2 sm:px-3"
-          >
-            <LogOut className="size-3" />
-            <span className="hidden sm:inline">SAIR</span>
-          </Button>
+          <RetroNavMenu
+            savedTeamsCount={savedTeams.length}
+            onOpenLibrary={() => (panelOpen ? closeDrawer() : openDrawer())}
+            onSignOut={() => (onSignOut ? onSignOut() : void authClient.signOut())}
+          />
         </div>
       </header>
 
@@ -610,7 +687,7 @@ export function TeamBuilderArena({
 
       {/* Arena Grid (Tabs on Mobile, Dual-Column Split on Desktop) */}
       <div
-        className={`relative grid grid-cols-1 gap-4 lg:min-h-0 lg:flex-1 lg:overflow-hidden ${
+        className={`relative grid grid-cols-1 gap-4 ${
           showOpponent ? "lg:grid-cols-2 lg:gap-6" : ""
         }`}
       >
@@ -624,8 +701,8 @@ export function TeamBuilderArena({
         )}
 
         {/* LEFT / TAB 1: Equipe Aliada (Blue Team) */}
-        <div className={`${!showOpponent || activeTab === "ally" ? "block" : "hidden lg:block"} lg:h-full lg:min-h-0`}>
-          <Card className="flex h-auto min-h-0 flex-col overflow-visible border-4 border-blue-600 bg-card shadow-xl lg:h-full lg:overflow-hidden">
+        <div className={`${!showOpponent || activeTab === "ally" ? "block" : "hidden lg:block"}`}>
+          <Card className="flex h-auto flex-col overflow-hidden border-4 border-blue-600 bg-card shadow-xl">
             <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b-2 border-blue-600/30 bg-blue-600/10 py-2 sm:py-3">
               <div className="flex items-center gap-2">
                 <span className="size-3 bg-blue-600 inline-block" />
@@ -669,11 +746,12 @@ export function TeamBuilderArena({
               onCopy={askCopy}
               onNew={askNew}
               onRename={renameOpen}
+              onOpenLibrary={openDrawer}
               error={barError}
             />
 
-            <CardContent className="flex min-h-0 flex-1 flex-col gap-2 p-3 sm:p-4">
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:grid-rows-2 sm:gap-3 lg:h-full lg:min-h-0 lg:flex-1">
+            <CardContent className="p-2.5 sm:p-3.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 w-full">
                 {Array.from({ length: maxSlots }, (_, index) => {
                   const pokemon = allyTeam[index] ?? null;
                   return (
@@ -695,20 +773,14 @@ export function TeamBuilderArena({
                   );
                 })}
               </div>
-
-              {allyTeam.length === 0 && (
-                <p className="text-[9px] sm:text-[10px] text-center text-muted-foreground retro py-2">
-                  Nenhum Pokémon no time aliado ainda. Clique em + Adicionar!
-                </p>
-              )}
             </CardContent>
           </Card>
         </div>
 
         {/* RIGHT / TAB 2: Equipe Inimiga (Red Team) */}
         {showOpponent && (
-        <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"} lg:h-full lg:min-h-0`}>
-          <Card className="flex h-auto min-h-0 flex-col overflow-visible border-4 border-red-600 bg-card shadow-xl lg:h-full lg:overflow-hidden">
+        <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"}`}>
+          <Card className="flex h-auto flex-col overflow-hidden border-4 border-red-600 bg-card shadow-xl">
             <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b-2 border-red-600/30 bg-red-600/10 py-2 sm:py-3">
               <div className="flex items-center gap-2">
                 <span className="size-3 bg-red-600 inline-block" />
@@ -744,8 +816,8 @@ export function TeamBuilderArena({
               </div>
             </CardHeader>
 
-            <CardContent className="flex min-h-0 flex-1 flex-col gap-2 p-3 sm:p-4">
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:grid-rows-2 sm:gap-3 lg:h-full lg:min-h-0 lg:flex-1">
+            <CardContent className="p-2.5 sm:p-3.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 w-full">
                 {Array.from({ length: maxSlots }, (_, index) => {
                   const pokemon = opponentTeam[index] ?? null;
                   return (
@@ -771,12 +843,6 @@ export function TeamBuilderArena({
                   );
                 })}
               </div>
-
-              {opponentTeam.length === 0 && (
-                <p className="text-[9px] sm:text-[10px] text-center text-muted-foreground retro py-2">
-                  Nenhum adversário selecionado. Clique em + Adicionar!
-                </p>
-              )}
             </CardContent>
           </Card>
         </div>
@@ -838,21 +904,25 @@ export function TeamBuilderArena({
         blockedIds={(picker?.grid === "opponent" ? opponentTeam : allyTeam).map((pokemon) => pokemon.id)}
         teamColor={picker?.grid === "opponent" ? "red" : "blue"}
         closeOnSelect={picker?.mode === "replace"}
+        currentCount={picker?.grid === "opponent" ? opponentTeam.length : allyTeam.length}
+        maxCount={maxSlots}
       />
-      <SavedTeamsDrawer
+      <SavedTeamsModal
         open={panelOpen}
         teams={savedTeams}
         loading={teamsLoading}
         openTeamId={openTeam?.id ?? null}
-        error={drawerError}
         busy={busy}
         onClose={closeDrawer}
         onOpen={askOpen}
         onDelete={deleteNamed}
+        onRename={renameNamedTeam}
+        onDuplicate={duplicateNamedTeam}
       />
       <TeamLeaveDialog
         open={pendingLeave !== null}
         intent={pendingLeave?.intent ?? "new"}
+        targetTeamName={pendingLeave?.intent === "open" ? pendingLeave.team.name : undefined}
         choices={pendingLeave ? leaveChoices(status, allyIds.length) : []}
         busy={busy}
         error={leaveError}

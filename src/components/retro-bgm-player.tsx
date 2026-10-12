@@ -81,6 +81,11 @@ export function RetroBgmPlayer({
     };
   }, [open]);
 
+  // When logged in, audio controls are cleanly integrated inside the header's RetroNavMenu!
+  if (session) {
+    return null;
+  }
+
   return (
     <div ref={rootRef} className="relative z-50 flex shrink-0 justify-end">
       <button
