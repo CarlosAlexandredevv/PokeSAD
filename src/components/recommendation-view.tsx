@@ -26,6 +26,7 @@ type RecommendationViewProps = {
   onAddPokemonToAlly: (pokemon: Pokemon) => void;
 };
 
+// Tamanho máximo do time Pokémon para recomendação
 const PARTY_SIZE = 6;
 
 const partyTone = {
