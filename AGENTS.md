@@ -188,9 +188,9 @@ Tokens em `src/app/globals.css`: `:root` é o claro, `.dark` é o escuro. Na int
 
 `primary` e `foreground` **invertem**:
 
-| Token | Claro | Escuro |
-| ----- | ----- | ------ |
-| `background` / `foreground` | fundo branco, texto preto | fundo preto, texto branco |
+| Token                            | Claro                     | Escuro                    |
+| -------------------------------- | ------------------------- | ------------------------- |
+| `background` / `foreground`      | fundo branco, texto preto | fundo preto, texto branco |
 | `primary` / `primary-foreground` | faixa preta, texto branco | faixa branca, texto preto |
 
 Cada superfície usa o par dela. `bg-primary` pede `text-primary-foreground`. `bg-background` ou `bg-card` pede `text-foreground`. Um filho não herda contraste: dentro de um cabeçalho com `text-primary-foreground`, um botão `outline` (`bg-background`, sem cor de texto própria) fica com o texto da faixa e some. Definir `text-foreground` no controle.

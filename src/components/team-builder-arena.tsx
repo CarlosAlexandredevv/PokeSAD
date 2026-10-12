@@ -687,30 +687,30 @@ export function TeamBuilderArena({
 
       {/* Arena Grid (Tabs on Mobile, Dual-Column Split on Desktop) */}
       <div
-        className={`relative grid grid-cols-1 gap-4 ${
-          showOpponent ? "lg:grid-cols-2 lg:gap-6" : ""
+        className={`relative grid grid-cols-1 items-stretch gap-4 ${
+          showOpponent ? "lg:grid-cols-2 lg:gap-16" : ""
         }`}
       >
         {/* Central VS Badge (Desktop) */}
         {showOpponent && (
         <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 items-center justify-center pointer-events-none">
-          <div className="size-12 bg-foreground text-background border-4 border-background font-black text-sm retro flex items-center justify-center shadow-2xl rotate-12">
+          <div className="size-11 bg-foreground text-background border-4 border-background font-black text-xs retro flex items-center justify-center shadow-2xl rotate-12">
             VS
           </div>
         </div>
         )}
 
         {/* LEFT / TAB 1: Equipe Aliada (Blue Team) */}
-        <div className={`${!showOpponent || activeTab === "ally" ? "block" : "hidden lg:block"}`}>
-          <Card className="flex h-auto flex-col overflow-hidden border-4 border-blue-600 bg-card shadow-xl">
-            <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b-2 border-blue-600/30 bg-blue-600/10 py-2 sm:py-3">
-              <div className="flex items-center gap-2">
-                <span className="size-3 bg-blue-600 inline-block" />
-                <CardTitle className="text-xs sm:text-base retro text-blue-600 dark:text-blue-400">
+        <div className={`${!showOpponent || activeTab === "ally" ? "block" : "hidden lg:block"} h-full ${showOpponent ? "" : "mx-auto w-full max-w-lg"}`}>
+          <Card className="flex h-full flex-col border-4 border-blue-600 bg-card shadow-xl">
+            <CardHeader className="flex shrink-0 flex-row items-center justify-between gap-2 border-b-2 border-blue-600/30 bg-blue-600/10 py-2 sm:py-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="size-3 shrink-0 bg-blue-600" />
+                <CardTitle className="truncate text-xs sm:text-base retro text-blue-600 dark:text-blue-400">
                   SEU TIME
                 </CardTitle>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <select
                   value={randomCount}
                   aria-label="Quantidade de Pokémon aleatórios do seu time"
@@ -779,16 +779,16 @@ export function TeamBuilderArena({
 
         {/* RIGHT / TAB 2: Equipe Inimiga (Red Team) */}
         {showOpponent && (
-        <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"}`}>
-          <Card className="flex h-auto flex-col overflow-hidden border-4 border-red-600 bg-card shadow-xl">
-            <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b-2 border-red-600/30 bg-red-600/10 py-2 sm:py-3">
-              <div className="flex items-center gap-2">
-                <span className="size-3 bg-red-600 inline-block" />
-                <CardTitle className="text-xs sm:text-base retro text-red-600 dark:text-red-400">
+        <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"} h-full`}>
+          <Card className="flex h-full flex-col border-4 border-red-600 bg-card shadow-xl">
+            <CardHeader className="flex shrink-0 flex-row items-center justify-between gap-2 border-b-2 border-red-600/30 bg-red-600/10 py-2 sm:py-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="size-3 shrink-0 bg-red-600" />
+                <CardTitle className="truncate text-xs sm:text-base retro text-red-600 dark:text-red-400">
                   EQUIPE INIMIGA
                 </CardTitle>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <select
                   value={randomCount}
                   aria-label="Quantidade de Pokémon aleatórios da equipe inimiga"
@@ -815,6 +815,23 @@ export function TeamBuilderArena({
                 </span>
               </div>
             </CardHeader>
+
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-foreground/20 bg-muted/20 px-3 py-2">
+              <p className="min-w-0 truncate text-[10px] retro text-muted-foreground sm:text-[11px]">
+                Entra só na análise. Não é gravada.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroSelectSound();
+                  setOpponentTeam([]);
+                }}
+                disabled={opponentTeam.length === 0}
+                className="h-7 shrink-0 cursor-pointer border border-red-600/40 px-2.5 text-[9px] retro text-red-600 hover:bg-red-600/10 disabled:cursor-not-allowed disabled:opacity-40 dark:text-red-400"
+              >
+                LIMPAR
+              </button>
+            </div>
 
             <CardContent className="p-2.5 sm:p-3.5">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 w-full">
