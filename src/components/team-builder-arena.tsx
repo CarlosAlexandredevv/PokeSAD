@@ -26,6 +26,7 @@ import { listTeams } from "@/actions/team/list";
 import { renameTeam } from "@/actions/team/rename";
 import { updateTeam } from "@/actions/team/update";
 import { type Pokemon, getPokemonById, POKEMON_POOL } from "@/features/pokemon/pool";
+import { openRandomSlots, rollRandomTeam } from "@/features/pokemon/roll-random-team";
 import { validateTeamName } from "@/features/teams/validate";
 import {
   canSave,
@@ -98,6 +99,7 @@ export function TeamBuilderArena({
   const showOpponent = mode === "opponent";
   const [picker, setPicker] = useState<Picker | null>(null);
   const [randomCount, setRandomCount] = useState(3);
+  const [replaceExisting, setReplaceExisting] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [leaveError, setLeaveError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -142,20 +144,23 @@ export function TeamBuilderArena({
   }, [appliedAllyKey, initialAllyTeam]);
 
   const maxSlots = 6;
-
-  const pickRandomTeam = () => {
-    const shuffled = [...POKEMON_POOL].sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, randomCount);
-  };
+  const allyOpen = openRandomSlots(allyTeam.length, replaceExisting, maxSlots);
+  const opponentOpen = openRandomSlots(opponentTeam.length, replaceExisting, maxSlots);
+  const allyCount = Math.min(randomCount, allyOpen);
+  const opponentCount = Math.min(randomCount, opponentOpen);
 
   const randomizeAlly = () => {
     playRetroHopSound();
-    setAllyTeam(pickRandomTeam());
+    setAllyTeam((current) =>
+      rollRandomTeam(current, allyCount, replaceExisting, maxSlots, POKEMON_POOL),
+    );
   };
 
   const randomizeOpponent = () => {
     playRetroHopSound();
-    setOpponentTeam(pickRandomTeam());
+    setOpponentTeam((current) =>
+      rollRandomTeam(current, opponentCount, replaceExisting, maxSlots, POKEMON_POOL),
+    );
   };
 
   const handleAdvance = () => {
@@ -710,14 +715,28 @@ export function TeamBuilderArena({
                   SEU TIME
                 </CardTitle>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+                <label
+                  title="Marcado troca os Pokémon atuais. Desmarcado só preenche vagas livres."
+                  className="flex cursor-pointer items-center gap-1 retro text-[8px] text-blue-600 dark:text-blue-400"
+                >
+                  <input
+                    type="checkbox"
+                    checked={replaceExisting}
+                    onChange={(event) => setReplaceExisting(event.target.checked)}
+                    aria-label="Substituir os Pokémon que já estão no seu time"
+                    className="size-3 accent-blue-600"
+                  />
+                  <span>SUBSTITUIR</span>
+                </label>
                 <select
-                  value={randomCount}
+                  value={allyOpen === 0 ? "" : allyCount}
+                  disabled={allyOpen === 0}
                   aria-label="Quantidade de Pokémon aleatórios do seu time"
                   onChange={(event) => setRandomCount(Number(event.target.value))}
-                  className="h-6 cursor-pointer border border-blue-600/40 bg-background px-1 retro text-[9px] text-blue-600 dark:text-blue-400"
+                  className="h-6 cursor-pointer border border-blue-600/40 bg-background px-1 retro text-[9px] text-blue-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-blue-400"
                 >
-                  {Array.from({ length: maxSlots }, (_, index) => index + 1).map((count) => (
+                  {Array.from({ length: allyOpen }, (_, index) => index + 1).map((count) => (
                     <option key={count} value={count}>
                       {count}
                     </option>
@@ -726,8 +745,13 @@ export function TeamBuilderArena({
                 <button
                   type="button"
                   onClick={randomizeAlly}
-                  title={`Sortear ${randomCount} Pokémon`}
-                  className="p-1 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400 retro text-[9px] flex items-center gap-1 border border-blue-600/40 cursor-pointer"
+                  disabled={allyOpen === 0}
+                  title={
+                    replaceExisting
+                      ? `Substituir o time por ${allyCount} Pokémon`
+                      : `Completar com até ${allyCount} Pokémon`
+                  }
+                  className="p-1 hover:bg-blue-600/20 text-blue-600 dark:text-blue-400 retro text-[9px] flex items-center gap-1 border border-blue-600/40 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Dices className="size-3" />
                   <span className="hidden sm:inline">ALEATÓRIO</span>
@@ -788,14 +812,28 @@ export function TeamBuilderArena({
                   EQUIPE INIMIGA
                 </CardTitle>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+                <label
+                  title="Marcado troca os Pokémon atuais. Desmarcado só preenche vagas livres."
+                  className="flex cursor-pointer items-center gap-1 retro text-[8px] text-red-600 dark:text-red-400"
+                >
+                  <input
+                    type="checkbox"
+                    checked={replaceExisting}
+                    onChange={(event) => setReplaceExisting(event.target.checked)}
+                    aria-label="Substituir os Pokémon que já estão na equipe inimiga"
+                    className="size-3 accent-red-600"
+                  />
+                  <span>SUBSTITUIR</span>
+                </label>
                 <select
-                  value={randomCount}
+                  value={opponentOpen === 0 ? "" : opponentCount}
+                  disabled={opponentOpen === 0}
                   aria-label="Quantidade de Pokémon aleatórios da equipe inimiga"
                   onChange={(event) => setRandomCount(Number(event.target.value))}
-                  className="h-6 cursor-pointer border border-red-600/40 bg-background px-1 retro text-[9px] text-red-600 dark:text-red-400"
+                  className="h-6 cursor-pointer border border-red-600/40 bg-background px-1 retro text-[9px] text-red-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-red-400"
                 >
-                  {Array.from({ length: maxSlots }, (_, index) => index + 1).map((count) => (
+                  {Array.from({ length: opponentOpen }, (_, index) => index + 1).map((count) => (
                     <option key={count} value={count}>
                       {count}
                     </option>
@@ -804,8 +842,13 @@ export function TeamBuilderArena({
                 <button
                   type="button"
                   onClick={randomizeOpponent}
-                  title={`Sortear ${randomCount} Pokémon adversários`}
-                  className="p-1 hover:bg-red-600/20 text-red-600 dark:text-red-400 retro text-[9px] flex items-center gap-1 border border-red-600/40 cursor-pointer"
+                  disabled={opponentOpen === 0}
+                  title={
+                    replaceExisting
+                      ? `Substituir a equipe por ${opponentCount} Pokémon`
+                      : `Completar com até ${opponentCount} Pokémon`
+                  }
+                  className="p-1 hover:bg-red-600/20 text-red-600 dark:text-red-400 retro text-[9px] flex items-center gap-1 border border-red-600/40 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Dices className="size-3" />
                   <span className="hidden sm:inline">ALEATÓRIO</span>
