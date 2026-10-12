@@ -2,8 +2,9 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, type UIEvent } from "react";
 import Image from "next/image";
-import { Search, X, Sparkles } from "lucide-react";
+import { Search, X, Check, Users } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
+import { Badge } from "@/components/ui/8bit/badge";
 import { POKEMON_POOL, type Pokemon } from "@/features/pokemon/pool";
 import { TYPE_COLORS } from "@/features/pokemon/types";
 import { playRetroHopSound, playRetroSelectSound } from "@/features/audio/sound-effects";
@@ -15,8 +16,11 @@ type PokemonSearchModalProps = {
   onClose: () => void;
   onSelect: (pokemon: Pokemon) => void;
   title: string;
-  excludeIds?: number[];
+  blockedIds?: number[];
   teamColor?: "blue" | "red";
+  closeOnSelect?: boolean;
+  currentCount?: number;
+  maxCount?: number;
 };
 
 export function PokemonSearchModal({
@@ -24,13 +28,17 @@ export function PokemonSearchModal({
   onClose,
   onSelect,
   title,
-  excludeIds = [],
+  blockedIds = [],
   teamColor = "blue",
+  closeOnSelect = true,
+  currentCount,
+  maxCount = 6,
 }: PokemonSearchModalProps) {
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE);
   const listRef = useRef<HTMLDivElement>(null);
+
   const scope = isOpen ? `${query}|${selectedType ?? ""}` : "";
   const [scopeKey, setScopeKey] = useState(scope);
   if (scopeKey !== scope) {
@@ -38,8 +46,10 @@ export function PokemonSearchModal({
     setVisibleCount(PAGE);
   }
 
+  const isFull = currentCount !== undefined && currentCount >= maxCount && !closeOnSelect;
+
   const filtered = useMemo(() => {
-    let list = POKEMON_POOL.filter((p) => !excludeIds.includes(p.id));
+    let list = POKEMON_POOL;
     const clean = query.trim().toLowerCase();
 
     if (clean) {
@@ -50,7 +60,7 @@ export function PokemonSearchModal({
         list = list.filter(
           (p) =>
             p.name.toLowerCase().includes(clean) ||
-            p.types.some((t) => t.toLowerCase().includes(clean))
+            p.types.some((t) => t.toLowerCase().includes(clean)),
         );
       }
     }
@@ -60,7 +70,7 @@ export function PokemonSearchModal({
     }
 
     return list;
-  }, [query, selectedType, excludeIds]);
+  }, [query, selectedType]);
 
   const shown = filtered.slice(0, visibleCount);
 
@@ -79,34 +89,67 @@ export function PokemonSearchModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-background/80 backdrop-blur-sm animate-in fade-in">
-      <Card className="w-full max-w-3xl h-[92vh] sm:h-[85vh] flex flex-col shadow-2xl bg-card border-t-4 sm:border-4 border-foreground rounded-none sm:rounded-none">
+      <Card className="w-full max-w-4xl h-[95vh] sm:h-[88vh] max-h-[820px] flex flex-col shadow-2xl bg-card border-t-4 sm:border-4 border-foreground rounded-none overflow-hidden">
         {/* Header */}
-        <CardHeader className="flex flex-row items-center justify-between p-3 sm:p-4 border-b-2 border-border shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
+        <CardHeader className="flex flex-row items-center justify-between p-3 sm:p-4 border-b-2 border-foreground/30 shrink-0 bg-muted/30">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <span
-              className={`size-3 shrink-0 ${
+              className={`size-3 sm:size-3.5 shrink-0 border border-foreground/50 ${
                 teamColor === "blue" ? "bg-blue-600" : "bg-red-600"
               }`}
             />
-            <CardTitle className="text-xs sm:text-base retro tracking-wide truncate">
+            <CardTitle className="text-[11px] sm:text-sm retro tracking-wide truncate">
               {title}
             </CardTitle>
+
+            {currentCount !== undefined && (
+              <Badge
+                variant="outline"
+                className={`text-[8px] sm:text-[9px] retro py-0.5 px-2 border-2 ${
+                  isFull
+                    ? "bg-emerald-600 text-white border-emerald-700 animate-pulse"
+                    : "bg-background text-foreground border-foreground"
+                }`}
+              >
+                <Users className="size-3 mr-1 inline" />
+                {currentCount}/{maxCount}
+              </Badge>
+            )}
           </div>
+
           <button
             type="button"
             onClick={() => {
               playRetroSelectSound();
               onClose();
             }}
-            className="p-1.5 retro hover:bg-muted text-xs cursor-pointer border border-border shrink-0 ml-2"
+            className="p-1.5 retro hover:bg-muted text-xs cursor-pointer border-2 border-foreground shrink-0 ml-2"
+            title="Fechar busca"
           >
             <X className="size-4" />
           </button>
         </CardHeader>
 
+        {/* Full Team Notice Banner */}
+        {isFull && (
+          <div className="flex items-center justify-between bg-emerald-950 text-emerald-100 border-b-2 border-emerald-500 px-3 py-1.5 text-[9px] retro">
+            <span className="flex items-center gap-1.5">
+              <Check className="size-3.5 text-emerald-400 shrink-0" />
+              Equipe completa ({maxCount}/{maxCount} Pokémon adicionados). Clique em FECHAR para voltar à arena.
+            </span>
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-[9px] underline font-bold hover:text-emerald-300 ml-2 shrink-0 cursor-pointer"
+            >
+              CONCLUIR
+            </button>
+          </div>
+        )}
+
         {/* Content */}
-        <CardContent className="flex flex-col gap-3 p-3 sm:p-4 overflow-hidden flex-1 min-h-0">
-          {/* Search Input */}
+        <CardContent className="flex flex-col gap-2.5 p-3 sm:p-4 overflow-hidden flex-1 min-h-0 bg-retro-dots">
+          {/* Search Input Bar */}
           <div className="relative flex items-center shrink-0">
             <Search className="absolute left-3 size-4 text-muted-foreground pointer-events-none" />
             <input
@@ -115,21 +158,21 @@ export function PokemonSearchModal({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar por nome ou número (ex: 25 ou Pikachu)..."
               autoFocus
-              className="w-full pl-9 pr-14 py-2.5 bg-background border-2 border-foreground text-xs retro placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-primary"
+              className="w-full pl-9 pr-14 py-2.5 bg-background border-2 border-foreground text-[10px] sm:text-xs retro placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-primary shadow-inner"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute right-3 text-[10px] retro text-muted-foreground hover:text-foreground cursor-pointer"
+                className="absolute right-3 text-[9px] retro text-muted-foreground hover:text-foreground cursor-pointer p-1"
               >
                 LIMPAR
               </button>
             )}
           </div>
 
-          {/* Type Quick Filters Bar (Horizontal Scrollable Carousel) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-[9px] retro scrollbar-none shrink-0">
+          {/* Type Quick Filters Bar */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 text-[8px] sm:text-[9px] retro scrollbar-none shrink-0 border-b border-foreground/15">
             <button
               type="button"
               onClick={() => {
@@ -152,9 +195,9 @@ export function PokemonSearchModal({
                   playRetroSelectSound();
                   setSelectedType(selectedType === typeKey ? null : typeKey);
                 }}
-                className={`px-2 py-1 border-2 cursor-pointer whitespace-nowrap shrink-0 uppercase ${
+                className={`px-2 py-1 border-2 cursor-pointer whitespace-nowrap shrink-0 uppercase transition-all ${
                   selectedType === typeKey
-                    ? `${cfg.bg} ${cfg.text} ${cfg.border} font-bold shadow`
+                    ? `${cfg.bg} ${cfg.text} ${cfg.border} font-bold shadow-md`
                     : "bg-background text-muted-foreground border-border hover:text-foreground"
                 }`}
               >
@@ -163,7 +206,14 @@ export function PokemonSearchModal({
             ))}
           </div>
 
-          {/* Pokemon Grid Results (Mobile: 2 cols, Desktop: 4 cols) */}
+          {/* Helper hint for continuous add */}
+          {!closeOnSelect && !isFull && (
+            <p className="text-[8px] retro text-muted-foreground shrink-0">
+              DICA: Clique nos Pokémon para adicionar à equipe. O menu continuará aberto até 6 Pokémon.
+            </p>
+          )}
+
+          {/* Pokemon Grid Results */}
           <div
             ref={listRef}
             onScroll={loadMore}
@@ -171,58 +221,83 @@ export function PokemonSearchModal({
           >
             {filtered.length === 0 ? (
               <div className="py-16 text-center text-xs retro text-muted-foreground">
-                Nenhum Pokémon encontrado.
+                Nenhum Pokémon encontrado para a busca.
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                {shown.map((pokemon) => (
-                  <button
-                    key={pokemon.id}
-                    type="button"
-                    onClick={() => {
-                      playRetroHopSound();
-                      onSelect(pokemon);
-                      onClose();
-                    }}
-                    className="group flex flex-col items-center gap-1 p-2 bg-background hover:bg-muted active:bg-primary/20 border-2 border-border hover:border-foreground transition-all cursor-pointer text-left active:scale-95"
-                  >
-                    <div className="flex items-center justify-between w-full text-[8px] text-muted-foreground retro">
-                      <span>#{String(pokemon.id).padStart(3, "0")}</span>
-                      <span className="opacity-70">BST {pokemon.bst}</span>
-                    </div>
+                {shown.map((pokemon) => {
+                  const taken = blockedIds.includes(pokemon.id);
+                  const disabled = taken || isFull;
 
-                    <div className="size-14 sm:size-16 shrink-0 overflow-hidden flex items-center justify-center my-0.5">
-                      <Image
-                        src={pokemon.sprite}
-                        alt={pokemon.name}
-                        width={56}
-                        height={56}
-                        unoptimized
-                        loading="lazy"
-                        className="pixelated size-full object-contain drop-shadow group-hover:scale-110 transition-transform"
-                      />
-                    </div>
+                  return (
+                    <button
+                      key={pokemon.id}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => {
+                        if (disabled) return;
+                        playRetroHopSound();
+                        onSelect(pokemon);
+                        if (closeOnSelect) onClose();
+                      }}
+                      className={`group relative flex flex-col items-center gap-1 p-2 bg-background border-2 transition-all cursor-pointer text-left ${
+                        taken
+                          ? "border-foreground/30 bg-muted/40 opacity-70 cursor-not-allowed"
+                          : isFull
+                          ? "border-border opacity-50 cursor-not-allowed"
+                          : "border-border hover:border-foreground hover:bg-muted active:scale-95 hover:shadow-md"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between w-full text-[8px] text-muted-foreground retro">
+                        <span>#{String(pokemon.id).padStart(3, "0")}</span>
+                        <span className="opacity-70 font-mono">BST {pokemon.bst}</span>
+                      </div>
 
-                    <span className="text-[10px] sm:text-[11px] retro font-bold capitalize text-foreground truncate w-full text-center">
-                      {pokemon.name}
-                    </span>
+                      <div className="size-14 sm:size-16 shrink-0 overflow-hidden flex items-center justify-center my-0.5">
+                        <Image
+                          src={pokemon.sprite}
+                          alt={pokemon.name}
+                          width={56}
+                          height={56}
+                          unoptimized
+                          loading="lazy"
+                          className={`pixelated size-full object-contain drop-shadow transition-transform ${
+                            disabled ? "grayscale opacity-80" : "group-hover:scale-110"
+                          }`}
+                        />
+                      </div>
 
-                    <div className="flex items-center gap-1 mt-0.5 flex-wrap justify-center">
-                      {pokemon.types.map((t) => {
-                        const tInfo =
-                          TYPE_COLORS[t] || { bg: "bg-zinc-600", text: "text-white", label: t };
-                        return (
-                          <span
-                            key={t}
-                            className={`text-[7px] sm:text-[8px] px-1 py-0.5 retro uppercase ${tInfo.bg} ${tInfo.text}`}
-                          >
-                            {tInfo.label}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  </button>
-                ))}
+                      {taken ? (
+                        <span className="inline-block text-[8px] retro bg-foreground text-background px-1.5 py-0.5 font-bold tracking-wider">
+                          NO TIME
+                        </span>
+                      ) : isFull ? (
+                        <span className="inline-block text-[8px] retro text-muted-foreground font-bold">
+                          TIME CHEIO
+                        </span>
+                      ) : null}
+
+                      <span className="text-[10px] sm:text-[11px] retro font-bold capitalize text-foreground truncate w-full text-center">
+                        {pokemon.name}
+                      </span>
+
+                      <div className="flex items-center gap-1 mt-0.5 flex-wrap justify-center">
+                        {pokemon.types.map((t) => {
+                          const tInfo =
+                            TYPE_COLORS[t] || { bg: "bg-zinc-600", text: "text-white", label: t };
+                          return (
+                            <span
+                              key={t}
+                              className={`text-[7px] sm:text-[8px] px-1 py-0.5 retro uppercase ${tInfo.bg} ${tInfo.text}`}
+                            >
+                              {tInfo.label}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>

@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/8bit/badge";
 import { authClient } from "@/lib/auth-client";
 import { getTrainer } from "@/features/trainers/trainers";
 import { type Pokemon, getPokemonById } from "@/features/pokemon/pool";
+import type { OpenTeam, SavedTeam } from "@/features/teams/types";
 
 type BattleSetup = {
   team: Pokemon[];
@@ -22,6 +23,8 @@ type BattleSetup = {
 export function PokeSadApp() {
   const { data: session, isPending, refetch } = authClient.useSession();
   const [activeStep, setActiveStep] = useState<"arena" | "decision">("arena");
+  const [openTeam, setOpenTeam] = useState<OpenTeam | null>(null);
+  const [appliedAllyKey, setAppliedAllyKey] = useState(0);
   const [battleSetup, setBattleSetup] = useState<BattleSetup>(() => {
     const pika = getPokemonById(25);
     const charizard = getPokemonById(6);
@@ -31,6 +34,16 @@ export function PokeSadApp() {
       mode: "opponent",
     };
   });
+
+  function applySavedTeam(team: SavedTeam, pokemon: Pokemon[]) {
+    setBattleSetup((prev) => ({ ...prev, team: pokemon }));
+    setOpenTeam({
+      id: team.id,
+      name: team.name,
+      savedIds: pokemon.map((poke) => poke.id),
+    });
+    setAppliedAllyKey((key) => key + 1);
+  }
 
   if (isPending) {
     return (
@@ -134,13 +147,17 @@ export function PokeSadApp() {
 
   // Step 1: Split Battle Team Builder Arena
   return (
-    <div className="relative z-10 flex h-full min-h-0 w-full flex-col">
+    <div className="relative z-10 flex min-h-0 w-full flex-col">
       <TeamBuilderArena
         userName={session.user.name}
         trainer={trainer}
         initialAllyTeam={battleSetup.team}
         initialOpponentTeam={battleSetup.opponent}
         initialMode={battleSetup.mode}
+        openTeam={openTeam}
+        appliedAllyKey={appliedAllyKey}
+        onOpenTeamChange={setOpenTeam}
+        onApplyTeam={applySavedTeam}
         onAdvanceToDecision={(data) => {
           setBattleSetup(data);
           setActiveStep("decision");

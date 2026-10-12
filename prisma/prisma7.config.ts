@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { defineConfig } from "prisma/config";
+import { withVerifyFullSsl } from "../src/lib/database-url";
 
 export default defineConfig({
   schema: "schema.prisma",
@@ -7,6 +8,6 @@ export default defineConfig({
     path: "migrations",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    url: withVerifyFullSsl(process.env["DATABASE_URL"]),
   },
 });

@@ -3,15 +3,10 @@
 import { useState, useMemo } from "react";
 import Image from "next/image";
 import {
-  Swords,
-  Shield,
-  Zap,
-  TrendingUp,
   ArrowLeft,
   Sparkles,
   Sliders,
   CheckCircle2,
-  HelpCircle,
   Plus,
 } from "lucide-react";
 import { Button } from "@/components/ui/8bit/button";
@@ -19,8 +14,8 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/c
 import { Badge } from "@/components/ui/8bit/badge";
 import { type Pokemon } from "@/features/pokemon/pool";
 import { TYPE_COLORS } from "@/features/pokemon/types";
-import { getRecommendations, type ScoredPokemon } from "@/features/engine/recommend";
-import { type Weights, DEFAULT_WEIGHTS } from "@/features/engine/scoring";
+import { getRecommendations } from "@/features/engine/recommend";
+import { type Weights } from "@/features/engine/scoring";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
 
 type RecommendationViewProps = {
@@ -31,6 +26,7 @@ type RecommendationViewProps = {
   onAddPokemonToAlly: (pokemon: Pokemon) => void;
 };
 
+// Tamanho máximo do time Pokémon para recomendação
 const PARTY_SIZE = 6;
 
 const partyTone = {
@@ -106,10 +102,8 @@ export function RecommendationView({
   onBack,
   onAddPokemonToAlly,
 }: RecommendationViewProps) {
-  const [mode, setMode] = useState<"complement" | "opponent">(initialMode);
+  const mode = initialMode;
   const [showSliders, setShowSliders] = useState(false);
-  const [weights, setWeights] = useState<Weights>(DEFAULT_WEIGHTS);
-  const [selectedCandidate, setSelectedCandidate] = useState<ScoredPokemon | null>(null);
 
   // Raw weight sliders (0 to 10 for attack, defense, stats; 0 to 30% for redundancy)
   const [sliderAtk, setSliderAtk] = useState(5);
@@ -134,8 +128,6 @@ export function RecommendationView({
   const result = useMemo(() => {
     return getRecommendations(allyTeam, opponentTeam, mode, normalizedWeights, 5);
   }, [allyTeam, opponentTeam, mode, normalizedWeights]);
-
-  const top1 = result.ranking[0];
 
   return (
     <div className="w-full max-w-5xl mx-auto flex flex-col gap-5 p-3 sm:p-6 pb-24 sm:pb-12 animate-in fade-in duration-300">

@@ -180,6 +180,25 @@ Guardar apenas a URL no pool; não baixar os arquivos. Avatar de treinador (opci
 - Gravação no servidor (ex.: treinador escolhido) passa por Server Action chamada com `startTransition`, não por `fetch` para uma rota própria.
 - Interface responsiva (utilizável no celular).
 
+## Tema claro e escuro
+
+Dois temas: `light` e `dark`. O padrão é **escuro**. A classe `dark` fica em `<html>` (`src/app/layout.tsx` já renderiza com ela). `ThemeProvider` (`src/components/theme-provider.tsx`) sincroniza a classe e expõe `useTheme()`.
+
+Tokens em `src/app/globals.css`: `:root` é o claro, `.dark` é o escuro. Na interface, usar as classes semânticas (`bg-background`, `text-foreground`, `bg-primary`, `text-primary-foreground`, `bg-card`, `border-border`). Não fixar preto ou branco em superfície que deve seguir o tema.
+
+`primary` e `foreground` **invertem**:
+
+| Token                            | Claro                     | Escuro                    |
+| -------------------------------- | ------------------------- | ------------------------- |
+| `background` / `foreground`      | fundo branco, texto preto | fundo preto, texto branco |
+| `primary` / `primary-foreground` | faixa preta, texto branco | faixa branca, texto preto |
+
+Cada superfície usa o par dela. `bg-primary` pede `text-primary-foreground`. `bg-background` ou `bg-card` pede `text-foreground`. Um filho não herda contraste: dentro de um cabeçalho com `text-primary-foreground`, um botão `outline` (`bg-background`, sem cor de texto própria) fica com o texto da faixa e some. Definir `text-foreground` no controle.
+
+A borda pixel do botão 8-bit (`src/components/ui/8bit/button.tsx`) usa `bg-foreground`. Em cima de `bg-primary` ela some nos dois temas, porque os dois tokens ficam da mesma luminosidade. Conferir o controle nos dois temas antes de encerrar uma mudança de UI. O interruptor está no menu START.
+
+Persistência, nesta ordem: cookie e `localStorage` `pokesad-theme` para o primeiro paint; com sessão, `User.theme` (padrão `"dark"`) vence, via `getUserTheme` / `saveUserTheme` em `src/actions/user/theme.ts`. Cores de tipo do Pokémon (`TYPE_COLORS`) são paleta fixa e não seguem o tema.
+
 ## Segurança
 
 - Chave de IA (se existir) apenas em variável de ambiente no servidor; nunca no cliente nem no repositório.

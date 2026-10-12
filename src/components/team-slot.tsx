@@ -1,0 +1,159 @@
+"use client";
+
+import Image from "next/image";
+import { Plus, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import type { Pokemon } from "@/features/pokemon/pool";
+import { TYPE_COLORS } from "@/features/pokemon/types";
+
+export type TeamSlotProps = {
+  pokemon: Pokemon | null;
+  index: number;
+  tone: "ally" | "opponent";
+  canMovePrevious: boolean;
+  canMoveNext: boolean;
+  onPick: () => void;
+  onRemove: () => void;
+  onMovePrevious: () => void;
+  onMoveNext: () => void;
+};
+
+export function TeamSlot({
+  pokemon,
+  index,
+  tone,
+  canMovePrevious,
+  canMoveNext,
+  onPick,
+  onRemove,
+  onMovePrevious,
+  onMoveNext,
+}: TeamSlotProps) {
+  const isAlly = tone === "ally";
+
+  if (!pokemon) {
+    return (
+      <button
+        type="button"
+        onClick={onPick}
+        aria-label={`Adicionar Pokémon no slot ${index + 1}`}
+        className={`group relative flex aspect-square w-full flex-col items-center justify-center p-2 border-2 border-dashed transition-all cursor-pointer overflow-hidden ${
+          isAlly
+            ? "border-blue-600/40 bg-blue-600/5 text-blue-600 dark:text-blue-400 hover:border-blue-500 hover:bg-blue-600/10 hover:shadow-md"
+            : "border-red-600/40 bg-red-600/5 text-red-600 dark:text-red-400 hover:border-red-500 hover:bg-red-600/10 hover:shadow-md"
+        }`}
+      >
+        {/* Subtle Pokéball Watermark in Background */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5 group-hover:opacity-15 transition-opacity">
+          <Image
+            src="/pokeball-pixel.svg"
+            alt=""
+            width={48}
+            height={48}
+            className="pixelated size-12"
+          />
+        </div>
+
+        <span className="absolute top-1.5 left-2 text-[8px] retro font-bold opacity-60">
+          #{index + 1}
+        </span>
+
+        <div className="flex flex-col items-center gap-1 z-10 group-hover:scale-105 transition-transform">
+          <div className="p-1.5 rounded border border-current bg-background/50">
+            <Plus className="size-4" />
+          </div>
+          <span className="text-[8px] retro font-bold tracking-wider">+ ADICIONAR</span>
+        </div>
+      </button>
+    );
+  }
+
+  return (
+    <div
+      className={`group relative flex aspect-square w-full flex-col items-center justify-center overflow-hidden bg-background p-2 border-2 shadow-md transition-all ${
+        isAlly
+          ? "border-blue-600/60 hover:border-blue-500"
+          : "border-red-600/60 hover:border-red-500"
+      }`}
+    >
+      {/* Top Header of Slot: #Number + Trash Icon */}
+      <span
+        className={`absolute top-1.5 left-2 text-[8px] retro font-bold ${
+          isAlly ? "text-blue-500" : "text-red-500"
+        }`}
+      >
+        #{index + 1}
+      </span>
+
+      <div className="absolute top-1 right-1 flex items-center gap-0.5 z-20">
+        {(canMovePrevious || canMoveNext) && (
+          <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
+            <button
+              type="button"
+              onClick={onMovePrevious}
+              disabled={!canMovePrevious}
+              title="Mover para esquerda"
+              className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-20 cursor-pointer"
+            >
+              <ChevronLeft className="size-3" />
+            </button>
+            <button
+              type="button"
+              onClick={onMoveNext}
+              disabled={!canMoveNext}
+              title="Mover para direita"
+              className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-20 cursor-pointer"
+            >
+              <ChevronRight className="size-3" />
+            </button>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={onRemove}
+          title="Remover Pokémon"
+          className="p-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+        >
+          <Trash2 className="size-3.5" />
+        </button>
+      </div>
+
+      {/* Center: Sprite and Name (Click to replace) */}
+      <button
+        type="button"
+        onClick={onPick}
+        title="Clique para substituir"
+        className="flex w-full flex-col items-center justify-center cursor-pointer group-hover:scale-105 transition-transform my-0.5"
+      >
+        <div className="my-0.5 flex aspect-square h-12 sm:h-14 md:h-16 items-center justify-center overflow-hidden shrink-0">
+          <Image
+            src={pokemon.sprite}
+            alt={pokemon.name}
+            width={64}
+            height={64}
+            unoptimized
+            className="pixelated size-full object-contain drop-shadow"
+          />
+        </div>
+        <span className="w-full shrink-0 truncate text-center text-[10px] retro font-bold capitalize text-foreground sm:text-[11px]">
+          {pokemon.name}
+        </span>
+      </button>
+
+      {/* Bottom: Type Badges centered */}
+      <div className="mt-0.5 flex shrink-0 flex-wrap items-center justify-center gap-1">
+        {pokemon.types.map((typeName) => {
+          const cfg =
+            TYPE_COLORS[typeName] || { bg: "bg-zinc-600", text: "text-white", label: typeName };
+          return (
+            <span
+              key={typeName}
+              className={`text-[7px] sm:text-[8px] px-1 py-0.5 retro uppercase font-bold ${cfg.bg} ${cfg.text}`}
+            >
+              {cfg.label}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

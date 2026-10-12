@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { LogOut, Settings, Volume2, VolumeX } from "lucide-react";
 import { retroBgm } from "@/features/audio/retro-bgm-engine";
 import {
   BGM_COOKIE,
@@ -13,6 +13,7 @@ import {
   writeSoundCookie,
   writeSoundVolume,
 } from "@/features/audio/sound-effects";
+import { authClient } from "@/lib/auth-client";
 
 export function RetroBgmPlayer({
   sfxOn,
@@ -29,6 +30,9 @@ export function RetroBgmPlayer({
   const [sfxEnabled, setSfxEnabled] = useState(sfxOn);
   const [sfxLevel, setSfxLevel] = useState(sfxVolume);
   const [bgmLevel, setBgmLevel] = useState(bgmVolume);
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const { data: session } = authClient.useSession();
 
   useEffect(() => {
     retroBgm.setVolume(bgmVolume);
@@ -59,92 +63,148 @@ export function RetroBgmPlayer({
     };
   }, [bgmOn]);
 
+  useEffect(() => {
+    if (!open) return;
+
+    const onPointer = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  // When logged in, audio controls are cleanly integrated inside the header's RetroNavMenu!
+  if (session) {
+    return null;
+  }
+
   return (
-    <div className="relative z-50 flex shrink-0 items-start justify-end gap-2">
-      <div className="flex w-max flex-col gap-1">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            const next = !sfxEnabled;
-            writeSoundCookie(SFX_COOKIE, next);
-            setSfxEnabled(next);
-            if (next) playRetroSelectSound();
-          }}
-          className={`relative inline-flex w-full items-center gap-2 text-[9px] sm:text-[10px] retro py-1.5 sm:py-2 px-2.5 sm:px-3 shadow-lg transition-all active:scale-95 cursor-pointer border-2 ${
-            sfxEnabled
-              ? "bg-foreground text-background border-foreground shadow-yellow-500/20"
-              : "bg-background text-foreground border-border hover:bg-muted"
-          }`}
-          title={sfxEnabled ? "Desligar efeitos sonoros" : "Ligar efeitos sonoros"}
-          aria-pressed={sfxEnabled}
+    <div ref={rootRef} className="relative z-50 flex shrink-0 justify-end">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="app-settings"
+        onClick={(e) => {
+          e.stopPropagation();
+          playRetroSelectSound();
+          setOpen((current) => !current);
+        }}
+        className={`inline-flex items-center gap-2 border-2 px-2.5 py-1.5 text-[9px] retro shadow-lg transition-all active:scale-95 cursor-pointer sm:px-3 sm:py-2 sm:text-[10px] ${
+          open
+            ? "border-foreground bg-foreground text-background shadow-yellow-500/20"
+            : "border-border bg-background text-foreground hover:bg-muted"
+        }`}
+      >
+        <Settings className="size-3.5 text-yellow-400" />
+        <span>CONFIG</span>
+      </button>
+
+      {open && (
+        <div
+          id="app-settings"
+          className="absolute right-0 top-full mt-1 flex w-max min-w-[220px] flex-col gap-2 border-4 border-foreground bg-card p-2 shadow-xl"
         >
-          {sfxEnabled ? (
-            <>
-              <Volume2 className="size-3.5 text-yellow-400" />
-              <span className="hidden sm:inline">EFEITOS: LIGADO</span>
-              <span className="sm:hidden">FX</span>
-            </>
-          ) : (
-            <>
-              <VolumeX className="size-3.5 text-muted-foreground" />
-              <span className="hidden sm:inline">EFEITOS: DESLIGADO</span>
-              <span className="sm:hidden">FX</span>
-            </>
-          )}
-        </button>
-        <VolumeSlider
-          label="Volume dos efeitos"
-          value={sfxLevel}
-          onChange={(value) => {
-            setSfxLevel(value);
-            writeSoundVolume(SFX_VOL_COOKIE, value);
-          }}
-          onCommit={() => {
-            if (sfxEnabled) playRetroSelectSound();
-          }}
-        />
-      </div>
-      <div className="flex w-max flex-col gap-1">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            const next = !isPlaying;
-            writeSoundCookie(BGM_COOKIE, next);
-            retroBgm.toggle();
-          }}
-          className={`relative inline-flex w-full items-center gap-2 text-[9px] sm:text-[10px] retro py-1.5 sm:py-2 px-2.5 sm:px-3 shadow-lg transition-all active:scale-95 cursor-pointer border-2 ${
-            isPlaying
-              ? "bg-foreground text-background border-foreground shadow-yellow-500/20"
-              : "bg-background text-foreground border-border hover:bg-muted"
-          }`}
-          title={isPlaying ? "Mutar música de fundo" : "Tocar música 8-Bit"}
-        >
-          {isPlaying ? (
-            <>
-              <Volume2 className="size-3.5 animate-bounce text-yellow-400" />
-              <span className="hidden sm:inline">8-BIT BGM: ON</span>
-              <span className="sm:hidden">ON</span>
-            </>
-          ) : (
-            <>
-              <VolumeX className="size-3.5 text-muted-foreground" />
-              <span className="hidden sm:inline">8-BIT BGM: MUTADO</span>
-              <span className="sm:hidden">MUDO</span>
-            </>
-          )}
-        </button>
-        <VolumeSlider
-          label="Volume da música"
-          value={bgmLevel}
-          onChange={(value) => {
-            setBgmLevel(value);
-            writeSoundVolume(BGM_VOL_COOKIE, value);
-            retroBgm.setVolume(value);
-          }}
-        />
-      </div>
+          <p className="px-0.5 text-[8px] retro text-muted-foreground">CONFIGURAÇÕES</p>
+          <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                const next = !sfxEnabled;
+                writeSoundCookie(SFX_COOKIE, next);
+                setSfxEnabled(next);
+                if (next) playRetroSelectSound();
+              }}
+              className={`relative inline-flex w-full items-center gap-2 border-2 px-2.5 py-1.5 text-[9px] retro shadow-lg transition-all active:scale-95 cursor-pointer sm:px-3 sm:py-2 sm:text-[10px] ${
+                sfxEnabled
+                  ? "border-foreground bg-foreground text-background shadow-yellow-500/20"
+                  : "border-border bg-background text-foreground hover:bg-muted"
+              }`}
+              title={sfxEnabled ? "Desligar efeitos sonoros" : "Ligar efeitos sonoros"}
+              aria-pressed={sfxEnabled}
+            >
+              {sfxEnabled ? (
+                <>
+                  <Volume2 className="size-3.5 text-yellow-400" />
+                  <span>EFEITOS: LIGADO</span>
+                </>
+              ) : (
+                <>
+                  <VolumeX className="size-3.5 text-muted-foreground" />
+                  <span>EFEITOS: DESLIGADO</span>
+                </>
+              )}
+            </button>
+            <VolumeSlider
+              label="Volume dos efeitos"
+              value={sfxLevel}
+              onChange={(value) => {
+                setSfxLevel(value);
+                writeSoundVolume(SFX_VOL_COOKIE, value);
+              }}
+              onCommit={() => {
+                if (sfxEnabled) playRetroSelectSound();
+              }}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                const next = !isPlaying;
+                writeSoundCookie(BGM_COOKIE, next);
+                retroBgm.toggle();
+              }}
+              className={`relative inline-flex w-full items-center gap-2 border-2 px-2.5 py-1.5 text-[9px] retro shadow-lg transition-all active:scale-95 cursor-pointer sm:px-3 sm:py-2 sm:text-[10px] ${
+                isPlaying
+                  ? "border-foreground bg-foreground text-background shadow-yellow-500/20"
+                  : "border-border bg-background text-foreground hover:bg-muted"
+              }`}
+              title={isPlaying ? "Mutar música de fundo" : "Tocar música 8-Bit"}
+            >
+              {isPlaying ? (
+                <>
+                  <Volume2 className="size-3.5 animate-bounce text-yellow-400" />
+                  <span>8-BIT BGM: ON</span>
+                </>
+              ) : (
+                <>
+                  <VolumeX className="size-3.5 text-muted-foreground" />
+                  <span>8-BIT BGM: MUTADO</span>
+                </>
+              )}
+            </button>
+            <VolumeSlider
+              label="Volume da música"
+              value={bgmLevel}
+              onChange={(value) => {
+                setBgmLevel(value);
+                writeSoundVolume(BGM_VOL_COOKIE, value);
+                retroBgm.setVolume(value);
+              }}
+            />
+          </div>
+          {session ? (
+            <button
+              type="button"
+              onClick={() => void authClient.signOut()}
+              className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-background px-3 py-2 text-[10px] retro text-foreground shadow-md transition-all hover:bg-muted active:scale-95 cursor-pointer"
+            >
+              <LogOut className="size-3.5" />
+              SAIR
+            </button>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

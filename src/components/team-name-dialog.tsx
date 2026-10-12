@@ -1,0 +1,59 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/8bit/button";
+import { TEAM_NAME_MAX } from "@/features/teams/types";
+
+export type TeamNameDialogProps = {
+  open: boolean;
+  title: string;
+  busy: boolean;
+  error: string | null;
+  onConfirm: (name: string) => void;
+  onCancel: () => void;
+};
+
+export function TeamNameDialog({
+  open,
+  title,
+  busy,
+  error,
+  onConfirm,
+  onCancel,
+}: TeamNameDialogProps) {
+  const [name, setName] = useState("");
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm animate-in fade-in">
+      <form
+        role="dialog"
+        aria-label={title}
+        className="w-full max-w-sm border-4 border-foreground bg-card p-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onConfirm(name);
+        }}
+      >
+        <h2 className="mb-3 text-xs retro">{title}</h2>
+        <input
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          maxLength={TEAM_NAME_MAX}
+          aria-label="Nome do time"
+          autoFocus
+          className="h-8 w-full border-2 border-foreground bg-background px-2 text-[11px] retro"
+        />
+        {error ? <p className="mt-2 text-[10px] retro text-destructive">{error}</p> : null}
+        <div className="mt-3 flex gap-2">
+          <Button type="submit" size="sm" disabled={busy} className="text-[9px] retro">
+            GRAVAR
+          </Button>
+          <Button type="button" size="sm" variant="outline" disabled={busy} className="text-[9px] retro" onClick={onCancel}>
+            CANCELAR
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}
