@@ -1,0 +1,340 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import {
+  Menu,
+  X,
+  FolderOpen,
+  Volume2,
+  VolumeX,
+  LogOut,
+  Sliders,
+  Sun,
+  Moon,
+} from "lucide-react";
+import { useTheme } from "@/components/theme-provider";
+import { Button } from "@/components/ui/8bit/button";
+import { Badge } from "@/components/ui/8bit/badge";
+import { retroBgm } from "@/features/audio/retro-bgm-engine";
+import {
+  BGM_COOKIE,
+  BGM_VOL_COOKIE,
+  SFX_COOKIE,
+  SFX_VOL_COOKIE,
+  playRetroSelectSound,
+  soundCookieEnabled,
+  writeSoundCookie,
+  writeSoundVolume,
+  readSoundVolume,
+} from "@/features/audio/sound-effects";
+
+export type RetroNavMenuProps = {
+  savedTeamsCount: number;
+  onOpenLibrary: () => void;
+  onSignOut?: () => void;
+};
+
+export function RetroNavMenu({
+  savedTeamsCount,
+  onOpenLibrary,
+  onSignOut,
+}: RetroNavMenuProps) {
+  const [open, setOpen] = useState(false);
+  const [sfxEnabled, setSfxEnabled] = useState(false);
+  const [bgmEnabled, setBgmEnabled] = useState(false);
+  const [sfxLevel, setSfxLevel] = useState(100);
+  const [bgmLevel, setBgmLevel] = useState(100);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const { theme, toggleTheme } = useTheme();
+
+  // Initialize sound settings from cookies on client mount
+  useEffect(() => {
+    setSfxEnabled(soundCookieEnabled(SFX_COOKIE));
+    setBgmEnabled(soundCookieEnabled(BGM_COOKIE));
+    setSfxLevel(readSoundVolume(SFX_VOL_COOKIE));
+    setBgmLevel(readSoundVolume(BGM_VOL_COOKIE));
+
+    const unsubscribe = retroBgm.subscribe((playing) => {
+      setBgmEnabled(playing);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Handle outside click & escape key
+  useEffect(() => {
+    if (!open) return;
+
+    function handlePointerDown(e: PointerEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+      }
+    }
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  const toggleSfx = () => {
+    const next = !sfxEnabled;
+    writeSoundCookie(SFX_COOKIE, next);
+    setSfxEnabled(next);
+    if (next) playRetroSelectSound();
+  };
+
+  const toggleBgm = () => {
+    const next = !bgmEnabled;
+    writeSoundCookie(BGM_COOKIE, next);
+    setBgmEnabled(next);
+    retroBgm.toggle();
+  };
+
+  const handleSfxVolume = (val: number) => {
+    setSfxLevel(val);
+    writeSoundVolume(SFX_VOL_COOKIE, val);
+  };
+
+  const handleBgmVolume = (val: number) => {
+    setBgmLevel(val);
+    writeSoundVolume(BGM_VOL_COOKIE, val);
+    retroBgm.setVolume(val);
+  };
+
+  return (
+    <div ref={menuRef} className="relative shrink-0">
+      {/* Menu Sanduíche Trigger Button */}
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        aria-expanded={open}
+        aria-label="Menu principal"
+        onClick={() => {
+          playRetroSelectSound();
+          setOpen((prev) => !prev);
+        }}
+        className={`flex items-center gap-1.5 px-2.5 sm:px-3 text-[9px] sm:text-[10px] retro transition-all cursor-pointer ${
+          open
+            ? "border-foreground bg-foreground text-background shadow-md"
+            : "border-foreground bg-card hover:bg-muted"
+        }`}
+      >
+        <Menu className="size-3.5 sm:size-4" />
+        <span className="hidden sm:inline">MENU</span>
+        <Badge
+          variant="outline"
+          className={`text-[8px] retro py-0 px-1 border-foreground/40 ml-0.5 ${
+            open ? "bg-background text-foreground" : "bg-card text-foreground"
+          }`}
+        >
+          {savedTeamsCount}/12
+        </Badge>
+      </Button>
+
+      {/* Retro Dropdown Panel (Start Menu Style) */}
+      {open && (
+        <div
+          role="menu"
+          aria-label="Opções do Menu"
+          className="absolute right-0 top-full mt-2 w-72 sm:w-80 border-4 border-foreground bg-card p-3 shadow-2xl z-50 animate-in fade-in zoom-in-95"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between pb-2 mb-2 border-b-2 border-foreground/30">
+            <div className="flex items-center gap-1.5">
+              <Image
+                src="/pokeball-pixel.svg"
+                alt=""
+                width={16}
+                height={16}
+                className="pixelated size-4"
+              />
+              <span className="text-[10px] retro font-bold tracking-wider text-foreground">
+                START MENU
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="p-1 hover:bg-muted text-muted-foreground hover:text-foreground text-xs"
+              aria-label="Fechar menu"
+            >
+              <X className="size-3.5" />
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            {/* 1. Biblioteca de Times */}
+            <div>
+              <p className="px-1 text-[8px] retro text-muted-foreground uppercase mb-1">
+                GERENCIAMENTO
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroSelectSound();
+                  setOpen(false);
+                  onOpenLibrary();
+                }}
+                className="flex items-center justify-between w-full border-2 border-foreground/60 bg-background hover:bg-muted p-2 text-left transition-all active:scale-95 cursor-pointer hover:border-foreground"
+              >
+                <div className="flex items-center gap-2">
+                  <FolderOpen className="size-4 text-yellow-500 shrink-0" />
+                  <span className="text-[10px] retro font-bold">BIBLIOTECA DE TIMES</span>
+                </div>
+                <Badge className="text-[8px] retro py-0 px-1.5 bg-primary text-primary-foreground">
+                  {savedTeamsCount}/12
+                </Badge>
+              </button>
+            </div>
+
+            {/* Divisor */}
+            <div className="h-0.5 bg-foreground/20" />
+
+            {/* 2. Áudio & Configurações */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-1 px-1">
+                <Sliders className="size-3 text-muted-foreground" />
+                <p className="text-[8px] retro text-muted-foreground uppercase">
+                  ÁUDIO & CONFIGURAÇÕES
+                </p>
+              </div>
+
+              {/* SFX Toggle & Slider */}
+              <div className="flex flex-col gap-1 border border-foreground/30 bg-muted/20 p-2">
+                <button
+                  type="button"
+                  onClick={toggleSfx}
+                  className={`flex items-center justify-between border-2 px-2 py-1.5 text-[9px] retro transition-all cursor-pointer ${
+                    sfxEnabled
+                      ? "border-emerald-600 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 font-bold"
+                      : "border-border bg-background text-muted-foreground"
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5">
+                    {sfxEnabled ? (
+                      <Volume2 className="size-3.5 text-emerald-500" />
+                    ) : (
+                      <VolumeX className="size-3.5" />
+                    )}
+                    EFEITOS SONOROS
+                  </span>
+                  <span className="text-[8px] uppercase">
+                    {sfxEnabled ? "LIGADO" : "DESLIGADO"}
+                  </span>
+                </button>
+
+                <div className="flex items-center gap-2 px-1 pt-1">
+                  <span className="text-[8px] retro text-muted-foreground">VOL</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={sfxLevel}
+                    onChange={(e) => handleSfxVolume(Number(e.target.value))}
+                    className="h-2 flex-1 cursor-pointer accent-primary"
+                  />
+                  <span className="text-[8px] font-mono tabular-nums text-muted-foreground w-6 text-right">
+                    {sfxLevel}
+                  </span>
+                </div>
+              </div>
+
+              {/* BGM Toggle & Slider */}
+              <div className="flex flex-col gap-1 border border-foreground/30 bg-muted/20 p-2">
+                <button
+                  type="button"
+                  onClick={toggleBgm}
+                  className={`flex items-center justify-between border-2 px-2 py-1.5 text-[9px] retro transition-all cursor-pointer ${
+                    bgmEnabled
+                      ? "border-yellow-600 bg-yellow-600/10 text-yellow-700 dark:text-yellow-400 font-bold"
+                      : "border-border bg-background text-muted-foreground"
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5">
+                    {bgmEnabled ? (
+                      <Volume2 className="size-3.5 animate-bounce text-yellow-500" />
+                    ) : (
+                      <VolumeX className="size-3.5" />
+                    )}
+                    MÚSICA 8-BIT (BGM)
+                  </span>
+                  <span className="text-[8px] uppercase">
+                    {bgmEnabled ? "TOCANDO" : "MUTADO"}
+                  </span>
+                </button>
+
+                <div className="flex items-center gap-2 px-1 pt-1">
+                  <span className="text-[8px] retro text-muted-foreground">VOL</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={bgmLevel}
+                    onChange={(e) => handleBgmVolume(Number(e.target.value))}
+                    className="h-2 flex-1 cursor-pointer accent-yellow-400"
+                  />
+                  <span className="text-[8px] font-mono tabular-nums text-muted-foreground w-6 text-right">
+                    {bgmLevel}
+                  </span>
+                </div>
+              </div>
+
+              {/* Tema Visual (Claro / Escuro) */}
+              <div className="flex flex-col gap-1 border border-foreground/30 bg-muted/20 p-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playRetroSelectSound();
+                    toggleTheme();
+                  }}
+                  className="flex items-center justify-between border-2 border-foreground/60 bg-background hover:bg-muted px-2 py-1.5 text-[9px] retro transition-all cursor-pointer"
+                >
+                  <span className="flex items-center gap-1.5">
+                    {theme === "dark" ? (
+                      <Moon className="size-3.5 text-indigo-400" />
+                    ) : (
+                      <Sun className="size-3.5 text-amber-500" />
+                    )}
+                    TEMA VISUAL
+                  </span>
+                  <span className="text-[8px] uppercase font-bold">
+                    {theme === "dark" ? "ESCURO" : "CLARO"}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Divisor */}
+            <div className="h-0.5 bg-foreground/20" />
+
+            {/* 3. Encerrar Sessão (Sair) */}
+            <div>
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroSelectSound();
+                  setOpen(false);
+                  onSignOut?.();
+                }}
+                className="flex items-center justify-center gap-2 w-full border-2 border-destructive bg-destructive/10 hover:bg-destructive text-destructive hover:text-destructive-foreground p-2 text-center text-[9px] retro transition-all active:scale-95 cursor-pointer font-bold"
+              >
+                <LogOut className="size-3.5" />
+                <span>ENCERRAR SESSÃO</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
