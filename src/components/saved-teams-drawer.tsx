@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/8bit/button";
 import type { SavedTeam } from "@/features/teams/types";
 import { getPokemonById } from "@/features/pokemon/pool";
+import { SavedTeamsListSkeleton } from "@/components/loading-skeletons";
 
 export type SavedTeamsDrawerProps = {
   open: boolean;
@@ -67,8 +68,8 @@ export function SavedTeamsDrawer({
           </Button>
         </div>
         {error ? <p className="mb-2 text-[10px] retro text-destructive">{error}</p> : null}
-        {loading ? <p className="text-[10px] retro text-muted-foreground">Carregando times…</p> : null}
-        <ul className="flex flex-col gap-2">
+        {loading ? <SavedTeamsListSkeleton /> : null}
+        <ul className={`flex flex-col gap-2 ${loading ? "hidden" : ""}`}>
           {teams.map((team) => {
             const sprites = team.pokemonIds.flatMap((id) => {
               const pokemon = getPokemonById(id);

@@ -7,6 +7,7 @@ import { GoogleSignIn } from "@/components/google-sign-in";
 import { TrainerPicker } from "@/components/trainer-picker";
 import { TeamBuilderArena } from "@/components/team-builder-arena";
 import { RecommendationView } from "@/components/recommendation-view";
+import { ArenaSkeleton } from "@/components/loading-skeletons";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
 import { authClient } from "@/lib/auth-client";
@@ -46,13 +47,7 @@ export function PokeSadApp() {
   }
 
   if (isPending) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center p-12">
-        <p className="text-xs retro text-muted-foreground animate-pulse">
-          Carregando dados do treinador…
-        </p>
-      </div>
-    );
+    return <ArenaSkeleton />;
   }
 
   // Not logged in -> Show Retro Login Screen
