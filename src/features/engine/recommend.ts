@@ -1,3 +1,4 @@
+import { filterByRegions, type RegionId } from "@/features/pokemon/generations";
 import { POKEMON_POOL, type Pokemon } from "@/features/pokemon/pool";
 import {
   type Weights,
@@ -31,10 +32,13 @@ export function getRecommendations(
   opponentTeam: Pokemon[],
   mode: "complement" | "opponent" = "opponent",
   weights: Weights = DEFAULT_WEIGHTS,
-  limit: number = 5
+  limit: number = 5,
+  regions: readonly RegionId[] = [],
 ): RecommendationResult {
   const excludedIds = new Set(allyTeam.map((p) => p.id));
-  const candidatePool = POKEMON_POOL.filter((p) => !excludedIds.has(p.id));
+  const candidatePool = filterByRegions(POKEMON_POOL, regions).filter(
+    (p) => !excludedIds.has(p.id),
+  );
 
   const scoredList: ScoredPokemon[] = candidatePool.map((candidate) => {
     const components =
@@ -73,7 +77,9 @@ export function getRecommendations(
     const currentTeam = [...allyTeam];
     while (currentTeam.length < 6) {
       const currentExcluded = new Set(currentTeam.map((p) => p.id));
-      const nextPool = POKEMON_POOL.filter((p) => !currentExcluded.has(p.id));
+      const nextPool = filterByRegions(POKEMON_POOL, regions).filter(
+        (p) => !currentExcluded.has(p.id),
+      );
 
       if (nextPool.length === 0) break;
 

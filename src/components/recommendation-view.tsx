@@ -12,7 +12,9 @@ import {
 import { Button } from "@/components/ui/8bit/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
+import { type RegionId } from "@/features/pokemon/generations";
 import { type Pokemon } from "@/features/pokemon/pool";
+import { RegionFilter } from "@/components/region-filter";
 import { TYPE_COLORS } from "@/features/pokemon/types";
 import { getRecommendations } from "@/features/engine/recommend";
 import { type Weights } from "@/features/engine/scoring";
@@ -113,6 +115,7 @@ export function RecommendationView({
   const [sliderDef, setSliderDef] = useState(5);
   const [sliderStats, setSliderStats] = useState(4);
   const [sliderRedundancy, setSliderRedundancy] = useState(20);
+  const [regions, setRegions] = useState<RegionId[]>([]);
 
   // Normalize weights whenever sliders change (sum of atk+def+stats normalized to 1)
   const normalizedWeights: Weights = useMemo(() => {
@@ -135,8 +138,9 @@ export function RecommendationView({
         ally: allyTeam.map((pokemon) => pokemon.id),
         opponent: opponentTeam.map((pokemon) => pokemon.id),
         weights: normalizedWeights,
+        regions,
       }),
-    [mode, allyTeam, opponentTeam, normalizedWeights],
+    [mode, allyTeam, opponentTeam, normalizedWeights, regions],
   );
 
   const [snapshot, setSnapshot] = useState<{ key: string; result: RecommendationResult } | null>(null);
@@ -145,11 +149,18 @@ export function RecommendationView({
     const timer = window.setTimeout(() => {
       setSnapshot({
         key: requestKey,
-        result: getRecommendations(allyTeam, opponentTeam, mode, normalizedWeights, 5),
+        result: getRecommendations(
+          allyTeam,
+          opponentTeam,
+          mode,
+          normalizedWeights,
+          5,
+          regions,
+        ),
       });
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [requestKey, allyTeam, opponentTeam, mode, normalizedWeights]);
+  }, [requestKey, allyTeam, opponentTeam, mode, normalizedWeights, regions]);
 
   const result = snapshot?.result ?? null;
   const rankingPending = snapshot?.key !== requestKey;
@@ -212,6 +223,9 @@ export function RecommendationView({
               <PartyStrip label="OPONENTES" team={opponentTeam} tone="opponent" />
             </div>
           )}
+        </div>
+        <div className="border-t-2 border-foreground px-2 py-2 sm:px-3">
+          <RegionFilter selected={regions} onChange={setRegions} />
         </div>
       </section>
 
@@ -389,7 +403,13 @@ export function RecommendationView({
 
         {/* Ranking List of Cards */}
         <div className={`flex flex-col gap-3 ${rankingPending && result ? "opacity-60" : ""}`}>
-          {!result ? <RankingSkeleton /> : result.ranking.map((item, idx) => {
+          {!result ? (
+            <RankingSkeleton />
+          ) : result.ranking.length === 0 ? (
+            <p className="border-2 border-dashed border-border py-10 text-center text-[10px] retro text-muted-foreground">
+              Nenhum candidato nessa região.
+            </p>
+          ) : result.ranking.map((item, idx) => {
             const isFirst = idx === 0;
             const medalColor =
               idx === 0

@@ -5,8 +5,10 @@ import Image from "next/image";
 import { Search, X, Check, Users } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
+import { filterByRegions, type RegionId } from "@/features/pokemon/generations";
 import { POKEMON_POOL, type Pokemon } from "@/features/pokemon/pool";
 import { TYPE_COLORS } from "@/features/pokemon/types";
+import { RegionFilter } from "@/components/region-filter";
 import { playRetroHopSound, playRetroSelectSound } from "@/features/audio/sound-effects";
 
 const PAGE = 40;
@@ -36,10 +38,11 @@ export function PokemonSearchModal({
 }: PokemonSearchModalProps) {
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState<string | null>(null);
+  const [regions, setRegions] = useState<RegionId[]>([]);
   const [visibleCount, setVisibleCount] = useState(PAGE);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const scope = isOpen ? `${query}|${selectedType ?? ""}` : "";
+  const scope = isOpen ? `${query}|${selectedType ?? ""}|${regions.join(",")}` : "";
   const [scopeKey, setScopeKey] = useState(scope);
   if (scopeKey !== scope) {
     setScopeKey(scope);
@@ -69,8 +72,8 @@ export function PokemonSearchModal({
       list = list.filter((p) => p.types.includes(selectedType));
     }
 
-    return list;
-  }, [query, selectedType]);
+    return filterByRegions(list, regions);
+  }, [query, selectedType, regions]);
 
   const shown = filtered.slice(0, visibleCount);
 
@@ -172,7 +175,7 @@ export function PokemonSearchModal({
           </div>
 
           {/* Type Quick Filters Bar */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 text-[8px] sm:text-[9px] retro scrollbar-none shrink-0 border-b border-foreground/15">
+          <div className="flex flex-wrap items-center gap-1.5 pb-1.5 text-[8px] sm:text-[9px] retro shrink-0 border-b border-foreground/15">
             <button
               type="button"
               onClick={() => {
@@ -205,6 +208,8 @@ export function PokemonSearchModal({
               </button>
             ))}
           </div>
+
+          <RegionFilter selected={regions} onChange={setRegions} />
 
           {/* Helper hint for continuous add */}
           {!closeOnSelect && !isFull && (
