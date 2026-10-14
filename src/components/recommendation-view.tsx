@@ -29,6 +29,8 @@ type RecommendationViewProps = {
   initialMode: "complement" | "opponent";
   onBack: () => void;
   onAddPokemonToAlly: (pokemon: Pokemon) => void;
+  boxIds: readonly number[];
+  onOpenBox: () => void;
 };
 
 // Tamanho máximo do time Pokémon para recomendação
@@ -106,9 +108,25 @@ export function RecommendationView({
   initialMode,
   onBack,
   onAddPokemonToAlly,
+  boxIds,
+  onOpenBox,
 }: RecommendationViewProps) {
   const mode = initialMode;
   const [showSliders, setShowSliders] = useState(false);
+  const [useBox, setUseBox] = useState(false);
+
+  useEffect(() => {
+    setUseBox(window.localStorage.getItem("pokesad-box-filter") === "on");
+  }, []);
+
+  function toggleUseBox() {
+    playRetroSelectSound();
+    setUseBox((current) => {
+      const next = !current;
+      window.localStorage.setItem("pokesad-box-filter", next ? "on" : "off");
+      return next;
+    });
+  }
 
   // Raw weight sliders (0 to 10 for attack, defense, stats; 0 to 30% for redundancy)
   const [sliderAtk, setSliderAtk] = useState(5);
@@ -139,8 +157,10 @@ export function RecommendationView({
         opponent: opponentTeam.map((pokemon) => pokemon.id),
         weights: normalizedWeights,
         regions,
+        useBox,
+        boxIds,
       }),
-    [mode, allyTeam, opponentTeam, normalizedWeights, regions],
+    [mode, allyTeam, opponentTeam, normalizedWeights, regions, useBox, boxIds],
   );
 
   const [snapshot, setSnapshot] = useState<{ key: string; result: RecommendationResult } | null>(null);
@@ -156,11 +176,12 @@ export function RecommendationView({
           normalizedWeights,
           5,
           regions,
+          useBox ? boxIds : null,
         ),
       });
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [requestKey, allyTeam, opponentTeam, mode, normalizedWeights, regions]);
+  }, [requestKey, allyTeam, opponentTeam, mode, normalizedWeights, regions, useBox, boxIds]);
 
   const result = snapshot?.result ?? null;
   const rankingPending = snapshot?.key !== requestKey;
@@ -224,8 +245,19 @@ export function RecommendationView({
             </div>
           )}
         </div>
-        <div className="border-t-2 border-foreground px-2 py-2 sm:px-3">
+        <div className="flex flex-wrap items-center gap-2 border-t-2 border-foreground px-2 py-2 sm:px-3">
           <RegionFilter selected={regions} onChange={setRegions} />
+          <button
+            type="button"
+            onClick={toggleUseBox}
+            className={`px-2 py-1 border-2 cursor-pointer whitespace-nowrap shrink-0 uppercase text-[8px] sm:text-[9px] retro ${
+              useBox
+                ? "bg-foreground text-background border-foreground font-bold"
+                : "bg-background text-muted-foreground border-border hover:text-foreground"
+            }`}
+          >
+            Minha box ({boxIds.length})
+          </button>
         </div>
       </section>
 
@@ -405,6 +437,24 @@ export function RecommendationView({
         <div className={`flex flex-col gap-3 ${rankingPending && result ? "opacity-60" : ""}`}>
           {!result ? (
             <RankingSkeleton />
+          ) : useBox && boxIds.length === 0 ? (
+            <div className="border-2 border-dashed border-border py-10 text-center">
+              <p className="text-[10px] retro text-muted-foreground">Sua box está vazia</p>
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroSelectSound();
+                  onOpenBox();
+                }}
+                className="mt-3 border-2 border-foreground bg-background px-3 py-1.5 text-[10px] retro font-bold text-foreground cursor-pointer"
+              >
+                Cadastrar
+              </button>
+            </div>
+          ) : result.ranking.length === 0 && useBox ? (
+            <p className="border-2 border-dashed border-border py-10 text-center text-[10px] retro text-muted-foreground">
+              Nenhum Pokémon da sua box entra nesse ranking.
+            </p>
           ) : result.ranking.length === 0 ? (
             <p className="border-2 border-dashed border-border py-10 text-center text-[10px] retro text-muted-foreground">
               Nenhum candidato nessa região.

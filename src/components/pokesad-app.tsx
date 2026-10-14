@@ -158,6 +158,8 @@ export function PokeSadApp() {
           opponentTeam={battleSetup.opponent}
           initialMode={battleSetup.mode}
           onBack={() => setActiveStep("arena")}
+          boxIds={boxIds}
+          onOpenBox={() => setBoxOpen(true)}
           onAddPokemonToAlly={(chosen) => {
             setBattleSetup((prev) => {
               if (prev.team.length >= 6 || prev.team.some((p) => p.id === chosen.id)) {
