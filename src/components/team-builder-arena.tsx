@@ -67,6 +67,8 @@ type TeamBuilderArenaProps = {
   appliedAllyKey: number;
   onOpenTeamChange: (team: OpenTeam | null) => void;
   onApplyTeam: (team: SavedTeam, pokemon: Pokemon[]) => void;
+  boxCount: number;
+  onOpenBox: () => void;
 };
 
 export function TeamBuilderArena({
@@ -81,6 +83,8 @@ export function TeamBuilderArena({
   appliedAllyKey,
   onOpenTeamChange,
   onApplyTeam,
+  boxCount,
+  onOpenBox,
 }: TeamBuilderArenaProps) {
   // Initial demo pokemon (e.g. Pikachu for ally, Charizard for opponent)
   const [allyTeam, setAllyTeam] = useState<Pokemon[]>(() => {
@@ -507,6 +511,8 @@ export function TeamBuilderArena({
           <RetroNavMenu
             savedTeamsCount={savedTeams.length}
             onOpenLibrary={() => (panelOpen ? closeDrawer() : openDrawer())}
+            boxCount={boxCount}
+            onOpenBox={onOpenBox}
             onSignOut={() => (onSignOut ? onSignOut() : void authClient.signOut())}
           />
         </div>

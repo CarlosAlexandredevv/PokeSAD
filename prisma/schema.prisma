@@ -12,6 +12,7 @@ model User {
   id            String    @id @default(cuid())
   trainer       String?
   theme         String?   @default("dark")
+  boxIds        Int[]     @default([])
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   name          String
