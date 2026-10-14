@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/8bit/button";
 import { TrainerSprite } from "@/components/trainer-sprite";
 import { TRAINERS, type TrainerId } from "@/features/trainers/trainers";
 import { playRetroConfirmSound } from "@/features/audio/sound-effects";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type TrainerPickerProps = {
   onChosen: () => void;
@@ -41,7 +42,8 @@ export function TrainerPicker({ onChosen }: TrainerPickerProps) {
       <p className="text-sm text-muted-foreground">
         Escolha seu treinador para começar.
       </p>
-      <ul className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3">
+      {busyId ? <span className="sr-only">Salvando treinador</span> : null}
+      <ul className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3" aria-busy={busyId !== null}>
         {TRAINERS.map((trainer) => (
           <li key={trainer.id}>
             <Button
@@ -52,9 +54,13 @@ export function TrainerPicker({ onChosen }: TrainerPickerProps) {
               onClick={() => void choose(trainer.id)}
             >
               <div className="size-16 flex items-center justify-center overflow-hidden">
-                <TrainerSprite trainer={trainer} scale={0.75} />
+                {busyId === trainer.id ? (
+                  <Skeleton className="size-16" />
+                ) : (
+                  <TrainerSprite trainer={trainer} scale={0.75} />
+                )}
               </div>
-              <span className="text-xs retro">{trainer.name}</span>
+              <span className="text-xs retro">{busyId === trainer.id ? "SALVANDO" : trainer.name}</span>
             </Button>
           </li>
         ))}

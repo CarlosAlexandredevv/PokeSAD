@@ -197,3 +197,26 @@
 .animate-trainer-idle {
   animation: trainer-idle 0.8s steps(4) infinite;
 }
+
+@keyframes skeleton-pixel {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.skeleton-pixel {
+  background-color: color-mix(in oklch, var(--foreground) 28%, var(--muted));
+  box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--foreground) 42%, transparent);
+  animation: skeleton-pixel 1s steps(2, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-pixel {
+    animation: none;
+    opacity: 0.72;
+  }
+}

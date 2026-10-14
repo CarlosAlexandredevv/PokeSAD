@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
   ArrowLeft,
@@ -17,6 +17,9 @@ import { TYPE_COLORS } from "@/features/pokemon/types";
 import { getRecommendations } from "@/features/engine/recommend";
 import { type Weights } from "@/features/engine/scoring";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
+import { FullTeamSkeleton, RankingSkeleton } from "@/components/loading-skeletons";
+import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
+import type { RecommendationResult } from "@/features/engine/recommend";
 
 type RecommendationViewProps = {
   allyTeam: Pokemon[];
@@ -125,9 +128,31 @@ export function RecommendationView({
     };
   }, [sliderAtk, sliderDef, sliderStats, sliderRedundancy]);
 
-  const result = useMemo(() => {
-    return getRecommendations(allyTeam, opponentTeam, mode, normalizedWeights, 5);
-  }, [allyTeam, opponentTeam, mode, normalizedWeights]);
+  const requestKey = useMemo(
+    () =>
+      JSON.stringify({
+        mode,
+        ally: allyTeam.map((pokemon) => pokemon.id),
+        opponent: opponentTeam.map((pokemon) => pokemon.id),
+        weights: normalizedWeights,
+      }),
+    [mode, allyTeam, opponentTeam, normalizedWeights],
+  );
+
+  const [snapshot, setSnapshot] = useState<{ key: string; result: RecommendationResult } | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSnapshot({
+        key: requestKey,
+        result: getRecommendations(allyTeam, opponentTeam, mode, normalizedWeights, 5),
+      });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [requestKey, allyTeam, opponentTeam, mode, normalizedWeights]);
+
+  const result = snapshot?.result ?? null;
+  const rankingPending = snapshot?.key !== requestKey;
 
   return (
     <div className="w-full max-w-5xl mx-auto flex flex-col gap-5 p-3 sm:p-6 pb-24 sm:pb-12 animate-in fade-in duration-300">
@@ -274,7 +299,9 @@ export function RecommendationView({
         </Card>
       )}
 
-      {result.fullTeamPreview && result.fullTeamPreview.length === 6 && (
+      {rankingPending && !result && allyTeam.length < 6 ? (
+        <FullTeamSkeleton />
+      ) : result?.fullTeamPreview && result.fullTeamPreview.length === 6 ? (
         <Card className="border-4 border-emerald-600 bg-card shadow-xl">
           <CardHeader className="bg-emerald-600/10 border-b-2 border-emerald-600/30 pb-3">
             <CardTitle className="text-xs sm:text-sm retro text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
@@ -338,7 +365,7 @@ export function RecommendationView({
             </div>
           </CardContent>
         </Card>
-      )}
+      ) : null}
 
       {/* Main Ranking View */}
       <div className="flex flex-col gap-4">
@@ -350,13 +377,19 @@ export function RecommendationView({
             </h2>
           </div>
           <span className="text-[9px] retro text-muted-foreground">
-            5 MELHORES CANDIDATOS
+            {rankingPending && result ? "RECALCULANDO" : "5 MELHORES CANDIDATOS"}
           </span>
         </div>
 
+        {rankingPending && result ? (
+          <LoadingStatus label="Recalculando recomendações">
+            <Skeleton className="h-3 w-full" />
+          </LoadingStatus>
+        ) : null}
+
         {/* Ranking List of Cards */}
-        <div className="flex flex-col gap-3">
-          {result.ranking.map((item, idx) => {
+        <div className={`flex flex-col gap-3 ${rankingPending && result ? "opacity-60" : ""}`}>
+          {!result ? <RankingSkeleton /> : result.ranking.map((item, idx) => {
             const isFirst = idx === 0;
             const medalColor =
               idx === 0

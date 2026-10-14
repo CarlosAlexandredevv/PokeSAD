@@ -10,7 +10,6 @@ import {
   Pencil,
   Trash2,
   FolderOpen,
-  Sparkles,
   ShieldAlert,
   Check,
 } from "lucide-react";
@@ -20,6 +19,7 @@ import type { SavedTeam } from "@/features/teams/types";
 import { getPokemonById, type Pokemon } from "@/features/pokemon/pool";
 import { TYPE_COLORS } from "@/features/pokemon/types";
 import { playRetroSelectSound, playRetroHopSound } from "@/features/audio/sound-effects";
+import { SavedTeamsGridSkeleton } from "@/components/loading-skeletons";
 
 export type SavedTeamsModalProps = {
   open: boolean;
@@ -168,12 +168,7 @@ export function SavedTeamsModal({
         {/* Content Body */}
         <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 bg-retro-dots">
           {loading ? (
-            <div className="flex h-full flex-col items-center justify-center p-8 text-center">
-              <Sparkles className="size-8 text-primary animate-spin mb-3" />
-              <p className="text-[10px] retro text-muted-foreground animate-pulse">
-                ACESSANDO PC DO TREINADOR...
-              </p>
-            </div>
+            <SavedTeamsGridSkeleton />
           ) : filteredTeams.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center p-8 text-center">
               <Image
