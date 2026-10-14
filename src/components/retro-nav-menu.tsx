@@ -6,6 +6,7 @@ import {
   Menu,
   X,
   FolderOpen,
+  Box,
   Volume2,
   VolumeX,
   LogOut,
@@ -32,12 +33,16 @@ import {
 export type RetroNavMenuProps = {
   savedTeamsCount: number;
   onOpenLibrary: () => void;
+  boxCount: number;
+  onOpenBox: () => void;
   onSignOut?: () => void;
 };
 
 export function RetroNavMenu({
   savedTeamsCount,
   onOpenLibrary,
+  boxCount,
+  onOpenBox,
   onSignOut,
 }: RetroNavMenuProps) {
   const [open, setOpen] = useState(false);
@@ -196,6 +201,23 @@ export function RetroNavMenu({
                 </div>
                 <Badge className="text-[8px] retro py-0 px-1.5 bg-primary text-primary-foreground">
                   {savedTeamsCount}/12
+                </Badge>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroSelectSound();
+                  setOpen(false);
+                  onOpenBox();
+                }}
+                className="flex items-center justify-between w-full border-2 border-foreground/60 bg-background hover:bg-muted p-2 text-left transition-all active:scale-95 cursor-pointer hover:border-foreground mt-1.5"
+              >
+                <div className="flex items-center gap-2">
+                  <Box className="size-4 text-yellow-500 shrink-0" />
+                  <span className="text-[10px] retro font-bold">MINHA BOX</span>
+                </div>
+                <Badge className="text-[8px] retro py-0 px-1.5 bg-primary text-primary-foreground">
+                  {boxCount}
                 </Badge>
               </button>
             </div>
