@@ -1,5 +1,5 @@
-import { ALL_TYPES, getAttackMultiplier } from "./typeChart";
-import { type Pokemon } from "@/features/pokemon/pool";
+import { ALL_TYPES, getAttackMultiplier } from "./typeChart.ts";
+import { type Pokemon } from "../pokemon/pool.ts";
 
 export type Weights = {
   attack: number;
