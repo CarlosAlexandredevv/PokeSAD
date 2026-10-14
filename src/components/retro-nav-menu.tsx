@@ -329,7 +329,7 @@ export function RetroNavMenu({
                   setOpen(false);
                   onSignOut?.();
                 }}
-                className="flex items-center justify-center gap-2 w-full border-2 border-destructive bg-destructive/10 hover:bg-destructive text-destructive hover:text-destructive-foreground p-2 text-center text-[9px] retro transition-all active:scale-95 cursor-pointer font-bold"
+                className="flex items-center justify-center gap-2 w-full border-2 border-destructive bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground hover:border-destructive-foreground p-2 text-center text-[9px] retro transition-all active:scale-95 cursor-pointer font-bold"
               >
                 <LogOut className="size-3.5" />
                 <span>ENCERRAR SESSÃO</span>
