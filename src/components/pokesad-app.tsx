@@ -6,7 +6,7 @@ import { DancingPokemon } from "@/components/dancing-pokemon";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { TrainerPicker } from "@/components/trainer-picker";
 import { TeamBuilderArena } from "@/components/team-builder-arena";
-import { PokemonSearchModal } from "@/components/pokemon-search-modal";
+import { BoxPc } from "@/components/box-pc";
 import { RecommendationView } from "@/components/recommendation-view";
 import { getBox } from "@/actions/box/get";
 import { toggleBoxPokemon } from "@/actions/box/toggle";
@@ -138,15 +138,11 @@ export function PokeSadApp() {
 
   // Step 2: Recommendation & Decision Analysis View
   const boxModal = (
-    <PokemonSearchModal
+    <BoxPc
       isOpen={boxOpen}
       onClose={() => setBoxOpen(false)}
-      onSelect={(pokemon) => void toggleOwned(pokemon.id)}
-      title="MINHA BOX"
-      markedIds={boxIds}
-      closeOnSelect={false}
-      countLabel={String(boxIds.length)}
-      hint="Clique para marcar ou desmarcar. A box grava na hora."
+      boxIds={boxIds}
+      onToggle={toggleOwned}
     />
   );
 
