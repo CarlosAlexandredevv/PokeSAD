@@ -1,10 +1,15 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useTransition } from "react";
+import React, { createContext, useContext, useEffect, useLayoutEffect, useState, useTransition } from "react";
 import { authClient } from "@/lib/auth-client";
 import { saveUserTheme, getUserTheme } from "@/actions/user/theme";
+import {
+  persistThemeCookie,
+  readBrowserTheme,
+  type Theme,
+} from "@/lib/theme";
 
-export type Theme = "light" | "dark";
+export type { Theme };
 
 type ThemeContextValue = {
   theme: Theme;
@@ -14,22 +19,9 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-export const THEME_COOKIE = "pokesad-theme";
-
-function applyThemeToDom(theme: Theme) {
+function applyThemeClass(theme: Theme) {
   if (typeof document === "undefined") return;
-  const root = document.documentElement;
-  if (theme === "dark") {
-    root.classList.add("dark");
-  } else {
-    root.classList.remove("dark");
-  }
-  document.cookie = `${THEME_COOKIE}=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
-  try {
-    localStorage.setItem(THEME_COOKIE, theme);
-  } catch {
-    // Ignore localStorage errors
-  }
+  document.documentElement.classList.toggle("dark", theme === "dark");
 }
 
 export function ThemeProvider({
@@ -37,43 +29,44 @@ export function ThemeProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof document === "undefined") return "dark";
-    try {
-      const match = document.cookie.match(new RegExp(`(?:^|; )${THEME_COOKIE}=([^;]*)`));
-      const saved = match ? match[1] : localStorage.getItem(THEME_COOKIE);
-      if (saved === "light" || saved === "dark") {
-        return saved as Theme;
-      }
-    } catch {
-      // Ignore
-    }
-    return "dark";
-  });
+  // O servidor não conhece o cookie (o layout fica estático). O estado começa
+  // em "dark", igual à classe do HTML, para a hidratação bater. O cookie é
+  // aplicado no useLayoutEffect, antes da pintura.
+  const [theme, setThemeState] = useState<Theme>("dark");
   const { data: session } = authClient.useSession();
   const [, startTransition] = useTransition();
 
-  // Synchronize DOM class with active theme
-  useEffect(() => {
-    applyThemeToDom(theme);
-  }, [theme]);
+  useLayoutEffect(() => {
+    const stored = readBrowserTheme();
+    if (!stored) return;
+    applyThemeClass(stored);
+    persistThemeCookie(stored);
+    queueMicrotask(() => {
+      setThemeState((current) => (current === stored ? current : stored));
+    });
+  }, []);
 
-  // When user is authenticated, check their persisted preference in database
+  // Com sessão, a preferência do banco vence — só troca a tela se for diferente
+  // do que o cookie já pintou.
   useEffect(() => {
-    if (session?.user?.id) {
-      void (async () => {
-        const dbTheme = await getUserTheme();
-        if (dbTheme && (dbTheme === "light" || dbTheme === "dark")) {
-          setThemeState(dbTheme);
-          applyThemeToDom(dbTheme);
-        }
-      })();
-    }
+    if (!session?.user?.id) return;
+    let cancelled = false;
+    void (async () => {
+      const dbTheme = await getUserTheme();
+      if (cancelled || (dbTheme !== "light" && dbTheme !== "dark")) return;
+      setThemeState((current) => (current === dbTheme ? current : dbTheme));
+      applyThemeClass(dbTheme);
+      persistThemeCookie(dbTheme);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [session?.user?.id]);
 
   const setTheme = (nextTheme: Theme) => {
     setThemeState(nextTheme);
-    applyThemeToDom(nextTheme);
+    applyThemeClass(nextTheme);
+    persistThemeCookie(nextTheme);
 
     if (session?.user?.id) {
       startTransition(async () => {

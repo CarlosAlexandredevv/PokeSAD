@@ -1,7 +1,9 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/actions/team/session";
+import { THEME_COOKIE, THEME_COOKIE_OPTIONS } from "@/lib/theme";
 
 export async function saveUserTheme(
   theme: "light" | "dark",
@@ -19,6 +21,9 @@ export async function saveUserTheme(
     where: { id: session.userId },
     data: { theme },
   });
+
+  const jar = await cookies();
+  jar.set(THEME_COOKIE, theme, THEME_COOKIE_OPTIONS);
 
   return { ok: true, theme };
 }
