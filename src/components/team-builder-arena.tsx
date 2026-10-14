@@ -99,7 +99,8 @@ export function TeamBuilderArena({
   const showOpponent = mode === "opponent";
   const [picker, setPicker] = useState<Picker | null>(null);
   const [randomCount, setRandomCount] = useState(3);
-  const [replaceExisting, setReplaceExisting] = useState(false);
+  const [allyReplace, setAllyReplace] = useState(false);
+  const [opponentReplace, setOpponentReplace] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [leaveError, setLeaveError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -144,22 +145,22 @@ export function TeamBuilderArena({
   }, [appliedAllyKey, initialAllyTeam]);
 
   const maxSlots = 6;
-  const allyOpen = openRandomSlots(allyTeam.length, replaceExisting, maxSlots);
-  const opponentOpen = openRandomSlots(opponentTeam.length, replaceExisting, maxSlots);
+  const allyOpen = openRandomSlots(allyTeam.length, allyReplace, maxSlots);
+  const opponentOpen = openRandomSlots(opponentTeam.length, opponentReplace, maxSlots);
   const allyCount = Math.min(randomCount, allyOpen);
   const opponentCount = Math.min(randomCount, opponentOpen);
 
   const randomizeAlly = () => {
     playRetroHopSound();
     setAllyTeam((current) =>
-      rollRandomTeam(current, allyCount, replaceExisting, maxSlots, POKEMON_POOL),
+      rollRandomTeam(current, allyCount, allyReplace, maxSlots, POKEMON_POOL),
     );
   };
 
   const randomizeOpponent = () => {
     playRetroHopSound();
     setOpponentTeam((current) =>
-      rollRandomTeam(current, opponentCount, replaceExisting, maxSlots, POKEMON_POOL),
+      rollRandomTeam(current, opponentCount, opponentReplace, maxSlots, POKEMON_POOL),
     );
   };
 
@@ -722,8 +723,8 @@ export function TeamBuilderArena({
                 >
                   <input
                     type="checkbox"
-                    checked={replaceExisting}
-                    onChange={(event) => setReplaceExisting(event.target.checked)}
+                    checked={allyReplace}
+                    onChange={(event) => setAllyReplace(event.target.checked)}
                     aria-label="Substituir os Pokémon que já estão no seu time"
                     className="size-3 accent-blue-600"
                   />
@@ -747,7 +748,7 @@ export function TeamBuilderArena({
                   onClick={randomizeAlly}
                   disabled={allyOpen === 0}
                   title={
-                    replaceExisting
+                    allyReplace
                       ? `Substituir o time por ${allyCount} Pokémon`
                       : `Completar com até ${allyCount} Pokémon`
                   }
@@ -819,8 +820,8 @@ export function TeamBuilderArena({
                 >
                   <input
                     type="checkbox"
-                    checked={replaceExisting}
-                    onChange={(event) => setReplaceExisting(event.target.checked)}
+                    checked={opponentReplace}
+                    onChange={(event) => setOpponentReplace(event.target.checked)}
                     aria-label="Substituir os Pokémon que já estão na equipe inimiga"
                     className="size-3 accent-red-600"
                   />
@@ -844,7 +845,7 @@ export function TeamBuilderArena({
                   onClick={randomizeOpponent}
                   disabled={opponentOpen === 0}
                   title={
-                    replaceExisting
+                    opponentReplace
                       ? `Substituir a equipe por ${opponentCount} Pokémon`
                       : `Completar com até ${opponentCount} Pokémon`
                   }
