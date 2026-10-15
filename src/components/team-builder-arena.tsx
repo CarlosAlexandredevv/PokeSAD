@@ -197,7 +197,7 @@ export function TeamBuilderArena({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-2 pt-2 pb-24 sm:gap-4 sm:px-3 sm:pt-3 sm:pb-6 animate-in fade-in duration-300">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-2 pt-1 pb-20 sm:gap-2 sm:px-3 sm:pt-2 sm:pb-2 lg:h-full lg:min-h-0 animate-in fade-in duration-300">
       <ArenaHeader
         userName={userName}
         trainer={trainer}
@@ -227,8 +227,8 @@ export function TeamBuilderArena({
 
       {/* Arena Grid (Tabs on Mobile, Dual-Column Split on Desktop) */}
       <div
-        className={`relative grid grid-cols-1 items-stretch gap-4 ${
-          showOpponent ? "lg:grid-cols-2 lg:gap-16" : ""
+        className={`relative grid grid-cols-1 items-stretch gap-3 lg:min-h-0 lg:flex-1 lg:overflow-hidden ${
+          showOpponent ? "lg:grid-cols-2 lg:gap-12" : ""
         }`}
       >
         {showOpponent && (
@@ -243,7 +243,7 @@ export function TeamBuilderArena({
         <div
           className={`${
             !showOpponent || activeTab === "ally" ? "block" : "hidden lg:block"
-          } h-full ${showOpponent ? "" : "mx-auto w-full max-w-lg"}`}
+          } lg:h-full lg:min-h-0 ${showOpponent ? "" : "mx-auto w-full max-w-lg"}`}
         >
           <TeamPanel
             tone="ally"
@@ -286,7 +286,7 @@ export function TeamBuilderArena({
 
         {/* RIGHT: Equipe Inimiga */}
         {showOpponent && (
-          <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"} h-full`}>
+          <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"} lg:h-full lg:min-h-0`}>
             <TeamPanel
               tone="opponent"
               title="EQUIPE INIMIGA"
@@ -334,13 +334,13 @@ export function TeamBuilderArena({
       </div>
 
       {/* Desktop Action Footer */}
-      <div className="hidden shrink-0 flex-col items-center gap-2 border-t-2 border-border pt-2 sm:flex">
+      <div className="hidden shrink-0 flex-col items-center gap-1 border-t-2 border-border pt-1.5 sm:flex">
         <Button
           type="button"
           size="lg"
           disabled={!canAdvance}
           onClick={handleAdvance}
-          className="w-full max-w-md py-6 text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 cursor-pointer bg-foreground hover:bg-foreground/90 shadow-2xl disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex w-full max-w-md cursor-pointer items-center justify-center gap-2 bg-foreground py-2.5 text-xs tracking-wider shadow-2xl hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
         >
           <Swords className="size-4 text-yellow-400" />
           <span>AVANÇAR PARA A DECISÃO</span>

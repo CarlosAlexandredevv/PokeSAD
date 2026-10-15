@@ -29,7 +29,7 @@ function shareQueryFrom(params: { [key: string]: string | string[] | undefined }
 export default async function Home({ searchParams }: PageProps<"/">) {
   const shareQuery = shareQueryFrom(await searchParams);
   return (
-    <main className="relative flex min-h-screen flex-1 flex-col overflow-y-auto bg-pokemon-pattern px-3 pt-2 pb-2 sm:px-6 sm:pt-3 sm:pb-3">
+    <main className="relative flex h-full min-h-0 flex-1 flex-col overflow-y-auto bg-pokemon-pattern px-3 pt-2 pb-2 sm:px-6 sm:pt-3 sm:pb-3">
       {/* 8-bit Retro Music Player (HUD) */}
       <Suspense fallback={<RetroBgmPlayer sfxOn={false} bgmOn={false} sfxVolume={100} bgmVolume={100} />}>
         <SoundHud />
@@ -74,7 +74,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       </div>
 
       {/* PokeSAD Application Controller */}
-      <div className="relative z-10 min-h-0 flex-1">
+      <div className="relative z-10 flex h-full min-h-0 flex-1 flex-col">
         <PokeSadApp shareQuery={shareQuery} />
       </div>
     </main>
