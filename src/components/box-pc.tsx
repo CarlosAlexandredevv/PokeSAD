@@ -51,7 +51,6 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [regions, setRegions] = useState<RegionId[]>([]);
   const [visibleCount, setVisibleCount] = useState(PAGE);
-  const [busyId, setBusyId] = useState<number | null>(null);
   const [drag, setDrag] = useState<DragCard | null>(null);
   const [dragOver, setDragOver] = useState<DropZone | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -128,15 +127,9 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
     setVisibleCount((count) => Math.min(count + PAGE, filtered.length));
   }
 
-  async function toggle(id: number) {
-    if (busyId !== null) return;
+  function toggle(id: number) {
     playRetroHopSound();
-    setBusyId(id);
-    try {
-      await onToggle(id);
-    } finally {
-      setBusyId(null);
-    }
+    void onToggle(id);
   }
 
   useLayoutEffect(() => {
@@ -229,7 +222,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
     pokemon: Pokemon,
     from: DropZone,
   ) {
-    if (event.button !== 0 || busyId !== null) return;
+    if (event.button !== 0) return;
     pendingRef.current = {
       pointerId: event.pointerId,
       id: pokemon.id,
@@ -333,8 +326,6 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                         <PokemonSlot
                           key={pokemon.id}
                           pokemon={pokemon}
-                          busy={busyId === pokemon.id}
-                          disabled={busyId !== null}
                           actionLabel={`Tirar ${pokemon.name} da box`}
                           lifting={
                             drag?.id === pokemon.id && drag.from === 'box'
@@ -447,8 +438,6 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                               key={pokemon.id}
                               pokemon={pokemon}
                               stored={stored}
-                              busy={busyId === pokemon.id}
-                              disabled={busyId !== null}
                               actionLabel={
                                 stored
                                   ? `Tirar ${pokemon.name} da box`
@@ -522,8 +511,6 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
 function PokemonSlot({
   pokemon,
   stored = false,
-  busy,
-  disabled,
   lifting = false,
   actionLabel,
   onClick,
@@ -532,8 +519,6 @@ function PokemonSlot({
 }: {
   pokemon: Pokemon;
   stored?: boolean;
-  busy: boolean;
-  disabled: boolean;
   lifting?: boolean;
   actionLabel: string;
   onClick: () => void;
@@ -548,11 +533,10 @@ function PokemonSlot({
         if (ignoreDragClick()) return;
         onClick();
       }}
-      disabled={disabled}
       aria-label={actionLabel}
-      className={`relative flex cursor-grab touch-none flex-col items-center gap-1 border-2 bg-background p-1.5 text-foreground select-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground active:cursor-grabbing disabled:cursor-wait ${
+      className={`relative flex cursor-grab touch-none flex-col items-center gap-1 border-2 bg-background p-1.5 text-foreground select-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground active:cursor-grabbing ${
         stored ? 'border-foreground' : 'border-foreground/35'
-      } ${busy || lifting ? 'opacity-40' : ''}`}
+      } ${lifting ? 'opacity-40' : ''}`}
     >
       {stored ? (
         <span className="absolute top-1 right-1 bg-foreground px-1 text-[7px] text-background retro">

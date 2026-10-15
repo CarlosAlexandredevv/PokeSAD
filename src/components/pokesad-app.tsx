@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
 import Image from "next/image";
 import { DancingPokemon } from "@/components/dancing-pokemon";
 import { GoogleSignIn } from "@/components/google-sign-in";
@@ -58,6 +58,12 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
   const [openTeam, setOpenTeam] = useState<OpenTeam | null>(null);
   const [appliedAllyKey, setAppliedAllyKey] = useState(0);
   const [boxIds, setBoxIds] = useState<number[]>([]);
+  const [visibleBoxIds, toggleOptimisticBox] = useOptimistic(
+    boxIds,
+    (current: number[], id: number) =>
+      current.includes(id) ? current.filter((owned) => owned !== id) : [...current, id],
+  );
+  const boxWrite = useRef(Promise.resolve());
   const [boxOpen, setBoxOpen] = useState(false);
   const [sliders, setSliders] = useState<ShareSliders>(shared.sliders);
   const [regions, setRegions] = useState<RegionId[]>([...shared.regions]);
@@ -106,9 +112,21 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
     };
   }, [session?.user]);
 
-  async function toggleOwned(id: number) {
-    const result = await toggleBoxPokemon(id);
-    if (result.ok) setBoxIds(result.pokemonIds);
+  function toggleOwned(id: number) {
+    const write = boxWrite.current.then(() => toggleBoxPokemon(id));
+    boxWrite.current = write.then(
+      () => undefined,
+      () => undefined,
+    );
+    startTransition(async () => {
+      toggleOptimisticBox(id);
+      try {
+        const result = await write;
+        if (result.ok) setBoxIds(result.pokemonIds);
+      } catch {
+        // A transição acaba e a box volta ao que o servidor confirmou.
+      }
+    });
   }
 
   async function shareAnalysis() {
@@ -190,7 +208,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
     <BoxPc
       isOpen={boxOpen}
       onClose={() => setBoxOpen(false)}
-      boxIds={boxIds}
+      boxIds={visibleBoxIds}
       onToggle={toggleOwned}
     />
   );
@@ -206,7 +224,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
             window.history.replaceState(null, "", window.location.pathname);
             setActiveStep("arena");
           }}
-          boxIds={boxIds}
+          boxIds={visibleBoxIds}
           onOpenBox={() => setBoxOpen(true)}
           sliders={sliders}
           onSlidersChange={setSliders}
@@ -248,7 +266,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
           setActiveStep("decision");
         }}
         onSignOut={() => void authClient.signOut()}
-        boxCount={boxIds.length}
+        boxCount={visibleBoxIds.length}
         onOpenBox={() => setBoxOpen(true)}
       />
       {boxModal}
