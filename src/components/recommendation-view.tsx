@@ -124,16 +124,12 @@ export function RecommendationView({
   onShare,
 }: RecommendationViewProps) {
   const mode = initialMode;
+  const { attack: sliderAtk, defense: sliderDef, stats: sliderStats, redundancy: sliderRedundancy } = sliders;
   const [showSliders, setShowSliders] = useState(false);
-  const [useBox, setUseBox] = useState(false);
-  const sliderAtk = sliders.attack;
-  const sliderDef = sliders.defense;
-  const sliderStats = sliders.stats;
-  const sliderRedundancy = sliders.redundancy;
-
-  useEffect(() => {
-    setUseBox(window.localStorage.getItem("pokesad-box-filter") === "on");
-  }, []);
+  const [useBox, setUseBox] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem("pokesad-box-filter") === "on";
+  });
 
   function toggleUseBox() {
     playRetroSelectSound();
@@ -146,17 +142,17 @@ export function RecommendationView({
 
   // Normalize weights whenever sliders change (sum of atk+def+stats normalized to 1)
   const normalizedWeights: Weights = useMemo(() => {
-    const sum = sliderAtk + sliderDef + sliderStats;
+    const sum = sliders.attack + sliders.defense + sliders.stats;
     if (sum === 0) {
-      return { attack: 0.33, defense: 0.33, stats: 0.34, redundancy: sliderRedundancy / 100 };
+      return { attack: 0.33, defense: 0.33, stats: 0.34, redundancy: sliders.redundancy / 100 };
     }
     return {
-      attack: sliderAtk / sum,
-      defense: sliderDef / sum,
-      stats: sliderStats / sum,
-      redundancy: sliderRedundancy / 100,
+      attack: sliders.attack / sum,
+      defense: sliders.defense / sum,
+      stats: sliders.stats / sum,
+      redundancy: sliders.redundancy / 100,
     };
-  }, [sliderAtk, sliderDef, sliderStats, sliderRedundancy]);
+  }, [sliders.attack, sliders.defense, sliders.stats, sliders.redundancy]);
 
   const requestKey = useMemo(
     () =>
@@ -300,13 +296,13 @@ export function RecommendationView({
             <div className="flex flex-col gap-1.5 p-2.5 bg-background border border-border">
               <div className="flex items-center justify-between text-[10px] retro">
                 <span className="font-bold text-red-500">ATAQUE</span>
-                <span>{sliderAtk} ({(normalizedWeights.attack * 100).toFixed(0)}%)</span>
+                <span>{sliders.attack} ({(normalizedWeights.attack * 100).toFixed(0)}%)</span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="10"
-                value={sliderAtk}
+                value={sliders.attack}
                 onChange={(e) => onSlidersChange({ ...sliders, attack: Number(e.target.value) })}
                 className="accent-red-500 cursor-pointer"
               />
@@ -317,13 +313,13 @@ export function RecommendationView({
             <div className="flex flex-col gap-1.5 p-2.5 bg-background border border-border">
               <div className="flex items-center justify-between text-[10px] retro">
                 <span className="font-bold text-blue-500">DEFESA</span>
-                <span>{sliderDef} ({(normalizedWeights.defense * 100).toFixed(0)}%)</span>
+                <span>{sliders.defense} ({(normalizedWeights.defense * 100).toFixed(0)}%)</span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="10"
-                value={sliderDef}
+                value={sliders.defense}
                 onChange={(e) => onSlidersChange({ ...sliders, defense: Number(e.target.value) })}
                 className="accent-blue-500 cursor-pointer"
               />
@@ -334,13 +330,13 @@ export function RecommendationView({
             <div className="flex flex-col gap-1.5 p-2.5 bg-background border border-border">
               <div className="flex items-center justify-between text-[10px] retro">
                 <span className="font-bold text-emerald-500">STATS (BST)</span>
-                <span>{sliderStats} ({(normalizedWeights.stats * 100).toFixed(0)}%)</span>
+                <span>{sliders.stats} ({(normalizedWeights.stats * 100).toFixed(0)}%)</span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="10"
-                value={sliderStats}
+                value={sliders.stats}
                 onChange={(e) => onSlidersChange({ ...sliders, stats: Number(e.target.value) })}
                 className="accent-emerald-500 cursor-pointer"
               />
@@ -351,13 +347,13 @@ export function RecommendationView({
             <div className="flex flex-col gap-1.5 p-2.5 bg-background border border-border">
               <div className="flex items-center justify-between text-[10px] retro">
                 <span className="font-bold text-amber-500">PENALIDADE REDUNDÂNCIA</span>
-                <span>{sliderRedundancy}%</span>
+                <span>{sliders.redundancy}%</span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="30"
-                value={sliderRedundancy}
+                value={sliders.redundancy}
                 onChange={(e) => onSlidersChange({ ...sliders, redundancy: Number(e.target.value) })}
                 className="accent-amber-500 cursor-pointer"
               />
@@ -459,6 +455,20 @@ export function RecommendationView({
         <div className={`flex flex-col gap-3 ${rankingPending && result ? "opacity-60" : ""}`}>
           {!result ? (
             <RankingSkeleton />
+          ) : mode === "opponent" && opponentTeam.length === 0 ? (
+            <div className="border-2 border-dashed border-red-500/50 bg-red-500/10 py-10 px-4 text-center">
+              <p className="text-[10px] retro text-red-600 dark:text-red-400 font-bold">NENHUM OPONENTE DEFINIDO</p>
+              <p className="text-[9px] retro text-muted-foreground mt-2 max-w-sm mx-auto">
+                Volte para a arena e adicione pelo menos 1 Pokémon na equipe inimiga para gerar a recomendação de counter.
+              </p>
+              <button
+                type="button"
+                onClick={onBack}
+                className="mt-4 border-2 border-red-600 bg-background px-3 py-1.5 text-[10px] retro font-bold text-red-600 dark:text-red-400 cursor-pointer"
+              >
+                Voltar para a Arena
+              </button>
+            </div>
           ) : useBox && boxIds.length === 0 ? (
             <div className="border-2 border-dashed border-border py-10 text-center">
               <p className="text-[10px] retro text-muted-foreground">Sua box está vazia</p>

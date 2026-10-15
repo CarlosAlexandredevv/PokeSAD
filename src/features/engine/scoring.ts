@@ -1,5 +1,8 @@
 import { ALL_TYPES, getAttackMultiplier } from "./typeChart.ts";
 import { type Pokemon } from "../pokemon/pool.ts";
+import { teamCoverage, teamWeaknesses } from "./coverage.ts";
+
+export { teamCoverage, teamWeaknesses, type TeamCoverageResult } from "./coverage.ts";
 
 export type Weights = {
   attack: number;
@@ -106,18 +109,7 @@ export function calculateComplementModeScores(
   allyTeam: Pokemon[],
   weights: Weights = DEFAULT_WEIGHTS
 ) {
-  // tipo defensor "coberto" = algum membro do time tem tipo com mult >= 2 contra ele
-  const coveredDefenders = new Set<string>();
-  for (const defType of ALL_TYPES) {
-    const isCovered = allyTeam.some((member) =>
-      member.types.some((atkType) => getAttackMultiplier(atkType, [defType]) >= 2)
-    );
-    if (isCovered) {
-      coveredDefenders.add(defType);
-    }
-  }
-
-  const uncoveredDefenders = ALL_TYPES.filter((t) => !coveredDefenders.has(t));
+  const { uncovered: uncoveredDefenders } = teamCoverage(allyTeam);
   let attackScore = 1;
   if (uncoveredDefenders.length > 0) {
     const hitsCovered = uncoveredDefenders.filter((defType) =>
@@ -126,20 +118,7 @@ export function calculateComplementModeScores(
     attackScore = hitsCovered / uncoveredDefenders.length;
   }
 
-  // fraqueza crítica = tipo atacante X em que nº de membros com mult(X, membro) >= 2 supera o nº dos que resistem (mult < 1)
-  const criticalWeaknesses: string[] = [];
-  for (const atkType of ALL_TYPES) {
-    let weakCount = 0;
-    let resistCount = 0;
-    for (const member of allyTeam) {
-      const mult = getAttackMultiplier(atkType, member.types);
-      if (mult >= 2) weakCount++;
-      else if (mult < 1) resistCount++;
-    }
-    if (weakCount > resistCount) {
-      criticalWeaknesses.push(atkType);
-    }
-  }
+  const criticalWeaknesses = teamWeaknesses(allyTeam);
 
   let defenseScore = 0;
   if (criticalWeaknesses.length > 0) {

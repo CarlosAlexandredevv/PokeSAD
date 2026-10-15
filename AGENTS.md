@@ -34,26 +34,41 @@ npx tsx scripts/build-pool.ts   # gera data/pool.json a partir da PokéAPI
 ## Estrutura de pastas
 
 ```
-app/
-  page.tsx                interface: time, modo, sliders, ranking
-  api/
-    pokemon/route.ts      GET  busca/autocomplete por nome
-    types/route.ts        GET  tabela de tipos 18 x 18
-    recommend/route.ts    POST motor de decisão (ranking + justificativas)
-    explain/route.ts      POST (opcional) justificativa reescrita por IA
-components/
-  PokemonPicker.tsx  WeightSliders.tsx  RankingList.tsx  PokemonCard.tsx
-src/features/engine/      motor de decisão (funções puras)
-  typeChart.ts            mult(tipoAtacante, tiposDefensor)
-  scoring.ts              s(m), ataque, defesa, stats, redundância
-  recommend.ts            ranking, desempate, time completo (guloso)
-  explain.ts              justificativas geradas por regras
-src/features/pokemon/     pool e cores de tipo
-src/features/audio/       efeitos e música
-src/features/trainers/    catálogo de treinadores
-src/lib/                  auth, prisma e utils
-data/pool.json            Pokémon do pool (id, nome, tipos, stats, sprite)
-scripts/build-pool.ts     gera data/pool.json
+src/
+  app/
+    page.tsx                página principal (renderiza PokesadApp)
+    layout.tsx              layout raiz com ThemeProvider
+    globals.css             tokens de tema claro/escuro e estilos retrô
+    api/auth/[...all]/      Better Auth route handler
+  actions/                  Server Actions de mutação do usuário
+    trainer/choose.ts       escolha/troca de treinador
+    team/*.ts               criação, edição, exclusão e listagem de times
+    box/*.ts                leitura e toggle de Pokémon na box (PC de Bill)
+    user/theme.ts           persistência do tema do usuário
+  components/               componentes de UI da aplicação
+    pokesad-app.tsx         container principal e orquestração de telas
+    team-builder-arena.tsx  arena de montagem de time (aliado e oponente)
+    recommendation-view.tsx visualização do ranking com filtros e sliders
+    trainer-picker.tsx      modal e ficha técnica de escolha de treinador
+    box-pc.tsx              PC de Bill com box e filtros
+    saved-teams-modal.tsx   gerenciamento de times salvos
+    pokemon-search-modal.tsx modal de busca de Pokémon
+    retro-nav-menu.tsx      menu START retrô
+    ui/ e ui/8bit/          componentes base (Button, Card, Badge, Dialogs...)
+  features/
+    engine/                 motor de decisão (funções puras)
+      typeChart.ts          mult(tipoAtacante, tiposDefensor)
+      scoring.ts            s(m), ataque, defesa, stats, redundância
+      recommend.ts          ranking, desempate, getRecommendations()
+      explain.ts            justificativas geradas por regras
+    pokemon/                pool em cache, cores de tipo, gerações, randomizer
+    audio/                  sintetizador de BGM retrô e efeitos sonoros
+    trainers/               catálogo de treinadores (sprites, frases, insígnias)
+    teams/                  validação, tipos e links compartilháveis
+    box/                    validação da box do usuário
+  lib/                      auth (Better Auth), prisma, theme, utils
+data/pool.json              pool compilado da Pokédex (id, nome, tipos, stats, sprites)
+scripts/build-pool.ts       gera data/pool.json a partir da PokéAPI
 ```
 
 ## Modos de uso
@@ -133,27 +148,40 @@ Cenário: modo oponente, oponente = Charizard (Fogo/Voador), sem time, pesos pad
 
 Os testes de `src/features/engine` devem reproduzir esses valores.
 
-## Contrato da API de recomendação
+## Contrato do motor de recomendação
 
-```jsonc
-// POST /api/recommend
-{
-  "mode": "complement",            // ou "opponent"
-  "team": [6, 9, 25],              // ids da Pokédex
-  "opponent": [],                  // usado no modo "opponent"
-  "weights": { "attack": 5, "defense": 5, "stats": 4, "redundancy": 0.2 },
-  "limit": 5
-}
+O motor de decisão roda no cliente de forma puramente funcional e determinística (através de `getRecommendations` em `src/features/engine/recommend.ts`, consumido em `src/components/recommendation-view.tsx`), sem necessidade de requisição HTTP em tempo de execução. O contrato dos parâmetros e retorno segue a tipagem:
 
-// 200 OK
+```typescript
+// Assinatura:
+getRecommendations(
+  pool: PokemonCandidate[],
+  team: number[],                  // ids da Pokédex do time atual
+  opponent: number[],              // ids do time adversário (modo "opponent")
+  mode: "complement" | "opponent",
+  weights: EngineWeights,          // { attack: number, defense: number, stats: number, redundancy: number }
+  limit: number                    // padrão 5
+): RecommendationCandidate[]
+
+// Formato de cada candidato recomendado:
 {
-  "ranking": [
-    { "id": 76, "name": "golem", "score": 86.0,
-      "components": { "attack": 1.0, "defense": 0.75, "stats": 0.825, "redundancy": 0 },
-      "reasons": ["...", "...", "..."] }
+  pokemon: PokemonCandidate,
+  score: 86.0,
+  components: {
+    attack: 1.0,
+    defense: 0.75,
+    stats: 0.825,
+    redundancy: 0
+  },
+  reasons: [
+    "Ataque super efetivo contra Charizard (x4)",
+    "Resiste a Fogo e Voador",
+    "Alta soma de atributos base (BST 495)"
   ]
 }
 ```
+
+> **Nota:** Caso seja necessária uma API HTTP externa pública no futuro, um Route Handler `POST /api/recommend` poderá expor essa mesma função `getRecommendations`.
 
 ## Dados e PokéAPI
 
