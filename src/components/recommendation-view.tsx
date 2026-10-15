@@ -124,6 +124,7 @@ export function RecommendationView({
   onShare,
 }: RecommendationViewProps) {
   const mode = initialMode;
+  const { attack: sliderAtk, defense: sliderDef, stats: sliderStats, redundancy: sliderRedundancy } = sliders;
   const [showSliders, setShowSliders] = useState(false);
   const [useBox, setUseBox] = useState(() => {
     if (typeof window === "undefined") return false;
