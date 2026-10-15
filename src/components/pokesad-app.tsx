@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
 import Image from "next/image";
 import { DancingPokemon } from "@/components/dancing-pokemon";
 import { GoogleSignIn } from "@/components/google-sign-in";
@@ -14,7 +14,7 @@ import { ArenaSkeleton } from "@/components/loading-skeletons";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
 import { authClient } from "@/lib/auth-client";
-import { getTrainer } from "@/features/trainers/trainers";
+import { getTrainer, type TrainerId } from "@/features/trainers/trainers";
 import { type Pokemon, getPokemonById } from "@/features/pokemon/pool";
 import type { RegionId } from "@/features/pokemon/generations";
 import { parseShare, serializeShare, type ShareSliders } from "@/features/share/link";
@@ -58,7 +58,14 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
   const [openTeam, setOpenTeam] = useState<OpenTeam | null>(null);
   const [appliedAllyKey, setAppliedAllyKey] = useState(0);
   const [boxIds, setBoxIds] = useState<number[]>([]);
+  const [visibleBoxIds, toggleOptimisticBox] = useOptimistic(
+    boxIds,
+    (current: number[], id: number) =>
+      current.includes(id) ? current.filter((owned) => owned !== id) : [...current, id],
+  );
+  const boxWrite = useRef(Promise.resolve());
   const [boxOpen, setBoxOpen] = useState(false);
+  const [trainerModalOpen, setTrainerModalOpen] = useState(false);
   const [sliders, setSliders] = useState<ShareSliders>(shared.sliders);
   const [regions, setRegions] = useState<RegionId[]>([...shared.regions]);
   const [battleSetup, setBattleSetup] = useState<BattleSetup>(() => {
@@ -106,13 +113,25 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
     };
   }, [session?.user]);
 
-  async function toggleOwned(id: number) {
-    const result = await toggleBoxPokemon(id);
-    if (result.ok) {
-      setBoxIds(result.pokemonIds);
-    } else {
-      toast.error(result.error);
-    }
+  function toggleOwned(id: number) {
+    const write = boxWrite.current.then(() => toggleBoxPokemon(id));
+    boxWrite.current = write.then(
+      () => undefined,
+      () => undefined,
+    );
+    startTransition(async () => {
+      toggleOptimisticBox(id);
+      try {
+        const result = await write;
+        if (result.ok) {
+          setBoxIds(result.pokemonIds);
+        } else {
+          toast.error(result.error);
+        }
+      } catch {
+        // A transição acaba e a box volta ao que o servidor confirmou.
+      }
+    });
   }
 
   async function shareAnalysis() {
@@ -183,20 +202,8 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
 
   if (!trainer) {
     return (
-      <div className="relative z-10 flex h-full w-full items-center justify-center overflow-y-auto p-2 sm:p-4">
-        <Card className="w-full max-w-lg shadow-2xl">
-          <CardHeader className="text-center flex flex-col items-center gap-2 pb-2">
-            <Badge variant="outline" className="text-[9px] retro uppercase">
-              CRIAR PERFIL
-            </Badge>
-            <CardTitle className="text-base sm:text-xl retro">
-              ESCOLHA SEU TREINADOR
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-3 sm:p-4 flex flex-col items-center">
-            <TrainerPicker onChosen={() => void refetch()} />
-          </CardContent>
-        </Card>
+      <div className="relative z-10 flex min-h-0 h-full w-full justify-center overflow-y-auto p-1 sm:p-4">
+        <TrainerPicker onChosen={() => void refetch()} />
       </div>
     );
   }
@@ -206,10 +213,30 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
     <BoxPc
       isOpen={boxOpen}
       onClose={() => setBoxOpen(false)}
-      boxIds={boxIds}
+      boxIds={visibleBoxIds}
       onToggle={toggleOwned}
     />
   );
+
+  const trainerModal = trainerModalOpen ? (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Trocar treinador"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2 sm:p-4 backdrop-blur-xs animate-in fade-in"
+    >
+      <div className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto border-4 border-foreground bg-card p-2 sm:p-4 shadow-2xl">
+        <TrainerPicker
+          initialTrainerId={trainerId as TrainerId}
+          onClose={() => setTrainerModalOpen(false)}
+          onChosen={async () => {
+            await refetch();
+            setTrainerModalOpen(false);
+          }}
+        />
+      </div>
+    </div>
+  ) : null;
 
   if (activeStep === "decision") {
     return (
@@ -222,7 +249,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
             window.history.replaceState(null, "", window.location.pathname);
             setActiveStep("arena");
           }}
-          boxIds={boxIds}
+          boxIds={visibleBoxIds}
           onOpenBox={() => setBoxOpen(true)}
           sliders={sliders}
           onSlidersChange={setSliders}
@@ -242,6 +269,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
           }}
         />
         {boxModal}
+        {trainerModal}
       </div>
     );
   }
@@ -264,10 +292,12 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
           setActiveStep("decision");
         }}
         onSignOut={() => void authClient.signOut()}
-        boxCount={boxIds.length}
+        boxCount={visibleBoxIds.length}
         onOpenBox={() => setBoxOpen(true)}
+        onOpenTrainerPicker={() => setTrainerModalOpen(true)}
       />
       {boxModal}
+      {trainerModal}
     </div>
   );
 }
