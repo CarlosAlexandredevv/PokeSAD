@@ -455,6 +455,20 @@ export function RecommendationView({
         <div className={`flex flex-col gap-3 ${rankingPending && result ? "opacity-60" : ""}`}>
           {!result ? (
             <RankingSkeleton />
+          ) : mode === "opponent" && opponentTeam.length === 0 ? (
+            <div className="border-2 border-dashed border-red-500/50 bg-red-500/10 py-10 px-4 text-center">
+              <p className="text-[10px] retro text-red-600 dark:text-red-400 font-bold">NENHUM OPONENTE DEFINIDO</p>
+              <p className="text-[9px] retro text-muted-foreground mt-2 max-w-sm mx-auto">
+                Volte para a arena e adicione pelo menos 1 Pokémon na equipe inimiga para gerar a recomendação de counter.
+              </p>
+              <button
+                type="button"
+                onClick={onBack}
+                className="mt-4 border-2 border-red-600 bg-background px-3 py-1.5 text-[10px] retro font-bold text-red-600 dark:text-red-400 cursor-pointer"
+              >
+                Voltar para a Arena
+              </button>
+            </div>
           ) : useBox && boxIds.length === 0 ? (
             <div className="border-2 border-dashed border-border py-10 text-center">
               <p className="text-[10px] retro text-muted-foreground">Sua box está vazia</p>
