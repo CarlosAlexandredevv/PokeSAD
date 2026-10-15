@@ -45,10 +45,11 @@ export function PokemonSearchModal({
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [regions, setRegions] = useState<RegionId[]>([]);
+  const [onlyBox, setOnlyBox] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const scope = isOpen ? `${query}|${selectedType ?? ""}|${regions.join(",")}` : "";
+  const scope = isOpen ? `${query}|${selectedType ?? ""}|${regions.join(",")}|${onlyBox ? "box" : ""}` : "";
   const [scopeKey, setScopeKey] = useState(scope);
   if (scopeKey !== scope) {
     setScopeKey(scope);
@@ -60,6 +61,10 @@ export function PokemonSearchModal({
   const filtered = useMemo(() => {
     let list = POKEMON_POOL;
     const clean = query.trim().toLowerCase();
+
+    if (onlyBox && markedIds.length > 0) {
+      list = list.filter((p) => markedIds.includes(p.id));
+    }
 
     if (clean) {
       if (/^\d+$/.test(clean)) {
@@ -79,7 +84,7 @@ export function PokemonSearchModal({
     }
 
     return filterByRegions(list, regions);
-  }, [query, selectedType, regions]);
+  }, [query, selectedType, regions, onlyBox, markedIds]);
 
   const shown = filtered.slice(0, visibleCount);
 
@@ -196,6 +201,22 @@ export function PokemonSearchModal({
             >
               TODOS ({POKEMON_POOL.length})
             </button>
+            {markedIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroSelectSound();
+                  setOnlyBox((prev) => !prev);
+                }}
+                className={`px-2 py-1 border-2 cursor-pointer whitespace-nowrap shrink-0 uppercase transition-all ${
+                  onlyBox
+                    ? "bg-foreground text-background border-foreground font-bold shadow-md"
+                    : "bg-background text-muted-foreground border-border hover:text-foreground"
+                }`}
+              >
+                SÓ NA BOX ({markedIds.length})
+              </button>
+            )}
             {Object.entries(TYPE_COLORS).map(([typeKey, cfg]) => (
               <button
                 key={typeKey}
