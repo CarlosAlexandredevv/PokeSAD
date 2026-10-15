@@ -123,7 +123,11 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
       toggleOptimisticBox(id);
       try {
         const result = await write;
-        if (result.ok) setBoxIds(result.pokemonIds);
+        if (result.ok) {
+          setBoxIds(result.pokemonIds);
+        } else {
+          toast.error(result.error);
+        }
       } catch {
         // A transição acaba e a box volta ao que o servidor confirmou.
       }
