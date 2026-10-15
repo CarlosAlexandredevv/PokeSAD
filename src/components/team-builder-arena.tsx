@@ -102,7 +102,8 @@ export function TeamBuilderArena({
   const [activeTab, setActiveTab] = useState<"ally" | "opponent">("ally");
   const showOpponent = mode === "opponent";
   const [picker, setPicker] = useState<Picker | null>(null);
-  const [randomCount, setRandomCount] = useState(3);
+  const [allyRandomCount, setAllyRandomCount] = useState(3);
+  const [opponentRandomCount, setOpponentRandomCount] = useState(3);
   const [allyReplace, setAllyReplace] = useState(false);
   const [opponentReplace, setOpponentReplace] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -151,8 +152,8 @@ export function TeamBuilderArena({
   const maxSlots = 6;
   const allyOpen = openRandomSlots(allyTeam.length, allyReplace, maxSlots);
   const opponentOpen = openRandomSlots(opponentTeam.length, opponentReplace, maxSlots);
-  const allyCount = Math.min(randomCount, allyOpen);
-  const opponentCount = Math.min(randomCount, opponentOpen);
+  const allyCount = Math.min(allyRandomCount, allyOpen);
+  const opponentCount = Math.min(opponentRandomCount, opponentOpen);
 
   const randomizeAlly = () => {
     playRetroHopSound();
@@ -740,7 +741,7 @@ export function TeamBuilderArena({
                   value={allyOpen === 0 ? "" : allyCount}
                   disabled={allyOpen === 0}
                   aria-label="Quantidade de Pokémon aleatórios do seu time"
-                  onChange={(event) => setRandomCount(Number(event.target.value))}
+                  onChange={(event) => setAllyRandomCount(Number(event.target.value))}
                   className="h-6 cursor-pointer border border-blue-600/40 bg-background px-1 retro text-[9px] text-blue-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-blue-400"
                 >
                   {Array.from({ length: allyOpen }, (_, index) => index + 1).map((count) => (
@@ -837,7 +838,7 @@ export function TeamBuilderArena({
                   value={opponentOpen === 0 ? "" : opponentCount}
                   disabled={opponentOpen === 0}
                   aria-label="Quantidade de Pokémon aleatórios da equipe inimiga"
-                  onChange={(event) => setRandomCount(Number(event.target.value))}
+                  onChange={(event) => setOpponentRandomCount(Number(event.target.value))}
                   className="h-6 cursor-pointer border border-red-600/40 bg-background px-1 retro text-[9px] text-red-600 disabled:cursor-not-allowed disabled:opacity-40 dark:text-red-400"
                 >
                   {Array.from({ length: opponentOpen }, (_, index) => index + 1).map((count) => (
