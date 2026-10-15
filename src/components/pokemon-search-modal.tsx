@@ -1,17 +1,16 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState, type UIEvent } from "react";
 import Image from "next/image";
 import { Search, X, Check, Users } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
-import { filterByRegions, type RegionId } from "@/features/pokemon/generations";
-import { POKEMON_POOL, type Pokemon } from "@/features/pokemon/pool";
+import { type Pokemon, POKEMON_POOL } from "@/features/pokemon/pool";
 import { TYPE_COLORS } from "@/features/pokemon/types";
 import { RegionFilter } from "@/components/region-filter";
 import { playRetroHopSound, playRetroSelectSound } from "@/features/audio/sound-effects";
+import { usePokemonFilter, DEFAULT_POKEMON_PAGE_SIZE } from "@/features/pokemon/use-pokemon-filter";
 
-const PAGE = 40;
+const PAGE = DEFAULT_POKEMON_PAGE_SIZE;
 
 type PokemonSearchModalProps = {
   isOpen: boolean;
@@ -42,57 +41,20 @@ export function PokemonSearchModal({
   currentCount,
   maxCount = 6,
 }: PokemonSearchModalProps) {
-  const [query, setQuery] = useState("");
-  const [selectedType, setSelectedType] = useState<string | null>(null);
-  const [regions, setRegions] = useState<RegionId[]>([]);
-  const [visibleCount, setVisibleCount] = useState(PAGE);
-  const listRef = useRef<HTMLDivElement>(null);
-
-  const scope = isOpen ? `${query}|${selectedType ?? ""}|${regions.join(",")}` : "";
-  const [scopeKey, setScopeKey] = useState(scope);
-  if (scopeKey !== scope) {
-    setScopeKey(scope);
-    setVisibleCount(PAGE);
-  }
+  const {
+    query,
+    setQuery,
+    selectedType,
+    setSelectedType,
+    regions,
+    setRegions,
+    listRef,
+    filtered,
+    shown,
+    loadMore,
+  } = usePokemonFilter({ isOpen, pageSize: PAGE });
 
   const isFull = currentCount !== undefined && currentCount >= maxCount && !closeOnSelect;
-
-  const filtered = useMemo(() => {
-    let list = POKEMON_POOL;
-    const clean = query.trim().toLowerCase();
-
-    if (clean) {
-      if (/^\d+$/.test(clean)) {
-        const id = parseInt(clean, 10);
-        list = list.filter((p) => p.id === id);
-      } else {
-        list = list.filter(
-          (p) =>
-            p.name.toLowerCase().includes(clean) ||
-            p.types.some((t) => t.toLowerCase().includes(clean)),
-        );
-      }
-    }
-
-    if (selectedType) {
-      list = list.filter((p) => p.types.includes(selectedType));
-    }
-
-    return filterByRegions(list, regions);
-  }, [query, selectedType, regions]);
-
-  const shown = filtered.slice(0, visibleCount);
-
-  useLayoutEffect(() => {
-    listRef.current?.scrollTo(0, 0);
-  }, [scope]);
-
-  function loadMore(event: UIEvent<HTMLDivElement>) {
-    const el = event.currentTarget;
-    if (visibleCount >= filtered.length) return;
-    if (el.scrollTop + el.clientHeight < el.scrollHeight - 240) return;
-    setVisibleCount((count) => Math.min(count + PAGE, filtered.length));
-  }
 
   if (!isOpen) return null;
 

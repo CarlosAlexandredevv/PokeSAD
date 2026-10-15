@@ -7,15 +7,12 @@ import {
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
-  type UIEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { Power, Search } from 'lucide-react';
-import { filterByRegions, type RegionId } from '@/features/pokemon/generations';
 import {
   getPokemonById,
-  POKEMON_POOL,
   type Pokemon,
 } from '@/features/pokemon/pool';
 import { TYPE_COLORS } from '@/features/pokemon/types';
@@ -24,8 +21,9 @@ import {
   playRetroHopSound,
   playRetroSelectSound,
 } from '@/features/audio/sound-effects';
+import { usePokemonFilter, DEFAULT_POKEMON_PAGE_SIZE } from '@/features/pokemon/use-pokemon-filter';
 
-const PAGE = 40;
+const PAGE = DEFAULT_POKEMON_PAGE_SIZE;
 const DRAG_THRESHOLD = 6;
 
 type DropZone = 'box' | 'search';
@@ -47,14 +45,22 @@ type BoxPcProps = {
 };
 
 export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
-  const [query, setQuery] = useState('');
-  const [selectedType, setSelectedType] = useState<string | null>(null);
-  const [regions, setRegions] = useState<RegionId[]>([]);
-  const [visibleCount, setVisibleCount] = useState(PAGE);
+  const {
+    query,
+    setQuery,
+    selectedType,
+    setSelectedType,
+    regions,
+    setRegions,
+    listRef,
+    filtered,
+    shown,
+    loadMore,
+  } = usePokemonFilter({ isOpen, pageSize: PAGE });
+
   const [busyId, setBusyId] = useState<number | null>(null);
   const [drag, setDrag] = useState<DragCard | null>(null);
   const [dragOver, setDragOver] = useState<DropZone | null>(null);
-  const listRef = useRef<HTMLDivElement>(null);
   const pendingRef = useRef<
     (DragCard & { pointerId: number; originX: number; originY: number }) | null
   >(null);
@@ -64,15 +70,6 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
   const draggedRef = useRef(false);
   const ownedSetRef = useRef<Set<number>>(new Set());
   const toggleRef = useRef<(id: number) => void>(() => {});
-
-  const scope = isOpen
-    ? `${query}|${selectedType ?? ''}|${regions.join(',')}`
-    : '';
-  const [scopeKey, setScopeKey] = useState(scope);
-  if (scopeKey !== scope) {
-    setScopeKey(scope);
-    setVisibleCount(PAGE);
-  }
 
   const owned = useMemo(() => {
     const list: Pokemon[] = [];
@@ -85,33 +82,6 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
 
   const ownedSet = useMemo(() => new Set(boxIds), [boxIds]);
 
-  const filtered = useMemo(() => {
-    let list = POKEMON_POOL;
-    const clean = query.trim().toLowerCase();
-    if (clean) {
-      if (/^\d+$/.test(clean)) {
-        const id = parseInt(clean, 10);
-        list = list.filter((pokemon) => pokemon.id === id);
-      } else {
-        list = list.filter(
-          (pokemon) =>
-            pokemon.name.toLowerCase().includes(clean) ||
-            pokemon.types.some((type) => type.toLowerCase().includes(clean)),
-        );
-      }
-    }
-    if (selectedType) {
-      list = list.filter((pokemon) => pokemon.types.includes(selectedType));
-    }
-    return filterByRegions(list, regions);
-  }, [query, selectedType, regions]);
-
-  const shown = filtered.slice(0, visibleCount);
-
-  useLayoutEffect(() => {
-    listRef.current?.scrollTo(0, 0);
-  }, [scope]);
-
   useEffect(() => {
     if (!isOpen) return;
     function onKey(event: KeyboardEvent) {
@@ -120,13 +90,6 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
-
-  function loadMore(event: UIEvent<HTMLDivElement>) {
-    const el = event.currentTarget;
-    if (visibleCount >= filtered.length) return;
-    if (el.scrollTop + el.clientHeight < el.scrollHeight - 240) return;
-    setVisibleCount((count) => Math.min(count + PAGE, filtered.length));
-  }
 
   async function toggle(id: number) {
     if (busyId !== null) return;
