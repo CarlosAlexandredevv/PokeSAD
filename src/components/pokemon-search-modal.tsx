@@ -19,6 +19,9 @@ type PokemonSearchModalProps = {
   onSelect: (pokemon: Pokemon) => void;
   title: string;
   blockedIds?: number[];
+  markedIds?: number[];
+  hint?: string;
+  countLabel?: string;
   teamColor?: "blue" | "red";
   closeOnSelect?: boolean;
   currentCount?: number;
@@ -31,6 +34,9 @@ export function PokemonSearchModal({
   onSelect,
   title,
   blockedIds = [],
+  markedIds = [],
+  hint,
+  countLabel,
   teamColor = "blue",
   closeOnSelect = true,
   currentCount,
@@ -105,7 +111,7 @@ export function PokemonSearchModal({
               {title}
             </CardTitle>
 
-            {currentCount !== undefined && (
+            {(countLabel !== undefined || currentCount !== undefined) && (
               <Badge
                 variant="outline"
                 className={`text-[8px] sm:text-[9px] retro py-0.5 px-2 border-2 ${
@@ -115,7 +121,7 @@ export function PokemonSearchModal({
                 }`}
               >
                 <Users className="size-3 mr-1 inline" />
-                {currentCount}/{maxCount}
+                {countLabel ?? `${currentCount}/${maxCount}`}
               </Badge>
             )}
           </div>
@@ -212,11 +218,13 @@ export function PokemonSearchModal({
           <RegionFilter selected={regions} onChange={setRegions} />
 
           {/* Helper hint for continuous add */}
-          {!closeOnSelect && !isFull && (
+          {hint ? (
+            <p className="text-[8px] retro text-muted-foreground shrink-0">{hint}</p>
+          ) : !closeOnSelect && !isFull ? (
             <p className="text-[8px] retro text-muted-foreground shrink-0">
               DICA: Clique nos Pokémon para adicionar à equipe. O menu continuará aberto até 6 Pokémon.
             </p>
-          )}
+          ) : null}
 
           {/* Pokemon Grid Results */}
           <div
@@ -232,6 +240,7 @@ export function PokemonSearchModal({
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                 {shown.map((pokemon) => {
                   const taken = blockedIds.includes(pokemon.id);
+                  const marked = markedIds.includes(pokemon.id);
                   const disabled = taken || isFull;
 
                   return (
@@ -250,6 +259,8 @@ export function PokemonSearchModal({
                           ? "border-foreground/30 bg-muted/40 opacity-70 cursor-not-allowed"
                           : isFull
                           ? "border-border opacity-50 cursor-not-allowed"
+                          : marked
+                          ? "border-foreground bg-muted/40 hover:bg-muted active:scale-95"
                           : "border-border hover:border-foreground hover:bg-muted active:scale-95 hover:shadow-md"
                       }`}
                     >
@@ -275,6 +286,10 @@ export function PokemonSearchModal({
                       {taken ? (
                         <span className="inline-block text-[8px] retro bg-foreground text-background px-1.5 py-0.5 font-bold tracking-wider">
                           NO TIME
+                        </span>
+                      ) : marked ? (
+                        <span className="inline-block text-[8px] retro bg-foreground text-background px-1.5 py-0.5 font-bold tracking-wider">
+                          NA BOX
                         </span>
                       ) : isFull ? (
                         <span className="inline-block text-[8px] retro text-muted-foreground font-bold">

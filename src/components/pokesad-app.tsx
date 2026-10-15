@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { DancingPokemon } from "@/components/dancing-pokemon";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { TrainerPicker } from "@/components/trainer-picker";
 import { TeamBuilderArena } from "@/components/team-builder-arena";
+import { BoxPc } from "@/components/box-pc";
 import { RecommendationView } from "@/components/recommendation-view";
+import { getBox } from "@/actions/box/get";
+import { toggleBoxPokemon } from "@/actions/box/toggle";
 import { ArenaSkeleton } from "@/components/loading-skeletons";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
@@ -26,6 +29,8 @@ export function PokeSadApp() {
   const [activeStep, setActiveStep] = useState<"arena" | "decision">("arena");
   const [openTeam, setOpenTeam] = useState<OpenTeam | null>(null);
   const [appliedAllyKey, setAppliedAllyKey] = useState(0);
+  const [boxIds, setBoxIds] = useState<number[]>([]);
+  const [boxOpen, setBoxOpen] = useState(false);
   const [battleSetup, setBattleSetup] = useState<BattleSetup>(() => {
     const pika = getPokemonById(25);
     const charizard = getPokemonById(6);
@@ -35,6 +40,22 @@ export function PokeSadApp() {
       mode: "opponent",
     };
   });
+
+  useEffect(() => {
+    if (!session?.user) return;
+    let cancelled = false;
+    void getBox().then((result) => {
+      if (!cancelled && result.ok) setBoxIds(result.pokemonIds);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user?.id]);
+
+  async function toggleOwned(id: number) {
+    const result = await toggleBoxPokemon(id);
+    if (result.ok) setBoxIds(result.pokemonIds);
+  }
 
   function applySavedTeam(team: SavedTeam, pokemon: Pokemon[]) {
     setBattleSetup((prev) => ({ ...prev, team: pokemon }));
@@ -116,6 +137,15 @@ export function PokeSadApp() {
   }
 
   // Step 2: Recommendation & Decision Analysis View
+  const boxModal = (
+    <BoxPc
+      isOpen={boxOpen}
+      onClose={() => setBoxOpen(false)}
+      boxIds={boxIds}
+      onToggle={toggleOwned}
+    />
+  );
+
   if (activeStep === "decision") {
     return (
       <div className="relative z-10 h-full min-h-0 w-full overflow-y-auto">
@@ -124,6 +154,8 @@ export function PokeSadApp() {
           opponentTeam={battleSetup.opponent}
           initialMode={battleSetup.mode}
           onBack={() => setActiveStep("arena")}
+          boxIds={boxIds}
+          onOpenBox={() => setBoxOpen(true)}
           onAddPokemonToAlly={(chosen) => {
             setBattleSetup((prev) => {
               if (prev.team.length >= 6 || prev.team.some((p) => p.id === chosen.id)) {
@@ -136,6 +168,7 @@ export function PokeSadApp() {
             });
           }}
         />
+        {boxModal}
       </div>
     );
   }
@@ -158,7 +191,10 @@ export function PokeSadApp() {
           setActiveStep("decision");
         }}
         onSignOut={() => void authClient.signOut()}
+        boxCount={boxIds.length}
+        onOpenBox={() => setBoxOpen(true)}
       />
+      {boxModal}
     </div>
   );
 }

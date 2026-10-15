@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "user" ADD COLUMN "boxIds" INTEGER[] NOT NULL DEFAULT ARRAY[]::INTEGER[];

@@ -1,12 +1,12 @@
-import { filterByRegions, type RegionId } from "@/features/pokemon/generations";
-import { POKEMON_POOL, type Pokemon } from "@/features/pokemon/pool";
+import { filterByRegions, type RegionId } from "../pokemon/generations.ts";
+import { POKEMON_POOL, type Pokemon } from "../pokemon/pool.ts";
 import {
   type Weights,
   DEFAULT_WEIGHTS,
   calculateOpponentModeScores,
   calculateComplementModeScores,
-} from "./scoring";
-import { generateExplanations } from "./explain";
+} from "./scoring.ts";
+import { generateExplanations } from "./explain.ts";
 
 export type ScoredPokemon = {
   pokemon: Pokemon;
@@ -27,6 +27,17 @@ export type RecommendationResult = {
   fullTeamPreview?: Pokemon[];
 };
 
+function candidates(
+  excluded: ReadonlySet<number>,
+  regions: readonly RegionId[],
+  boxIds: readonly number[] | null,
+): Pokemon[] {
+  const allowed = boxIds === null ? null : new Set(boxIds);
+  return filterByRegions(POKEMON_POOL, regions).filter(
+    (pokemon) => !excluded.has(pokemon.id) && (allowed === null || allowed.has(pokemon.id)),
+  );
+}
+
 export function getRecommendations(
   allyTeam: Pokemon[],
   opponentTeam: Pokemon[],
@@ -34,11 +45,10 @@ export function getRecommendations(
   weights: Weights = DEFAULT_WEIGHTS,
   limit: number = 5,
   regions: readonly RegionId[] = [],
+  boxIds: readonly number[] | null = null,
 ): RecommendationResult {
   const excludedIds = new Set(allyTeam.map((p) => p.id));
-  const candidatePool = filterByRegions(POKEMON_POOL, regions).filter(
-    (p) => !excludedIds.has(p.id),
-  );
+  const candidatePool = candidates(excludedIds, regions, boxIds);
 
   const scoredList: ScoredPokemon[] = candidatePool.map((candidate) => {
     const components =
@@ -77,9 +87,7 @@ export function getRecommendations(
     const currentTeam = [...allyTeam];
     while (currentTeam.length < 6) {
       const currentExcluded = new Set(currentTeam.map((p) => p.id));
-      const nextPool = filterByRegions(POKEMON_POOL, regions).filter(
-        (p) => !currentExcluded.has(p.id),
-      );
+      const nextPool = candidates(currentExcluded, regions, boxIds);
 
       if (nextPool.length === 0) break;
 

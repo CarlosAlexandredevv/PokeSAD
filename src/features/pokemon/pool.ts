@@ -1,4 +1,4 @@
-import poolData from "../../../data/pool.json";
+import poolData from "../../../data/pool.json" with { type: "json" };
 
 export type Pokemon = {
   id: number;
