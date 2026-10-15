@@ -35,7 +35,7 @@ export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
   }, [open]);
 
   return (
-    <div className="relative border-t-2 border-blue-600/30 bg-muted/20">
+    <div data-tour="coverage" className="relative border-t-2 border-blue-600/30 bg-muted/20">
       <button
         type="button"
         aria-expanded={open}

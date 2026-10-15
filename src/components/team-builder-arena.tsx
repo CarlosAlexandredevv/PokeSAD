@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { Swords, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/8bit/button";
 import { PokemonSearchModal } from "@/components/pokemon-search-modal";
@@ -11,6 +19,7 @@ import { TeamPanel } from "@/components/team-panel";
 import { ArenaHeader } from "@/components/arena-header";
 import { ArenaMobileDeck } from "@/components/arena-mobile-deck";
 import { ArenaDialogs } from "@/components/arena-dialogs";
+import { ArenaTour } from "@/components/arena-tour";
 import { type Pokemon, getPokemonById, POKEMON_POOL } from "@/features/pokemon/pool";
 import { openRandomSlots, rollRandomTeam } from "@/features/pokemon/roll-random-team";
 import { swapNeighbor } from "@/features/teams/editor";
@@ -22,6 +31,20 @@ import {
   playRetroSelectSound,
   playRetroHopSound,
 } from "@/features/audio/sound-effects";
+import {
+  ARENA_TOUR_STEPS,
+  persistArenaTourSeen,
+  shouldAutoStartArenaTour,
+  tourPinsStartMenu,
+} from "@/features/tour/arena-tour";
+
+function subscribeTourCookie() {
+  return () => {};
+}
+
+function tourRequestedOnClient() {
+  return shouldAutoStartArenaTour(document.cookie);
+}
 
 type Picker =
   | { grid: "ally" | "opponent"; mode: "add" }
@@ -102,6 +125,32 @@ export function TeamBuilderArena({
     appliedKey.current = appliedAllyKey;
     setAllyTeam(initialAllyTeam && initialAllyTeam.length > 0 ? initialAllyTeam : []);
   }, [appliedAllyKey, initialAllyTeam]);
+
+  const tourRequested = useSyncExternalStore(
+    subscribeTourCookie,
+    tourRequestedOnClient,
+    () => false,
+  );
+  const [tourForced, setTourForced] = useState(false);
+  const [tourDismissed, setTourDismissed] = useState(false);
+  const [tourIndex, setTourIndex] = useState(0);
+  const tourOpen = tourForced || (tourRequested && !tourDismissed);
+
+  const dismissTour = useCallback(() => {
+    persistArenaTourSeen();
+    setTourForced(false);
+    setTourDismissed(true);
+    setTourIndex(0);
+  }, []);
+
+  const replayTour = useCallback(() => {
+    setActiveTab("ally");
+    setTourIndex(0);
+    setTourDismissed(false);
+    setTourForced(true);
+  }, []);
+
+  const tourStepId = tourOpen ? (ARENA_TOUR_STEPS[tourIndex]?.id ?? null) : null;
 
   const maxSlots = 6;
   const allyOpen = openRandomSlots(allyTeam.length, allyReplace, maxSlots);
@@ -197,7 +246,11 @@ export function TeamBuilderArena({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-2 pt-1 pb-20 sm:gap-2 sm:px-3 sm:pt-2 sm:pb-2 lg:h-full lg:min-h-0 animate-in fade-in duration-300">
+    <>
+    <div
+      inert={tourOpen ? true : undefined}
+      className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-2 pt-1 pb-20 sm:gap-2 sm:px-3 sm:pt-2 sm:pb-2 lg:h-full lg:min-h-0 animate-in fade-in duration-300"
+    >
       <ArenaHeader
         userName={userName}
         trainer={trainer}
@@ -214,6 +267,8 @@ export function TeamBuilderArena({
             setActiveTab("ally");
           }
         }}
+        forceMenuOpen={tourPinsStartMenu(tourStepId)}
+        onReplayTour={replayTour}
       />
 
       {/* Mobile Mini-Stadium Matchup Deck */}
@@ -227,6 +282,7 @@ export function TeamBuilderArena({
 
       {/* Arena Grid (Tabs on Mobile, Dual-Column Split on Desktop) */}
       <div
+        data-tour="teams"
         className={`relative grid grid-cols-1 items-stretch gap-3 lg:min-h-0 lg:flex-1 lg:overflow-hidden ${
           showOpponent ? "lg:grid-cols-2 lg:gap-12" : ""
         }`}
@@ -334,7 +390,7 @@ export function TeamBuilderArena({
       </div>
 
       {/* Desktop Action Footer */}
-      <div className="hidden shrink-0 flex-col items-center gap-1 border-t-2 border-border pt-1.5 sm:flex">
+      <div data-tour="advance" className="hidden shrink-0 flex-col items-center gap-1 border-t-2 border-border pt-1.5 sm:flex">
         <Button
           type="button"
           size="lg"
@@ -358,7 +414,7 @@ export function TeamBuilderArena({
       </div>
 
       {/* Sticky Mobile Bottom Dock */}
-      <div className="fixed sm:hidden bottom-0 left-0 right-0 z-40 p-2.5 bg-background/95 backdrop-blur-md border-t-4 border-foreground shadow-2xl flex items-center gap-2">
+      <div data-tour="advance" className="fixed sm:hidden bottom-0 left-0 right-0 z-40 p-2.5 bg-background/95 backdrop-blur-md border-t-4 border-foreground shadow-2xl flex items-center gap-2">
         <div className="flex flex-col text-[8px] retro text-muted-foreground shrink-0 leading-tight pl-1">
           <span className="text-blue-500 font-bold">AZUL: {allyTeam.length}/6</span>
           {showOpponent && (
@@ -411,5 +467,12 @@ export function TeamBuilderArena({
         allyCount={allyTeam.length}
       />
     </div>
+    <ArenaTour
+      open={tourOpen}
+      stepIndex={tourIndex}
+      onStepIndexChange={setTourIndex}
+      onDismiss={dismissTour}
+    />
+    </>
   );
 }

@@ -20,7 +20,7 @@ export function ArenaMobileDeck({
   onSelectTab,
 }: ArenaMobileDeckProps) {
   return (
-    <div className="flex shrink-0 flex-col gap-2 border-4 border-foreground bg-card p-3 shadow-lg lg:hidden">
+    <div data-tour="teams" className="flex shrink-0 flex-col gap-2 border-4 border-foreground bg-card p-3 shadow-lg lg:hidden">
       <div className="flex items-center justify-between text-[9px] retro text-muted-foreground">
         <span className="text-blue-600 font-bold">AZUL ({allyTeam.length}/6)</span>
         <span className="font-bold text-foreground">

@@ -19,6 +19,8 @@ export type ArenaHeaderProps = {
   onOpenTrainerPicker?: () => void;
   onSignOut?: () => void;
   onModeChange: (mode: "complement" | "opponent") => void;
+  forceMenuOpen?: boolean;
+  onReplayTour?: () => void;
 };
 
 export function ArenaHeader({
@@ -32,6 +34,8 @@ export function ArenaHeader({
   onOpenTrainerPicker,
   onSignOut,
   onModeChange,
+  forceMenuOpen = false,
+  onReplayTour,
 }: ArenaHeaderProps) {
   const showOpponent = mode === "opponent";
 
@@ -66,6 +70,8 @@ export function ArenaHeader({
             onOpenBox={onOpenBox}
             onOpenTrainerPicker={onOpenTrainerPicker}
             onSignOut={() => (onSignOut ? onSignOut() : void authClient.signOut())}
+            forceOpen={forceMenuOpen}
+            onReplayTour={onReplayTour}
           />
         </div>
       </header>
@@ -81,7 +87,7 @@ export function ArenaHeader({
           {showOpponent ? "ESCOLHA SEU TIME E A EQUIPE INIMIGA" : "ESCOLHA SEU TIME"}
         </h1>
 
-        <div className="mt-0.5 flex items-center gap-1.5 border-2 border-foreground bg-card p-1 shadow-md">
+        <div data-tour="modes" className="mt-0.5 flex items-center gap-1.5 border-2 border-foreground bg-card p-1 shadow-md">
           <button
             type="button"
             onClick={() => {

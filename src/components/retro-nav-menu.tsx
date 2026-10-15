@@ -14,6 +14,7 @@ import {
   Sliders,
   Sun,
   Moon,
+  CircleHelp,
 } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/8bit/button";
@@ -38,6 +39,8 @@ export type RetroNavMenuProps = {
   onOpenBox: () => void;
   onOpenTrainerPicker?: () => void;
   onSignOut?: () => void;
+  forceOpen?: boolean;
+  onReplayTour?: () => void;
 };
 
 export function RetroNavMenu({
@@ -47,6 +50,8 @@ export function RetroNavMenu({
   onOpenBox,
   onOpenTrainerPicker,
   onSignOut,
+  forceOpen = false,
+  onReplayTour,
 }: RetroNavMenuProps) {
   const [open, setOpen] = useState(false);
   const [sfxEnabled, setSfxEnabled] = useState(() =>
@@ -63,6 +68,7 @@ export function RetroNavMenu({
   );
   const menuRef = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
+  const shown = open || forceOpen;
 
   // Subscribe to BGM playing changes
   useEffect(() => {
@@ -74,7 +80,7 @@ export function RetroNavMenu({
 
   // Handle outside click & escape key
   useEffect(() => {
-    if (!open) return;
+    if (!shown || forceOpen) return;
 
     function handlePointerDown(e: PointerEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -94,7 +100,7 @@ export function RetroNavMenu({
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open]);
+  }, [shown, forceOpen]);
 
   const toggleSfx = () => {
     const next = !sfxEnabled;
@@ -128,14 +134,14 @@ export function RetroNavMenu({
         type="button"
         variant="outline"
         size="sm"
-        aria-expanded={open}
+        aria-expanded={shown}
         aria-label="Menu principal"
         onClick={() => {
           playRetroSelectSound();
           setOpen((prev) => !prev);
         }}
         className={`flex items-center gap-1.5 px-2.5 sm:px-3 text-[9px] sm:text-[10px] retro transition-all cursor-pointer ${
-          open
+          shown
             ? "border-foreground bg-foreground text-background shadow-md"
             : "border-foreground bg-card hover:bg-muted"
         }`}
@@ -145,7 +151,7 @@ export function RetroNavMenu({
         <Badge
           variant="outline"
           className={`text-[8px] retro py-0 px-1 border-foreground/40 ml-0.5 ${
-            open ? "bg-background text-foreground" : "bg-card text-foreground"
+            shown ? "bg-background text-foreground" : "bg-card text-foreground"
           }`}
         >
           {savedTeamsCount}/12
@@ -153,7 +159,7 @@ export function RetroNavMenu({
       </Button>
 
       {/* Retro Dropdown Panel (Start Menu Style) */}
-      {open && (
+      {shown && (
         <div
           role="menu"
           aria-label="Opções do Menu"
@@ -213,6 +219,7 @@ export function RetroNavMenu({
                   setOpen(false);
                   onOpenBox();
                 }}
+                data-tour="box"
                 className="flex items-center justify-between w-full border-2 border-foreground/60 bg-background hover:bg-muted p-2 text-left transition-all active:scale-95 cursor-pointer hover:border-foreground mt-1.5"
               >
                 <div className="flex items-center gap-2">
@@ -231,6 +238,7 @@ export function RetroNavMenu({
                     setOpen(false);
                     onOpenTrainerPicker();
                   }}
+                  data-tour="trainer"
                   className="flex items-center justify-between w-full border-2 border-foreground/60 bg-background hover:bg-muted p-2 text-left transition-all active:scale-95 cursor-pointer hover:border-foreground mt-1.5"
                 >
                   <div className="flex items-center gap-2">
@@ -356,6 +364,22 @@ export function RetroNavMenu({
                   </span>
                 </button>
               </div>
+              {onReplayTour && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playRetroSelectSound();
+                    setOpen(false);
+                    onReplayTour();
+                  }}
+                  className="flex w-full items-center justify-between border-2 border-foreground/60 bg-background px-2 py-1.5 text-[9px] retro text-foreground transition-all cursor-pointer hover:bg-muted"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <CircleHelp className="size-3.5 text-yellow-500" />
+                    VER TUTORIAL
+                  </span>
+                </button>
+              )}
             </div>
 
             {/* Divisor */}
