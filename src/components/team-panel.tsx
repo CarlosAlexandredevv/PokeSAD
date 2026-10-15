@@ -1,0 +1,166 @@
+"use client";
+
+import React from "react";
+import { Dices } from "lucide-react";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
+import { TeamSlot } from "@/components/team-slot";
+import type { Pokemon } from "@/features/pokemon/pool";
+import { openRandomSlots } from "@/features/pokemon/roll-random-team";
+
+export type TeamPanelProps = {
+  tone: "ally" | "opponent";
+  title: string;
+  team: Pokemon[];
+  maxSlots?: number;
+  replace: boolean;
+  onReplaceChange: (replace: boolean) => void;
+  randomCount: number;
+  onRandomCountChange: (count: number) => void;
+  onRandomize: () => void;
+  onPickSlot: (index: number, mode: "add" | "replace") => void;
+  onRemoveSlot: (index: number) => void;
+  onMoveSlotPrevious: (index: number) => void;
+  onMoveSlotNext: (index: number) => void;
+  headerSubBar?: React.ReactNode;
+  footer?: React.ReactNode;
+};
+
+export function TeamPanel({
+  tone,
+  title,
+  team,
+  maxSlots = 6,
+  replace,
+  onReplaceChange,
+  randomCount,
+  onRandomCountChange,
+  onRandomize,
+  onPickSlot,
+  onRemoveSlot,
+  onMoveSlotPrevious,
+  onMoveSlotNext,
+  headerSubBar,
+  footer,
+}: TeamPanelProps) {
+  const isAlly = tone === "ally";
+  const openSlots = openRandomSlots(team.length, replace, maxSlots);
+  const effectiveRandomCount = Math.min(randomCount, openSlots);
+
+  const colors = isAlly
+    ? {
+        cardBorder: "border-blue-600",
+        headerBorder: "border-blue-600/30",
+        headerBg: "bg-blue-600/10",
+        dot: "bg-blue-600",
+        text: "text-blue-600 dark:text-blue-400",
+        accent: "accent-blue-600",
+        controlBorder: "border-blue-600/40",
+        hoverBg: "hover:bg-blue-600/20",
+      }
+    : {
+        cardBorder: "border-red-600",
+        headerBorder: "border-red-600/30",
+        headerBg: "bg-red-600/10",
+        dot: "bg-red-600",
+        text: "text-red-600 dark:text-red-400",
+        accent: "accent-red-600",
+        controlBorder: "border-red-600/40",
+        hoverBg: "hover:bg-red-600/20",
+      };
+
+  return (
+    <Card className={`flex h-full flex-col border-4 ${colors.cardBorder} bg-card shadow-xl`}>
+      <CardHeader className={`flex shrink-0 flex-row items-center justify-between gap-2 border-b-2 ${colors.headerBorder} ${colors.headerBg} py-2 sm:py-3`}>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className={`size-3 shrink-0 ${colors.dot}`} />
+          <CardTitle className={`truncate text-xs sm:text-base retro ${colors.text}`}>
+            {title}
+          </CardTitle>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+          <label
+            title="Marcado troca os Pokémon atuais. Desmarcado só preenche vagas livres."
+            className={`flex cursor-pointer items-center gap-1 retro text-[8px] ${colors.text}`}
+          >
+            <input
+              type="checkbox"
+              checked={replace}
+              onChange={(event) => onReplaceChange(event.target.checked)}
+              aria-label={
+                isAlly
+                  ? "Substituir os Pokémon que já estão no seu time"
+                  : "Substituir os Pokémon que já estão na equipe inimiga"
+              }
+              className={`size-3 ${colors.accent}`}
+            />
+            <span>SUBSTITUIR</span>
+          </label>
+
+          <select
+            value={openSlots === 0 ? "" : effectiveRandomCount}
+            disabled={openSlots === 0}
+            aria-label={
+              isAlly
+                ? "Quantidade de Pokémon aleatórios do seu time"
+                : "Quantidade de Pokémon aleatórios da equipe inimiga"
+            }
+            onChange={(event) => onRandomCountChange(Number(event.target.value))}
+            className={`h-6 cursor-pointer border ${colors.controlBorder} bg-background px-1 retro text-[9px] ${colors.text} disabled:cursor-not-allowed disabled:opacity-40`}
+          >
+            {Array.from({ length: openSlots }, (_, index) => index + 1).map((count) => (
+              <option key={count} value={count}>
+                {count}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={onRandomize}
+            disabled={openSlots === 0}
+            title={
+              replace
+                ? `Substituir ${isAlly ? "o time" : "a equipe"} por ${effectiveRandomCount} Pokémon`
+                : `Completar com até ${effectiveRandomCount} Pokémon`
+            }
+            className={`p-1 ${colors.hoverBg} ${colors.text} retro text-[9px] flex items-center gap-1 border ${colors.controlBorder} cursor-pointer disabled:cursor-not-allowed disabled:opacity-40`}
+          >
+            <Dices className="size-3" />
+            <span className="hidden sm:inline">ALEATÓRIO</span>
+          </button>
+
+          <span className="text-[10px] retro font-bold text-muted-foreground">
+            {team.length}/{maxSlots}
+          </span>
+        </div>
+      </CardHeader>
+
+      {headerSubBar}
+
+      <CardContent className="p-2.5 sm:p-3.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 w-full">
+          {Array.from({ length: maxSlots }, (_, index) => {
+            const pokemon = team[index] ?? null;
+            return (
+              <TeamSlot
+                key={pokemon?.id ?? `empty-${tone}-${index}`}
+                pokemon={pokemon}
+                index={index}
+                tone={tone}
+                canMovePrevious={pokemon !== null && index > 0}
+                canMoveNext={pokemon !== null && index < team.length - 1}
+                onPick={() => onPickSlot(index, pokemon ? "replace" : "add")}
+                onRemove={() => onRemoveSlot(index)}
+                onMovePrevious={() => onMoveSlotPrevious(index)}
+                onMoveNext={() => onMoveSlotNext(index)}
+              />
+            );
+          })}
+        </div>
+      </CardContent>
+
+      {footer}
+    </Card>
+  );
+}
