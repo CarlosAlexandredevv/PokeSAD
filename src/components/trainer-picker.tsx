@@ -61,13 +61,15 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
 
   useEffect(() => {
     if (!onClose) return;
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        onClose?.();
-      }
+    const close = onClose;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
     }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [onClose]);
 
   const filteredTrainers = useMemo(() => {
@@ -145,16 +147,24 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
     text: "text-foreground",
     border: "border-border",
   };
+  const inModal = onClose !== undefined;
 
   return (
-    <div className="flex w-full max-w-lg flex-col gap-3 py-1 sm:py-3 px-1 sm:px-2 mx-auto">
+    <div
+      className={
+        inModal
+          ? "flex h-full min-h-0 w-full flex-col gap-3 overflow-hidden px-2 py-2 sm:px-4 sm:py-3"
+          : "mx-auto flex w-full max-w-lg flex-col gap-3 px-1 py-1 sm:px-2 sm:py-3"
+      }
+    >
+      <div className="flex shrink-0 flex-col gap-3">
       {/* Header Retrô */}
-      <header className="relative flex flex-col items-center text-center gap-1">
+      <header className={`relative flex flex-col items-center text-center gap-1 ${inModal ? "pr-10" : ""}`}>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-0 top-0 p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+            className="absolute right-0 top-0 z-20 flex size-8 cursor-pointer items-center justify-center border-2 border-foreground bg-background text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             aria-label="Fechar"
           >
             <X className="size-4" />
@@ -183,10 +193,10 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
         </p>
       </header>
 
-      {/* Barra de Filtro de Regiões com Rolagem Horizontal Touch para Celular */}
-      <div className="w-full">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 px-0.5 text-[9px] retro">
-          <span className="shrink-0 text-muted-foreground mr-0.5 text-[8px] uppercase tracking-wider">
+      {/* Filtros de região quebram linha; a rolagem fica só na ficha */}
+      <div className="w-full min-w-0">
+        <div className="flex flex-wrap items-center gap-1.5 py-1 px-0.5 text-[9px] retro">
+          <span className="text-muted-foreground mr-0.5 text-[8px] uppercase tracking-wider">
             Região:
           </span>
           {REGIONS.map((region) => {
@@ -202,7 +212,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
                 key={region}
                 type="button"
                 onClick={() => handleFilterChange(region)}
-                className={`px-2.5 py-1 border-2 cursor-pointer whitespace-nowrap shrink-0 transition-colors uppercase flex items-center gap-1 ${
+                className={`px-2.5 py-1 border-2 cursor-pointer transition-colors uppercase flex items-center gap-1 ${
                   active
                     ? "bg-foreground text-background border-foreground font-bold shadow-sm"
                     : "bg-background text-muted-foreground border-border hover:text-foreground hover:border-foreground/50"
@@ -215,6 +225,15 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
           })}
         </div>
       </div>
+      </div>
+
+      <div
+        className={
+          inModal
+            ? "flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain"
+            : "flex flex-col gap-3"
+        }
+      >
 
       {/* Trainer ID Card - O Card Principal Completo */}
       <div className="relative w-full border-3 border-foreground dark:border-ring bg-card text-card-foreground shadow-2xl p-3 sm:p-4 flex flex-col gap-3">
@@ -403,6 +422,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
           })}
         </ul>
       </section>
+      </div>
     </div>
   );
 }
