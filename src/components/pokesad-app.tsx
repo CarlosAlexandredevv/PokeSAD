@@ -103,6 +103,17 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
   }, [activeStep, battleSetup, sliders, regions]);
 
   useEffect(() => {
+    if (!trainerModalOpen) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setTrainerModalOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [trainerModalOpen]);
+
+  useEffect(() => {
     if (!session?.user) return;
     let cancelled = false;
     void getBox().then((result) => {
@@ -220,12 +231,18 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
 
   const trainerModal = trainerModalOpen ? (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Trocar treinador"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2 sm:p-4 backdrop-blur-xs animate-in fade-in"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) setTrainerModalOpen(false);
+      }}
     >
-      <div className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto border-4 border-foreground bg-card p-2 sm:p-4 shadow-2xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Trocar treinador"
+        className="flex h-full max-h-[92vh] min-h-0 w-full max-w-lg flex-col overflow-hidden border-4 border-foreground bg-card shadow-2xl"
+        onClick={(event) => event.stopPropagation()}
+      >
         <TrainerPicker
           initialTrainerId={trainerId as TrainerId}
           onClose={() => setTrainerModalOpen(false)}
