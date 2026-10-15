@@ -19,6 +19,7 @@ import { TeamLeaveDialog } from "@/components/team-leave-dialog";
 import { TeamNameDialog } from "@/components/team-name-dialog";
 import { TeamSaveBar } from "@/components/team-save-bar";
 import { TeamSlot } from "@/components/team-slot";
+import { TeamCoveragePanel } from "@/components/team-coverage-panel";
 import { TrainerSprite } from "@/components/trainer-sprite";
 import { createTeam } from "@/actions/team/create";
 import { deleteTeam } from "@/actions/team/delete";
@@ -822,6 +823,7 @@ export function TeamBuilderArena({
                 })}
               </div>
             </CardContent>
+            <TeamCoveragePanel team={allyTeam} />
           </Card>
         </div>
 
