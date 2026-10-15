@@ -78,7 +78,7 @@ export function TeamPanel({
           </CardTitle>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+        <div data-tour="random" className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
           <label
             title="Marcado troca os Pokémon atuais. Desmarcado só preenche vagas livres."
             className={`flex cursor-pointer items-center gap-1 retro text-[8px] ${colors.text}`}
