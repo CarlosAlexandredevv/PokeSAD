@@ -5,7 +5,7 @@ import { Swords, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/8bit/button";
 import { PokemonSearchModal } from "@/components/pokemon-search-modal";
 import { useToast } from "@/components/ui/retro-toast";
-import { TeamCoveragePanel } from "@/components/team-coverage-panel";
+import { TeamCoveragePanel, TeamCoverageSpacer } from "@/components/team-coverage-panel";
 import { TeamSaveBar } from "@/components/team-save-bar";
 import { TeamPanel } from "@/components/team-panel";
 import { ArenaHeader } from "@/components/arena-header";
@@ -310,6 +310,7 @@ export function TeamBuilderArena({
                 moveTeam(opponentTeam, index, "previous", setOpponentTeam)
               }
               onMoveSlotNext={(index) => moveTeam(opponentTeam, index, "next", setOpponentTeam)}
+              footer={<TeamCoverageSpacer />}
               headerSubBar={
                 <div className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-foreground/20 bg-muted/20 px-3 py-2">
                   <p className="min-w-0 truncate text-[10px] retro text-muted-foreground sm:text-[11px]">

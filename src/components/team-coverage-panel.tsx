@@ -16,6 +16,23 @@ function typeStatus(label: string, covered: boolean, weakness: boolean) {
   return `${label}: ${coverage}.${weaknessText}`;
 }
 
+const coverageRowClass = "flex w-full items-center gap-2 px-2 py-1.5";
+
+// Reserva, só no desktop, a mesma altura da barra de cobertura.
+export function TeamCoverageSpacer() {
+  return (
+    <div aria-hidden className="hidden border-t-2 border-transparent lg:block">
+      <div className={`invisible ${coverageRowClass}`}>
+        <span className="inline-flex items-center gap-1 border px-1.5 py-0.5 text-[8px] retro">
+          <ShieldAlert className="size-2.5" />
+          1 FRAQUEZA
+        </span>
+        <ChevronDown className="size-3.5" />
+      </div>
+    </div>
+  );
+}
+
 export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -44,7 +61,7 @@ export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
           playRetroSelectSound();
           setOpen((current) => !current);
         }}
-        className="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left hover:bg-blue-600/10"
+        className={`${coverageRowClass} cursor-pointer text-left hover:bg-blue-600/10`}
       >
         <span className="flex min-w-0 flex-1 items-center gap-1.5">
           <Swords className="size-3 shrink-0 text-blue-500" />
