@@ -21,7 +21,7 @@ export function GoogleSignIn() {
           void authClient.signIn
             .social({
               provider: "google",
-              callbackURL: "/",
+              callbackURL: `${window.location.pathname}${window.location.search}`,
             })
             .then((result) => {
               if (result.error) {
