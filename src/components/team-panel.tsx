@@ -69,7 +69,7 @@ export function TeamPanel({
       };
 
   return (
-    <Card className={`flex h-full flex-col border-4 ${colors.cardBorder} bg-card shadow-xl`}>
+    <Card className={`flex h-auto w-full flex-col gap-0! overflow-hidden border-4 py-0! lg:h-full lg:min-h-0 ${colors.cardBorder} bg-card shadow-xl`}>
       <CardHeader className={`flex shrink-0 flex-row items-center justify-between gap-2 border-b-2 ${colors.headerBorder} ${colors.headerBg} py-2 sm:py-3`}>
         <div className="flex min-w-0 items-center gap-2">
           <span className={`size-3 shrink-0 ${colors.dot}`} />
@@ -138,29 +138,33 @@ export function TeamPanel({
 
       {headerSubBar}
 
-      <CardContent className="p-2.5 sm:p-3.5">
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 w-full">
+      <CardContent className="flex flex-col p-2 sm:p-2.5 lg:min-h-0 lg:flex-1">
+        <div className="grid w-full grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:h-full lg:min-h-0 lg:grid-rows-2">
           {Array.from({ length: maxSlots }, (_, index) => {
             const pokemon = team[index] ?? null;
             return (
-              <TeamSlot
+              <div
                 key={pokemon?.id ?? `empty-${tone}-${index}`}
-                pokemon={pokemon}
-                index={index}
-                tone={tone}
-                canMovePrevious={pokemon !== null && index > 0}
-                canMoveNext={pokemon !== null && index < team.length - 1}
-                onPick={() => onPickSlot(index, pokemon ? "replace" : "add")}
-                onRemove={() => onRemoveSlot(index)}
-                onMovePrevious={() => onMoveSlotPrevious(index)}
-                onMoveNext={() => onMoveSlotNext(index)}
-              />
+                className="flex min-w-0 items-center justify-center lg:h-full lg:min-h-0 lg:[container-type:size]"
+              >
+                <TeamSlot
+                  pokemon={pokemon}
+                  index={index}
+                  tone={tone}
+                  canMovePrevious={pokemon !== null && index > 0}
+                  canMoveNext={pokemon !== null && index < team.length - 1}
+                  onPick={() => onPickSlot(index, pokemon ? "replace" : "add")}
+                  onRemove={() => onRemoveSlot(index)}
+                  onMovePrevious={() => onMoveSlotPrevious(index)}
+                  onMoveNext={() => onMoveSlotNext(index)}
+                />
+              </div>
             );
           })}
         </div>
       </CardContent>
 
-      {footer}
+      {footer ? <div className="relative z-20 shrink-0">{footer}</div> : null}
     </Card>
   );
 }

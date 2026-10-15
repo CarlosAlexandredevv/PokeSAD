@@ -293,7 +293,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
 
   // Step 1: Split Battle Team Builder Arena
   return (
-    <div className="relative z-10 flex min-h-0 w-full flex-col">
+    <div className="relative z-10 flex min-h-0 w-full flex-col lg:h-full">
       <TeamBuilderArena
         userName={session.user.name}
         trainer={trainer}

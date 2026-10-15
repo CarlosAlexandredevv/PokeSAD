@@ -36,7 +36,7 @@ export function TeamSlot({
         type="button"
         onClick={onPick}
         aria-label={`Adicionar Pokémon no slot ${index + 1}`}
-        className={`group relative flex aspect-square w-full flex-col items-center justify-center p-2 border-2 border-dashed transition-all cursor-pointer overflow-hidden ${
+        className={`group relative flex aspect-square w-full max-w-full flex-col items-center justify-center overflow-hidden border-2 border-dashed p-1.5 transition-all cursor-pointer lg:h-[min(100cqw,100cqh)] lg:w-[min(100cqw,100cqh)] lg:max-h-full ${
           isAlly
             ? "border-blue-600/40 bg-blue-600/5 text-blue-600 dark:text-blue-400 hover:border-blue-500 hover:bg-blue-600/10 hover:shadow-md"
             : "border-red-600/40 bg-red-600/5 text-red-600 dark:text-red-400 hover:border-red-500 hover:bg-red-600/10 hover:shadow-md"
@@ -69,7 +69,7 @@ export function TeamSlot({
 
   return (
     <div
-      className={`group relative flex aspect-square w-full flex-col items-center justify-center overflow-hidden bg-background p-2 border-2 shadow-md transition-all ${
+      className={`group relative flex aspect-square w-full max-w-full flex-col items-center justify-center overflow-hidden bg-background p-1.5 border-2 shadow-md transition-all lg:h-[min(100cqw,100cqh)] lg:w-[min(100cqw,100cqh)] lg:max-h-full ${
         isAlly
           ? "border-blue-600/60 hover:border-blue-500"
           : "border-red-600/60 hover:border-red-500"
@@ -122,19 +122,21 @@ export function TeamSlot({
         type="button"
         onClick={onPick}
         title="Clique para substituir"
-        className="flex w-full flex-col items-center justify-center cursor-pointer group-hover:scale-105 transition-transform my-0.5"
+        className="flex min-h-0 w-full flex-1 flex-col items-center justify-center cursor-pointer my-0.5"
       >
-        <div className="my-0.5 flex aspect-square h-12 sm:h-14 md:h-16 items-center justify-center overflow-hidden shrink-0">
+        <div className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden">
           <Image
             src={pokemon.sprite}
             alt={pokemon.name}
             width={64}
             height={64}
             unoptimized
-            className="pixelated size-full object-contain drop-shadow"
+            loading="eager"
+            style={{ width: "auto", height: "auto", maxWidth: "100%", maxHeight: "100%" }}
+            className="pixelated object-contain drop-shadow"
           />
         </div>
-        <span className="w-full shrink-0 truncate text-center text-[10px] retro font-bold capitalize text-foreground sm:text-[11px]">
+        <span className="w-full shrink-0 truncate text-center text-[9px] retro font-bold capitalize leading-none! text-foreground sm:text-[10px]">
           {pokemon.name}
         </span>
       </button>

@@ -71,17 +71,17 @@ export function ArenaHeader({
       </header>
 
       {/* Main Mode / Question Selector */}
-      <div className="flex shrink-0 flex-col items-center gap-2 px-1 text-center sm:gap-2.5">
+      <div className="flex shrink-0 flex-col items-center gap-1 px-1 text-center sm:gap-1.5">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-primary text-primary-foreground text-[9px] sm:text-[10px] retro border-2 border-foreground shadow-md">
           <Sparkles className="size-3 text-yellow-400" />
           <span>{showOpponent ? "PASSO 1: MONTE OS TIMES" : "PASSO 1: MONTE SEU TIME"}</span>
         </div>
 
-        <h1 className="max-w-2xl text-sm leading-tight! tracking-wide text-foreground retro sm:text-xl">
+        <h1 className="max-w-3xl text-[11px] leading-none! tracking-wide text-foreground retro sm:text-sm">
           {showOpponent ? "ESCOLHA SEU TIME E A EQUIPE INIMIGA" : "ESCOLHA SEU TIME"}
         </h1>
 
-        <div className="flex items-center gap-1.5 bg-card p-1 border-2 border-foreground shadow-md mt-1">
+        <div className="mt-0.5 flex items-center gap-1.5 border-2 border-foreground bg-card p-1 shadow-md">
           <button
             type="button"
             onClick={() => {
