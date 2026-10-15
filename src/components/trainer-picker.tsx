@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, MapPin, Sparkles, Swords, UserCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, MapPin, Sparkles, Swords, UserCheck, X } from "lucide-react";
 import { chooseTrainer } from "@/actions/trainer/choose";
 import { Button } from "@/components/ui/8bit/button";
 import { Badge } from "@/components/ui/8bit/badge";
@@ -12,6 +12,8 @@ import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/so
 
 type TrainerPickerProps = {
   onChosen: () => void;
+  onClose?: () => void;
+  initialTrainerId?: TrainerId;
 };
 
 const REGIONS = ["TODAS", "KANTO", "JOHTO", "HOENN", "SINNOH", "UNOVA", "GALAR"] as const;
@@ -50,12 +52,23 @@ const REGION_THEMES: Record<string, { bg: string; text: string; border: string }
   },
 };
 
-export function TrainerPicker({ onChosen }: TrainerPickerProps) {
-  const [selectedId, setSelectedId] = useState<TrainerId>("red-gen3");
+export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPickerProps) {
+  const [selectedId, setSelectedId] = useState<TrainerId>(initialTrainerId ?? "red-gen3");
   const [regionFilter, setRegionFilter] = useState<RegionFilterOption>("TODAS");
   const [busyId, setBusyId] = useState<TrainerId | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (!onClose) return;
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        onClose?.();
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   const filteredTrainers = useMemo(() => {
     if (regionFilter === "TODAS") return TRAINERS;
@@ -136,7 +149,17 @@ export function TrainerPicker({ onChosen }: TrainerPickerProps) {
   return (
     <div className="flex w-full max-w-lg flex-col gap-3 py-1 sm:py-3 px-1 sm:px-2 mx-auto">
       {/* Header Retrô */}
-      <header className="flex flex-col items-center text-center gap-1">
+      <header className="relative flex flex-col items-center text-center gap-1">
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="absolute right-0 top-0 p-1 text-muted-foreground hover:text-foreground cursor-pointer"
+            aria-label="Fechar"
+          >
+            <X className="size-4" />
+          </button>
+        )}
         <div className="flex items-center gap-2">
           <Image
             src="/pokeball-pixel.svg"
@@ -149,11 +172,11 @@ export function TrainerPicker({ onChosen }: TrainerPickerProps) {
             variant="outline"
             className="text-[9px] retro uppercase tracking-widest py-0.5 px-2 bg-muted/40"
           >
-            NOVO TREINADOR • PERFIL
+            {initialTrainerId ? "TROCAR TREINADOR • PERFIL" : "NOVO TREINADOR • PERFIL"}
           </Badge>
         </div>
         <h1 className="text-base sm:text-xl retro font-bold tracking-wide text-foreground">
-          ESCOLHA SEU TREINADOR
+          {initialTrainerId ? "TROQUE SEU TREINADOR" : "ESCOLHA SEU TREINADOR"}
         </h1>
         <p className="text-[11px] sm:text-xs text-muted-foreground leading-tight max-w-sm">
           Selecione seu avatar oficial para comandar as recomendações e táticas na arena.

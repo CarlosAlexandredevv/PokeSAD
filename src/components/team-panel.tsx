@@ -87,7 +87,11 @@ export function TeamPanel({
               type="checkbox"
               checked={replace}
               onChange={(event) => onReplaceChange(event.target.checked)}
-              aria-label={`Substituir os Pokémon que já estão no ${title}`}
+              aria-label={
+                isAlly
+                  ? "Substituir os Pokémon que já estão no seu time"
+                  : "Substituir os Pokémon que já estão na equipe inimiga"
+              }
               className={`size-3 ${colors.accent}`}
             />
             <span>SUBSTITUIR</span>
@@ -96,7 +100,11 @@ export function TeamPanel({
           <select
             value={openSlots === 0 ? "" : effectiveRandomCount}
             disabled={openSlots === 0}
-            aria-label={`Quantidade de Pokémon aleatórios do ${title}`}
+            aria-label={
+              isAlly
+                ? "Quantidade de Pokémon aleatórios do seu time"
+                : "Quantidade de Pokémon aleatórios da equipe inimiga"
+            }
             onChange={(event) => onRandomCountChange(Number(event.target.value))}
             className={`h-6 cursor-pointer border ${colors.controlBorder} bg-background px-1 retro text-[9px] ${colors.text} disabled:cursor-not-allowed disabled:opacity-40`}
           >
@@ -113,7 +121,7 @@ export function TeamPanel({
             disabled={openSlots === 0}
             title={
               replace
-                ? `Substituir o time por ${effectiveRandomCount} Pokémon`
+                ? `Substituir ${isAlly ? "o time" : "a equipe"} por ${effectiveRandomCount} Pokémon`
                 : `Completar com até ${effectiveRandomCount} Pokémon`
             }
             className={`p-1 ${colors.hoverBg} ${colors.text} retro text-[9px] flex items-center gap-1 border ${colors.controlBorder} cursor-pointer disabled:cursor-not-allowed disabled:opacity-40`}

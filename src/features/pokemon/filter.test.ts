@@ -48,6 +48,16 @@ test("filtra por região", () => {
   assert.equal(result[0].name, "chikorita");
 });
 
+test("ids vazios não restringem o pool", () => {
+  const result = filterPokemon(pool, { ids: [] });
+  assert.equal(result.length, 6);
+});
+
+test("restringe aos ids informados", () => {
+  const result = filterPokemon(pool, { ids: [25, 7], query: "s" });
+  assert.deepEqual(result.map((pokemon) => pokemon.name), ["squirtle"]);
+});
+
 test("combina busca, tipo e região", () => {
   const result = filterPokemon(pool, {
     query: "char",

@@ -5,6 +5,7 @@ import { Swords, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/8bit/button";
 import { PokemonSearchModal } from "@/components/pokemon-search-modal";
 import { useToast } from "@/components/ui/retro-toast";
+import { TeamCoveragePanel } from "@/components/team-coverage-panel";
 import { TeamSaveBar } from "@/components/team-save-bar";
 import { TeamPanel } from "@/components/team-panel";
 import { ArenaHeader } from "@/components/arena-header";
@@ -43,7 +44,9 @@ type TeamBuilderArenaProps = {
   onOpenTeamChange: (team: OpenTeam | null) => void;
   onApplyTeam: (team: SavedTeam, pokemon: Pokemon[]) => void;
   boxCount: number;
+  boxIds?: number[];
   onOpenBox: () => void;
+  onOpenTrainerPicker?: () => void;
 };
 
 export function TeamBuilderArena({
@@ -59,7 +62,9 @@ export function TeamBuilderArena({
   onOpenTeamChange,
   onApplyTeam,
   boxCount,
+  boxIds = [],
   onOpenBox,
+  onOpenTrainerPicker,
 }: TeamBuilderArenaProps) {
   const [allyTeam, setAllyTeam] = useState<Pokemon[]>(() => {
     if (initialAllyTeam && initialAllyTeam.length > 0) return initialAllyTeam;
@@ -76,7 +81,8 @@ export function TeamBuilderArena({
   const [activeTab, setActiveTab] = useState<"ally" | "opponent">("ally");
   const showOpponent = mode === "opponent";
   const [picker, setPicker] = useState<Picker | null>(null);
-  const [randomCount, setRandomCount] = useState(3);
+  const [allyRandomCount, setAllyRandomCount] = useState(3);
+  const [opponentRandomCount, setOpponentRandomCount] = useState(3);
   const [allyReplace, setAllyReplace] = useState(false);
   const [opponentReplace, setOpponentReplace] = useState(false);
 
@@ -100,8 +106,8 @@ export function TeamBuilderArena({
   const maxSlots = 6;
   const allyOpen = openRandomSlots(allyTeam.length, allyReplace, maxSlots);
   const opponentOpen = openRandomSlots(opponentTeam.length, opponentReplace, maxSlots);
-  const allyCount = Math.min(randomCount, allyOpen);
-  const opponentCount = Math.min(randomCount, opponentOpen);
+  const allyCount = Math.min(allyRandomCount, allyOpen);
+  const opponentCount = Math.min(opponentRandomCount, opponentOpen);
 
   const randomizeAlly = () => {
     playRetroHopSound();
@@ -117,7 +123,20 @@ export function TeamBuilderArena({
     );
   };
 
+  const canAdvance =
+    mode === "opponent"
+      ? opponentTeam.length > 0
+      : allyTeam.length > 0;
+
   const handleAdvance = () => {
+    if (!canAdvance) {
+      if (mode === "opponent" && opponentTeam.length === 0) {
+        toast.error("Adicione pelo menos 1 Pokémon na equipe inimiga para avançar.");
+      } else if (allyTeam.length === 0) {
+        toast.error("Adicione pelo menos 1 Pokémon no seu time para avançar.");
+      }
+      return;
+    }
     playRetroConfirmSound();
     onAdvanceToDecision?.({
       team: allyTeam,
@@ -187,6 +206,7 @@ export function TeamBuilderArena({
         mode={mode}
         onToggleLibrary={() => (library.panelOpen ? library.closeDrawer() : library.openDrawer())}
         onOpenBox={onOpenBox}
+        onOpenTrainerPicker={onOpenTrainerPicker}
         onSignOut={onSignOut}
         onModeChange={(nextMode) => {
           setMode(nextMode);
@@ -232,8 +252,8 @@ export function TeamBuilderArena({
             maxSlots={maxSlots}
             replace={allyReplace}
             onReplaceChange={setAllyReplace}
-            randomCount={randomCount}
-            onRandomCountChange={setRandomCount}
+            randomCount={allyRandomCount}
+            onRandomCountChange={setAllyRandomCount}
             onRandomize={randomizeAlly}
             onPickSlot={(index, slotMode) => {
               playRetroSelectSound();
@@ -260,6 +280,7 @@ export function TeamBuilderArena({
                 error={library.barError}
               />
             }
+            footer={<TeamCoveragePanel team={allyTeam} />}
           />
         </div>
 
@@ -271,11 +292,11 @@ export function TeamBuilderArena({
               title="EQUIPE INIMIGA"
               team={opponentTeam}
               maxSlots={maxSlots}
-              replace={opponentReplace}
-              onReplaceChange={setOpponentReplace}
-              randomCount={randomCount}
-              onRandomCountChange={setRandomCount}
-              onRandomize={randomizeOpponent}
+            replace={opponentReplace}
+            onReplaceChange={setOpponentReplace}
+            randomCount={opponentRandomCount}
+            onRandomCountChange={setOpponentRandomCount}
+            onRandomize={randomizeOpponent}
               onPickSlot={(index, slotMode) => {
                 playRetroSelectSound();
                 setPicker(
@@ -317,13 +338,9 @@ export function TeamBuilderArena({
         <Button
           type="button"
           size="lg"
-          disabled={
-            showOpponent
-              ? allyTeam.length === 0 && opponentTeam.length === 0
-              : allyTeam.length === 0
-          }
+          disabled={!canAdvance}
           onClick={handleAdvance}
-          className="w-full max-w-md py-6 text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 cursor-pointer bg-foreground hover:bg-foreground/90 shadow-2xl"
+          className="w-full max-w-md py-6 text-xs sm:text-sm tracking-wider flex items-center justify-center gap-2 cursor-pointer bg-foreground hover:bg-foreground/90 shadow-2xl disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <Swords className="size-4 text-yellow-400" />
           <span>AVANÇAR PARA A DECISÃO</span>
@@ -331,8 +348,12 @@ export function TeamBuilderArena({
         </Button>
         <p className="text-[9px] retro text-muted-foreground text-center">
           {mode === "opponent"
-            ? `Análise contra ${opponentTeam.length} oponente(s) configurada.`
-            : `Recomendação para completar o time de ${allyTeam.length} Pokémon até 6.`}
+            ? opponentTeam.length === 0
+              ? "Adicione pelo menos 1 Pokémon na equipe inimiga para avançar."
+              : `Análise contra ${opponentTeam.length} oponente(s) configurada.`
+            : allyTeam.length === 0
+              ? "Adicione pelo menos 1 Pokémon no seu time para avançar."
+              : `Recomendação para completar o time de ${allyTeam.length} Pokémon até 6.`}
         </p>
       </div>
 
@@ -341,20 +362,22 @@ export function TeamBuilderArena({
         <div className="flex flex-col text-[8px] retro text-muted-foreground shrink-0 leading-tight pl-1">
           <span className="text-blue-500 font-bold">AZUL: {allyTeam.length}/6</span>
           {showOpponent && (
-            <span className="text-red-500 font-bold">VERM: {opponentTeam.length}/6</span>
+            <span
+              className={`font-bold ${
+                opponentTeam.length === 0 ? "text-red-500 animate-pulse" : "text-red-500"
+              }`}
+            >
+              VERM: {opponentTeam.length === 0 ? "0/6 (!)" : `${opponentTeam.length}/6`}
+            </span>
           )}
         </div>
 
         <Button
           type="button"
           size="sm"
-          disabled={
-            showOpponent
-              ? allyTeam.length === 0 && opponentTeam.length === 0
-              : allyTeam.length === 0
-          }
+          disabled={!canAdvance}
           onClick={handleAdvance}
-          className="flex-1 py-5 text-[10px] retro font-black tracking-wider flex items-center justify-center gap-1.5 cursor-pointer bg-foreground text-background shadow-lg"
+          className="flex-1 py-5 text-[10px] retro font-black tracking-wider flex items-center justify-center gap-1.5 cursor-pointer bg-foreground text-background shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <Swords className="size-3.5 text-yellow-400" />
           <span>AVANÇAR P/ DECISÃO</span>
@@ -375,6 +398,7 @@ export function TeamBuilderArena({
         blockedIds={(picker?.grid === "opponent" ? opponentTeam : allyTeam).map(
           (pokemon) => pokemon.id,
         )}
+        markedIds={boxIds}
         teamColor={picker?.grid === "opponent" ? "red" : "blue"}
         closeOnSelect={picker?.mode === "replace"}
         currentCount={picker?.grid === "opponent" ? opponentTeam.length : allyTeam.length}

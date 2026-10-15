@@ -7,6 +7,7 @@ import {
   X,
   FolderOpen,
   Box,
+  User,
   Volume2,
   VolumeX,
   LogOut,
@@ -35,6 +36,7 @@ export type RetroNavMenuProps = {
   onOpenLibrary: () => void;
   boxCount: number;
   onOpenBox: () => void;
+  onOpenTrainerPicker?: () => void;
   onSignOut?: () => void;
 };
 
@@ -43,6 +45,7 @@ export function RetroNavMenu({
   onOpenLibrary,
   boxCount,
   onOpenBox,
+  onOpenTrainerPicker,
   onSignOut,
 }: RetroNavMenuProps) {
   const [open, setOpen] = useState(false);
@@ -220,6 +223,22 @@ export function RetroNavMenu({
                   {boxCount}
                 </Badge>
               </button>
+              {onOpenTrainerPicker && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playRetroSelectSound();
+                    setOpen(false);
+                    onOpenTrainerPicker();
+                  }}
+                  className="flex items-center justify-between w-full border-2 border-foreground/60 bg-background hover:bg-muted p-2 text-left transition-all active:scale-95 cursor-pointer hover:border-foreground mt-1.5"
+                >
+                  <div className="flex items-center gap-2">
+                    <User className="size-4 text-yellow-500 shrink-0" />
+                    <span className="text-[10px] retro font-bold">TROCAR TREINADOR</span>
+                  </div>
+                </button>
+              )}
             </div>
 
             {/* Divisor */}

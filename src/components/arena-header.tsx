@@ -16,6 +16,7 @@ export type ArenaHeaderProps = {
   mode: "complement" | "opponent";
   onToggleLibrary: () => void;
   onOpenBox: () => void;
+  onOpenTrainerPicker?: () => void;
   onSignOut?: () => void;
   onModeChange: (mode: "complement" | "opponent") => void;
 };
@@ -28,6 +29,7 @@ export function ArenaHeader({
   mode,
   onToggleLibrary,
   onOpenBox,
+  onOpenTrainerPicker,
   onSignOut,
   onModeChange,
 }: ArenaHeaderProps) {
@@ -62,6 +64,7 @@ export function ArenaHeader({
             onOpenLibrary={onToggleLibrary}
             boxCount={boxCount}
             onOpenBox={onOpenBox}
+            onOpenTrainerPicker={onOpenTrainerPicker}
             onSignOut={() => (onSignOut ? onSignOut() : void authClient.signOut())}
           />
         </div>

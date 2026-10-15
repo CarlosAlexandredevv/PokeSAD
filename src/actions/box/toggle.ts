@@ -1,32 +1,50 @@
 "use server";
 
 import { requireUserId } from "@/actions/team/session";
-import { validateBoxIds } from "@/features/box/validate";
+import { BOX_CAPACITY_MAX, toggleBoxId } from "@/features/box/validate";
 import { getPokemonById } from "@/features/pokemon/pool";
 import { prisma } from "@/lib/prisma";
 
 const isKnown = (id: number) => getPokemonById(id) !== undefined;
 
 export async function toggleBoxPokemon(id: number): Promise<
-  { ok: true; pokemonIds: number[] } | { ok: false; error: "Não autenticado." | "Pokémon inválido." }
+  | { ok: true; pokemonIds: number[] }
+  | {
+      ok: false;
+      error:
+        | "Não autenticado."
+        | "Pokémon inválido."
+        | "Capacidade máxima da box atingida."
+        | "Não foi possível atualizar a box.";
+    }
 > {
   const session = await requireUserId();
   if (!session.ok) return session;
 
-  const incoming = validateBoxIds([id], isKnown);
-  if (!incoming.ok) return incoming;
+  if (!Number.isInteger(id) || !isKnown(id)) {
+    return { ok: false, error: "Pokémon inválido." };
+  }
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { boxIds: true },
-  });
-  if (!user) return { ok: false, error: "Não autenticado." };
+  try {
+    return await prisma.$transaction(async (tx) => {
+      // Bloqueio atômico de linha no Postgres via FOR UPDATE para evitar corrida
+      const users = await tx.$queryRaw<{ boxIds: number[] }[]>`
+        SELECT "boxIds" FROM "user" WHERE id = ${session.userId} FOR UPDATE
+      `;
+      const currentBox = users[0]?.boxIds ?? [];
+      const result = toggleBoxId(currentBox, id, BOX_CAPACITY_MAX);
+      if (!result.ok) {
+        return result;
+      }
 
-  const has = user.boxIds.includes(id);
-  const pokemonIds = has ? user.boxIds.filter((owned) => owned !== id) : [...user.boxIds, id];
-  await prisma.user.update({
-    where: { id: session.userId },
-    data: { boxIds: pokemonIds },
-  });
-  return { ok: true, pokemonIds };
+      await tx.user.update({
+        where: { id: session.userId },
+        data: { boxIds: result.ids },
+      });
+
+      return { ok: true, pokemonIds: result.ids };
+    });
+  } catch {
+    return { ok: false, error: "Não foi possível atualizar a box." };
+  }
 }

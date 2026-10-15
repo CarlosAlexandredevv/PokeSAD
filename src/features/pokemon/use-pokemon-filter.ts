@@ -11,12 +11,16 @@ export type UsePokemonFilterOptions = {
   pool?: readonly Pokemon[];
   isOpen?: boolean;
   pageSize?: number;
+  onlyIds?: readonly number[];
+  extraScope?: string;
 };
 
 export function usePokemonFilter({
   pool = POKEMON_POOL,
   isOpen = true,
   pageSize = DEFAULT_POKEMON_PAGE_SIZE,
+  onlyIds,
+  extraScope = "",
 }: UsePokemonFilterOptions = {}) {
   const [query, setQuery] = useState("");
   const [selectedType, setSelectedType] = useState<string | null>(null);
@@ -24,7 +28,9 @@ export function usePokemonFilter({
   const [visibleCount, setVisibleCount] = useState(pageSize);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const scope = isOpen ? `${query}|${selectedType ?? ""}|${regions.join(",")}` : "";
+  const scope = isOpen
+    ? `${query}|${selectedType ?? ""}|${regions.join(",")}|${extraScope}`
+    : "";
   const [scopeKey, setScopeKey] = useState(scope);
   if (scopeKey !== scope) {
     setScopeKey(scope);
@@ -32,8 +38,8 @@ export function usePokemonFilter({
   }
 
   const filtered = useMemo(() => {
-    return filterPokemon(pool, { query, selectedType, regions });
-  }, [pool, query, selectedType, regions]);
+    return filterPokemon(pool, { query, selectedType, regions, ids: onlyIds });
+  }, [pool, query, selectedType, regions, onlyIds]);
 
   const shown = filtered.slice(0, visibleCount);
 

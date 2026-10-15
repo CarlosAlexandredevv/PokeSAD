@@ -5,6 +5,7 @@ export type FilterPokemonOptions = {
   query?: string;
   selectedType?: string | null;
   regions?: readonly RegionId[];
+  ids?: readonly number[];
 };
 
 /**
@@ -16,6 +17,10 @@ export function filterPokemon(
   options: FilterPokemonOptions = {},
 ): Pokemon[] {
   let list = pool as Pokemon[];
+  if (options.ids && options.ids.length > 0) {
+    const allowed = new Set(options.ids);
+    list = list.filter((pokemon) => allowed.has(pokemon.id));
+  }
   const clean = options.query?.trim().toLowerCase() ?? "";
 
   if (clean) {
