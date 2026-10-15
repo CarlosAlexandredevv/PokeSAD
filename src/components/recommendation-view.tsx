@@ -125,15 +125,10 @@ export function RecommendationView({
 }: RecommendationViewProps) {
   const mode = initialMode;
   const [showSliders, setShowSliders] = useState(false);
-  const [useBox, setUseBox] = useState(false);
-  const sliderAtk = sliders.attack;
-  const sliderDef = sliders.defense;
-  const sliderStats = sliders.stats;
-  const sliderRedundancy = sliders.redundancy;
-
-  useEffect(() => {
-    setUseBox(window.localStorage.getItem("pokesad-box-filter") === "on");
-  }, []);
+  const [useBox, setUseBox] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem("pokesad-box-filter") === "on";
+  });
 
   function toggleUseBox() {
     playRetroSelectSound();
@@ -146,17 +141,17 @@ export function RecommendationView({
 
   // Normalize weights whenever sliders change (sum of atk+def+stats normalized to 1)
   const normalizedWeights: Weights = useMemo(() => {
-    const sum = sliderAtk + sliderDef + sliderStats;
+    const sum = sliders.attack + sliders.defense + sliders.stats;
     if (sum === 0) {
-      return { attack: 0.33, defense: 0.33, stats: 0.34, redundancy: sliderRedundancy / 100 };
+      return { attack: 0.33, defense: 0.33, stats: 0.34, redundancy: sliders.redundancy / 100 };
     }
     return {
-      attack: sliderAtk / sum,
-      defense: sliderDef / sum,
-      stats: sliderStats / sum,
-      redundancy: sliderRedundancy / 100,
+      attack: sliders.attack / sum,
+      defense: sliders.defense / sum,
+      stats: sliders.stats / sum,
+      redundancy: sliders.redundancy / 100,
     };
-  }, [sliderAtk, sliderDef, sliderStats, sliderRedundancy]);
+  }, [sliders.attack, sliders.defense, sliders.stats, sliders.redundancy]);
 
   const requestKey = useMemo(
     () =>

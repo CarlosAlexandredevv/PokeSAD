@@ -104,7 +104,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
     return () => {
       cancelled = true;
     };
-  }, [session?.user?.id]);
+  }, [session?.user]);
 
   async function toggleOwned(id: number) {
     const result = await toggleBoxPokemon(id);
@@ -179,20 +179,8 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
 
   if (!trainer) {
     return (
-      <div className="relative z-10 flex h-full w-full items-center justify-center overflow-y-auto p-2 sm:p-4">
-        <Card className="w-full max-w-lg shadow-2xl">
-          <CardHeader className="text-center flex flex-col items-center gap-2 pb-2">
-            <Badge variant="outline" className="text-[9px] retro uppercase">
-              CRIAR PERFIL
-            </Badge>
-            <CardTitle className="text-base sm:text-xl retro">
-              ESCOLHA SEU TREINADOR
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-3 sm:p-4 flex flex-col items-center">
-            <TrainerPicker onChosen={() => void refetch()} />
-          </CardContent>
-        </Card>
+      <div className="relative z-10 flex min-h-0 h-full w-full justify-center overflow-y-auto p-1 sm:p-4">
+        <TrainerPicker onChosen={() => void refetch()} />
       </div>
     );
   }
