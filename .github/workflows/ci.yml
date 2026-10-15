@@ -18,7 +18,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
@@ -37,3 +37,6 @@ jobs:
         run: npm run build:ci
         env:
           NEXT_TELEMETRY_DISABLED: 1
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5433/pokesad
+          BETTER_AUTH_SECRET: ci-only-secret-not-used-in-production-0123456789
+          BETTER_AUTH_URL: http://localhost:3000
