@@ -104,7 +104,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
     return () => {
       cancelled = true;
     };
-  }, [session?.user?.id]);
+  }, [session?.user]);
 
   async function toggleOwned(id: number) {
     const result = await toggleBoxPokemon(id);
