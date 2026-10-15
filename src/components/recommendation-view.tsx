@@ -295,13 +295,13 @@ export function RecommendationView({
             <div className="flex flex-col gap-1.5 p-2.5 bg-background border border-border">
               <div className="flex items-center justify-between text-[10px] retro">
                 <span className="font-bold text-red-500">ATAQUE</span>
-                <span>{sliderAtk} ({(normalizedWeights.attack * 100).toFixed(0)}%)</span>
+                <span>{sliders.attack} ({(normalizedWeights.attack * 100).toFixed(0)}%)</span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="10"
-                value={sliderAtk}
+                value={sliders.attack}
                 onChange={(e) => onSlidersChange({ ...sliders, attack: Number(e.target.value) })}
                 className="accent-red-500 cursor-pointer"
               />
@@ -312,13 +312,13 @@ export function RecommendationView({
             <div className="flex flex-col gap-1.5 p-2.5 bg-background border border-border">
               <div className="flex items-center justify-between text-[10px] retro">
                 <span className="font-bold text-blue-500">DEFESA</span>
-                <span>{sliderDef} ({(normalizedWeights.defense * 100).toFixed(0)}%)</span>
+                <span>{sliders.defense} ({(normalizedWeights.defense * 100).toFixed(0)}%)</span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="10"
-                value={sliderDef}
+                value={sliders.defense}
                 onChange={(e) => onSlidersChange({ ...sliders, defense: Number(e.target.value) })}
                 className="accent-blue-500 cursor-pointer"
               />
@@ -329,13 +329,13 @@ export function RecommendationView({
             <div className="flex flex-col gap-1.5 p-2.5 bg-background border border-border">
               <div className="flex items-center justify-between text-[10px] retro">
                 <span className="font-bold text-emerald-500">STATS (BST)</span>
-                <span>{sliderStats} ({(normalizedWeights.stats * 100).toFixed(0)}%)</span>
+                <span>{sliders.stats} ({(normalizedWeights.stats * 100).toFixed(0)}%)</span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="10"
-                value={sliderStats}
+                value={sliders.stats}
                 onChange={(e) => onSlidersChange({ ...sliders, stats: Number(e.target.value) })}
                 className="accent-emerald-500 cursor-pointer"
               />
@@ -346,13 +346,13 @@ export function RecommendationView({
             <div className="flex flex-col gap-1.5 p-2.5 bg-background border border-border">
               <div className="flex items-center justify-between text-[10px] retro">
                 <span className="font-bold text-amber-500">PENALIDADE REDUNDÂNCIA</span>
-                <span>{sliderRedundancy}%</span>
+                <span>{sliders.redundancy}%</span>
               </div>
               <input
                 type="range"
                 min="0"
                 max="30"
-                value={sliderRedundancy}
+                value={sliders.redundancy}
                 onChange={(e) => onSlidersChange({ ...sliders, redundancy: Number(e.target.value) })}
                 className="accent-amber-500 cursor-pointer"
               />
