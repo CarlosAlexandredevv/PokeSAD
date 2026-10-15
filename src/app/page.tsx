@@ -17,7 +17,17 @@ async function SoundHud() {
   );
 }
 
-export default function Home() {
+function shareQueryFrom(params: { [key: string]: string | string[] | undefined }) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === "string") search.append(key, value);
+    else if (value) for (const item of value) search.append(key, item);
+  }
+  return search.toString();
+}
+
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const shareQuery = shareQueryFrom(await searchParams);
   return (
     <main className="relative flex min-h-screen flex-1 flex-col overflow-y-auto bg-pokemon-pattern px-3 pt-2 pb-2 sm:px-6 sm:pt-3 sm:pb-3">
       {/* 8-bit Retro Music Player (HUD) */}
@@ -65,7 +75,7 @@ export default function Home() {
 
       {/* PokeSAD Application Controller */}
       <div className="relative z-10 min-h-0 flex-1">
-        <PokeSadApp />
+        <PokeSadApp shareQuery={shareQuery} />
       </div>
     </main>
   );

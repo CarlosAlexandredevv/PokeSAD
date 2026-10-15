@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { DancingPokemon } from "@/components/dancing-pokemon";
 import { GoogleSignIn } from "@/components/google-sign-in";
@@ -16,6 +16,9 @@ import { Badge } from "@/components/ui/8bit/badge";
 import { authClient } from "@/lib/auth-client";
 import { getTrainer } from "@/features/trainers/trainers";
 import { type Pokemon, getPokemonById } from "@/features/pokemon/pool";
+import type { RegionId } from "@/features/pokemon/generations";
+import { parseShare, serializeShare, type ShareSliders } from "@/features/share/link";
+import { useToast } from "@/components/ui/retro-toast";
 import type { OpenTeam, SavedTeam } from "@/features/teams/types";
 
 type BattleSetup = {
@@ -24,14 +27,48 @@ type BattleSetup = {
   mode: "complement" | "opponent";
 };
 
-export function PokeSadApp() {
+function knownPokemon(id: number) {
+  return getPokemonById(id) !== undefined;
+}
+
+function pokemonFromIds(ids: readonly number[]): Pokemon[] {
+  return ids.flatMap((id) => {
+    const pokemon = getPokemonById(id);
+    return pokemon ? [pokemon] : [];
+  });
+}
+
+function analysisQuery(setup: BattleSetup, sliders: ShareSliders, regions: readonly RegionId[]) {
+  return serializeShare({
+    mode: setup.mode,
+    teamIds: setup.team.map((pokemon) => pokemon.id),
+    opponentIds: setup.opponent.map((pokemon) => pokemon.id),
+    sliders,
+    regions,
+  });
+}
+
+export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
   const { data: session, isPending, refetch } = authClient.useSession();
-  const [activeStep, setActiveStep] = useState<"arena" | "decision">("arena");
+  const toast = useToast();
+  const [shared] = useState(() => parseShare(shareQuery, knownPokemon));
+  const [activeStep, setActiveStep] = useState<"arena" | "decision">(
+    shared.present ? "decision" : "arena",
+  );
   const [openTeam, setOpenTeam] = useState<OpenTeam | null>(null);
   const [appliedAllyKey, setAppliedAllyKey] = useState(0);
   const [boxIds, setBoxIds] = useState<number[]>([]);
   const [boxOpen, setBoxOpen] = useState(false);
+  const [sliders, setSliders] = useState<ShareSliders>(shared.sliders);
+  const [regions, setRegions] = useState<RegionId[]>([...shared.regions]);
   const [battleSetup, setBattleSetup] = useState<BattleSetup>(() => {
+    if (shared.present) {
+      return {
+        team: pokemonFromIds(shared.teamIds),
+        opponent: pokemonFromIds(shared.opponentIds),
+        mode: shared.mode,
+      };
+    }
     const pika = getPokemonById(25);
     const charizard = getPokemonById(6);
     return {
@@ -40,6 +77,23 @@ export function PokeSadApp() {
       mode: "opponent",
     };
   });
+  const warned = useRef(false);
+  const trainerId = session?.user.trainer;
+  const trainer = trainerId ? getTrainer(trainerId) : undefined;
+
+  useEffect(() => {
+    if (!trainer || warned.current || shared.warnings.length === 0) return;
+    warned.current = true;
+    toast.info(shared.warnings.join(" "));
+  }, [trainer, shared.warnings, toast]);
+
+  useEffect(() => {
+    if (activeStep !== "decision") return;
+    const next = `?${analysisQuery(battleSetup, sliders, regions)}`;
+    if (window.location.search !== next) {
+      window.history.replaceState(null, "", `${window.location.pathname}${next}`);
+    }
+  }, [activeStep, battleSetup, sliders, regions]);
 
   useEffect(() => {
     if (!session?.user) return;
@@ -55,6 +109,17 @@ export function PokeSadApp() {
   async function toggleOwned(id: number) {
     const result = await toggleBoxPokemon(id);
     if (result.ok) setBoxIds(result.pokemonIds);
+  }
+
+  async function shareAnalysis() {
+    const path = `${window.location.pathname}?${analysisQuery(battleSetup, sliders, regions)}`;
+    window.history.replaceState(null, "", path);
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${path}`);
+      toast.success("Link copiado.");
+    } catch {
+      toast.error("Não foi possível copiar o link.");
+    }
   }
 
   function applySavedTeam(team: SavedTeam, pokemon: Pokemon[]) {
@@ -112,11 +177,7 @@ export function PokeSadApp() {
     );
   }
 
-  // Logged in but needs to pick a trainer avatar
-  const trainerId = session.user.trainer;
-  const trainer = trainerId ? getTrainer(trainerId) : undefined;
-
-  if (!trainerId || !trainer) {
+  if (!trainer) {
     return (
       <div className="relative z-10 flex h-full w-full items-center justify-center overflow-y-auto p-2 sm:p-4">
         <Card className="w-full max-w-lg shadow-2xl">
@@ -153,9 +214,17 @@ export function PokeSadApp() {
           allyTeam={battleSetup.team}
           opponentTeam={battleSetup.opponent}
           initialMode={battleSetup.mode}
-          onBack={() => setActiveStep("arena")}
+          onBack={() => {
+            window.history.replaceState(null, "", window.location.pathname);
+            setActiveStep("arena");
+          }}
           boxIds={boxIds}
           onOpenBox={() => setBoxOpen(true)}
+          sliders={sliders}
+          onSlidersChange={setSliders}
+          regions={regions}
+          onRegionsChange={setRegions}
+          onShare={() => void shareAnalysis()}
           onAddPokemonToAlly={(chosen) => {
             setBattleSetup((prev) => {
               if (prev.team.length >= 6 || prev.team.some((p) => p.id === chosen.id)) {

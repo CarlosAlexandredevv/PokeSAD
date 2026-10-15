@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Sparkles,
   Sliders,
+  Share2,
   CheckCircle2,
   Plus,
 } from "lucide-react";
@@ -18,6 +19,7 @@ import { RegionFilter } from "@/components/region-filter";
 import { TYPE_COLORS } from "@/features/pokemon/types";
 import { getRecommendations } from "@/features/engine/recommend";
 import { type Weights } from "@/features/engine/scoring";
+import { type ShareSliders } from "@/features/share/link";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
 import { FullTeamSkeleton, RankingSkeleton } from "@/components/loading-skeletons";
 import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
@@ -31,6 +33,11 @@ type RecommendationViewProps = {
   onAddPokemonToAlly: (pokemon: Pokemon) => void;
   boxIds: readonly number[];
   onOpenBox: () => void;
+  sliders: ShareSliders;
+  onSlidersChange: (sliders: ShareSliders) => void;
+  regions: RegionId[];
+  onRegionsChange: (regions: RegionId[]) => void;
+  onShare: () => void;
 };
 
 // Tamanho máximo do time Pokémon para recomendação
@@ -110,10 +117,19 @@ export function RecommendationView({
   onAddPokemonToAlly,
   boxIds,
   onOpenBox,
+  sliders,
+  onSlidersChange,
+  regions,
+  onRegionsChange,
+  onShare,
 }: RecommendationViewProps) {
   const mode = initialMode;
   const [showSliders, setShowSliders] = useState(false);
   const [useBox, setUseBox] = useState(false);
+  const sliderAtk = sliders.attack;
+  const sliderDef = sliders.defense;
+  const sliderStats = sliders.stats;
+  const sliderRedundancy = sliders.redundancy;
 
   useEffect(() => {
     setUseBox(window.localStorage.getItem("pokesad-box-filter") === "on");
@@ -127,13 +143,6 @@ export function RecommendationView({
       return next;
     });
   }
-
-  // Raw weight sliders (0 to 10 for attack, defense, stats; 0 to 30% for redundancy)
-  const [sliderAtk, setSliderAtk] = useState(5);
-  const [sliderDef, setSliderDef] = useState(5);
-  const [sliderStats, setSliderStats] = useState(4);
-  const [sliderRedundancy, setSliderRedundancy] = useState(20);
-  const [regions, setRegions] = useState<RegionId[]>([]);
 
   // Normalize weights whenever sliders change (sum of atk+def+stats normalized to 1)
   const normalizedWeights: Weights = useMemo(() => {
@@ -218,19 +227,32 @@ export function RecommendationView({
             </span>
           </Badge>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              playRetroSelectSound();
-              setShowSliders((prev) => !prev);
-            }}
-            className="text-[10px] retro flex items-center gap-1.5"
-          >
-            <Sliders className="size-3" />
-            <span className="hidden sm:inline">PESOS</span>
-          </Button>
+          <div className="flex shrink-0 items-center gap-1">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onShare}
+              aria-label="Compartilhar"
+              className="text-[10px] retro flex items-center gap-1.5"
+            >
+              <Share2 className="size-3" />
+              <span className="hidden sm:inline">COMPARTILHAR</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                playRetroSelectSound();
+                setShowSliders((prev) => !prev);
+              }}
+              className="text-[10px] retro flex items-center gap-1.5"
+            >
+              <Sliders className="size-3" />
+              <span className="hidden sm:inline">PESOS</span>
+            </Button>
+          </div>
         </div>
 
         <div
@@ -246,7 +268,7 @@ export function RecommendationView({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2 border-t-2 border-foreground px-2 py-2 sm:px-3">
-          <RegionFilter selected={regions} onChange={setRegions} />
+          <RegionFilter selected={regions} onChange={onRegionsChange} />
           <button
             type="button"
             onClick={toggleUseBox}
@@ -285,7 +307,7 @@ export function RecommendationView({
                 min="0"
                 max="10"
                 value={sliderAtk}
-                onChange={(e) => setSliderAtk(Number(e.target.value))}
+                onChange={(e) => onSlidersChange({ ...sliders, attack: Number(e.target.value) })}
                 className="accent-red-500 cursor-pointer"
               />
               <span className="text-[8px] text-muted-foreground">Eficácia contra tipos inimigos</span>
@@ -302,7 +324,7 @@ export function RecommendationView({
                 min="0"
                 max="10"
                 value={sliderDef}
-                onChange={(e) => setSliderDef(Number(e.target.value))}
+                onChange={(e) => onSlidersChange({ ...sliders, defense: Number(e.target.value) })}
                 className="accent-blue-500 cursor-pointer"
               />
               <span className="text-[8px] text-muted-foreground">Resistência a ataques inimigos</span>
@@ -319,7 +341,7 @@ export function RecommendationView({
                 min="0"
                 max="10"
                 value={sliderStats}
-                onChange={(e) => setSliderStats(Number(e.target.value))}
+                onChange={(e) => onSlidersChange({ ...sliders, stats: Number(e.target.value) })}
                 className="accent-emerald-500 cursor-pointer"
               />
               <span className="text-[8px] text-muted-foreground">Soma de atributos base (máx 600)</span>
@@ -336,7 +358,7 @@ export function RecommendationView({
                 min="0"
                 max="30"
                 value={sliderRedundancy}
-                onChange={(e) => setSliderRedundancy(Number(e.target.value))}
+                onChange={(e) => onSlidersChange({ ...sliders, redundancy: Number(e.target.value) })}
                 className="accent-amber-500 cursor-pointer"
               />
               <span className="text-[8px] text-muted-foreground">Penaliza tipos repetidos no time</span>
