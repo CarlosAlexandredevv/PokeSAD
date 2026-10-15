@@ -293,6 +293,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
         }}
         onSignOut={() => void authClient.signOut()}
         boxCount={visibleBoxIds.length}
+        boxIds={visibleBoxIds}
         onOpenBox={() => setBoxOpen(true)}
         onOpenTrainerPicker={() => setTrainerModalOpen(true)}
       />

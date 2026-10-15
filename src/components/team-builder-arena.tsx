@@ -69,6 +69,7 @@ type TeamBuilderArenaProps = {
   onOpenTeamChange: (team: OpenTeam | null) => void;
   onApplyTeam: (team: SavedTeam, pokemon: Pokemon[]) => void;
   boxCount: number;
+  boxIds?: number[];
   onOpenBox: () => void;
   onOpenTrainerPicker?: () => void;
 };
@@ -86,6 +87,7 @@ export function TeamBuilderArena({
   onOpenTeamChange,
   onApplyTeam,
   boxCount,
+  boxIds = [],
   onOpenBox,
   onOpenTrainerPicker,
 }: TeamBuilderArenaProps) {
@@ -998,6 +1000,7 @@ export function TeamBuilderArena({
             : "ADICIONAR AO TIME AZUL"
         }
         blockedIds={(picker?.grid === "opponent" ? opponentTeam : allyTeam).map((pokemon) => pokemon.id)}
+        markedIds={boxIds}
         teamColor={picker?.grid === "opponent" ? "red" : "blue"}
         closeOnSelect={picker?.mode === "replace"}
         currentCount={picker?.grid === "opponent" ? opponentTeam.length : allyTeam.length}
