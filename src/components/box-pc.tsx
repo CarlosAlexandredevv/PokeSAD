@@ -139,6 +139,11 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
     }
   }
 
+  useLayoutEffect(() => {
+    ownedSetRef.current = ownedSet;
+    toggleRef.current = toggle;
+  });
+
   useEffect(() => {
     function zoneAt(x: number, y: number): DropZone | null {
       const zone = document
