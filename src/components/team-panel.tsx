@@ -75,7 +75,7 @@ export function TeamPanel({
 
   return (
     <Card className={`flex h-auto w-full flex-col gap-0! overflow-hidden border-4 py-0! lg:h-full lg:min-h-0 ${colors.cardBorder} bg-card shadow-xl`}>
-      <CardHeader className={`flex shrink-0 flex-row items-center justify-between gap-2 border-b-2 ${colors.headerBorder} ${colors.headerBg} py-2 sm:py-3`}>
+      <CardHeader className={`flex shrink-0 flex-col items-stretch gap-2 border-b-2 ${colors.headerBorder} ${colors.headerBg} py-2 sm:py-3`}>
         <div className="flex min-w-0 items-center gap-2">
           <span className={`size-3 shrink-0 ${colors.dot}`} />
           <CardTitle className={`truncate text-xs sm:text-base retro ${colors.text}`}>
@@ -83,7 +83,7 @@ export function TeamPanel({
           </CardTitle>
         </div>
 
-        <div data-tour="random" className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+        <div data-tour="random" className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
           <label
             title="Marcado troca os Pokémon atuais. Desmarcado só preenche vagas livres."
             className={`flex cursor-pointer items-center gap-1 retro text-[8px] ${colors.text}`}
