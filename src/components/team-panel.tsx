@@ -14,6 +14,8 @@ export type TeamPanelProps = {
   maxSlots?: number;
   replace: boolean;
   onReplaceChange: (replace: boolean) => void;
+  fromBox?: boolean;
+  onFromBoxChange?: (fromBox: boolean) => void;
   randomCount: number;
   onRandomCountChange: (count: number) => void;
   onRandomize: () => void;
@@ -32,6 +34,8 @@ export function TeamPanel({
   maxSlots = 6,
   replace,
   onReplaceChange,
+  fromBox = false,
+  onFromBoxChange,
   randomCount,
   onRandomCountChange,
   onRandomize,
@@ -45,6 +49,7 @@ export function TeamPanel({
   const isAlly = tone === "ally";
   const openSlots = openRandomSlots(team.length, replace, maxSlots);
   const effectiveRandomCount = Math.min(randomCount, openSlots);
+  const drawNoun = fromBox ? "Pokémon da box" : "Pokémon";
 
   const colors = isAlly
     ? {
@@ -97,6 +102,30 @@ export function TeamPanel({
             <span>SUBSTITUIR</span>
           </label>
 
+          {onFromBoxChange ? (
+            <label
+              title={
+                fromBox
+                  ? "Sorteia só os Pokémon marcados na sua box."
+                  : "Sorteia na Pokédex inteira. Marque para usar só a sua box."
+              }
+              className={`flex cursor-pointer items-center gap-1 retro text-[8px] ${colors.text}`}
+            >
+              <input
+                type="checkbox"
+                checked={fromBox}
+                onChange={(event) => onFromBoxChange(event.target.checked)}
+                aria-label={
+                  isAlly
+                    ? "Sortear só Pokémon da sua box"
+                    : "Sortear só Pokémon da sua box na equipe inimiga"
+                }
+                className={`size-3 ${colors.accent}`}
+              />
+              <span>DA BOX</span>
+            </label>
+          ) : null}
+
           <select
             value={openSlots === 0 ? "" : effectiveRandomCount}
             disabled={openSlots === 0}
@@ -121,8 +150,8 @@ export function TeamPanel({
             disabled={openSlots === 0}
             title={
               replace
-                ? `Substituir ${isAlly ? "o time" : "a equipe"} por ${effectiveRandomCount} Pokémon`
-                : `Completar com até ${effectiveRandomCount} Pokémon`
+                ? `Substituir ${isAlly ? "o time" : "a equipe"} por ${effectiveRandomCount} ${drawNoun}`
+                : `Completar com até ${effectiveRandomCount} ${drawNoun}`
             }
             className={`p-1 ${colors.hoverBg} ${colors.text} retro text-[9px] flex items-center gap-1 border ${colors.controlBorder} cursor-pointer disabled:cursor-not-allowed disabled:opacity-40`}
           >

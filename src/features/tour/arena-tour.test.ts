@@ -56,6 +56,7 @@ test("passos cobrem os controles da arena em português", () => {
   assert.match(bodies, /vermelho/i);
   assert.match(bodies, /ALEATÓRIO/);
   assert.match(bodies, /SUBSTITUIR/);
+  assert.match(bodies, /DA BOX/);
   assert.match(bodies, /cobertura/i);
   assert.match(bodies, /fraquez/i);
   assert.match(bodies, /box/i);

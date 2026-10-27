@@ -27,7 +27,7 @@ export const ARENA_TOUR_STEPS: readonly ArenaTourStep[] = [
   {
     id: "random",
     title: "Aleatório e substituir",
-    body: "ALEATÓRIO preenche as vagas livres. Com SUBSTITUIR marcado, o sorteio troca os Pokémon que já estão no time.",
+    body: "ALEATÓRIO preenche as vagas livres. Com SUBSTITUIR marcado, o sorteio troca os Pokémon que já estão no time. DA BOX, no time azul, sorteia só os Pokémon marcados no PC.",
   },
   {
     id: "coverage",
