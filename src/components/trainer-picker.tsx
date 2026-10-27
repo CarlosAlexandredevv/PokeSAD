@@ -180,12 +180,12 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
           />
           <Badge
             variant="outline"
-            className="text-[9px] retro uppercase tracking-widest py-0.5 px-2 bg-muted/40"
+            className="max-w-full whitespace-normal bg-muted/40 px-2 py-1 text-center text-[8px] leading-relaxed tracking-normal retro uppercase sm:text-[9px]"
           >
-            {initialTrainerId ? "TROCAR TREINADOR • PERFIL" : "NOVO TREINADOR • PERFIL"}
+            {initialTrainerId ? "TROCAR TREINADOR" : "NOVO TREINADOR"}
           </Badge>
         </div>
-        <h1 className="text-base sm:text-xl retro font-bold tracking-wide text-foreground">
+        <h1 className="max-w-full px-2 text-center text-[12px] leading-relaxed font-bold tracking-wide text-foreground retro sm:text-xl">
           {initialTrainerId ? "TROQUE SEU TREINADOR" : "ESCOLHA SEU TREINADOR"}
         </h1>
         <p className="text-[11px] sm:text-xs text-muted-foreground leading-tight max-w-sm">
@@ -347,7 +347,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
           type="button"
           disabled={busyId !== null}
           onClick={confirmSelection}
-          className="w-full h-12 text-xs sm:text-sm retro flex items-center justify-center gap-2 cursor-pointer shadow-lg bg-primary text-primary-foreground hover:bg-primary/90 mt-1"
+          className="mt-1 flex h-auto min-h-12 w-full cursor-pointer items-center justify-center gap-2 whitespace-normal bg-primary px-3 py-3 text-center text-[10px] leading-snug text-primary-foreground shadow-lg retro hover:bg-primary/90 sm:text-sm"
         >
           <UserCheck className="size-4" />
           <span>

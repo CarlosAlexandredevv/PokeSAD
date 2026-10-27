@@ -49,15 +49,16 @@ export function ArenaHeader({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-xs sm:text-sm font-bold truncate max-w-[120px] sm:max-w-none">
+              <span className="min-w-0 truncate text-xs font-bold sm:text-sm">
                 {userName}
               </span>
               <Badge variant="outline" className="text-[8px] sm:text-[9px] retro uppercase py-0.5 px-1.5">
                 {trainer.name}
               </Badge>
             </div>
-            <p className="text-[9px] text-muted-foreground retro mt-0.5 truncate">
-              POKESAD • DECISION SYSTEM
+            <p className="mt-0.5 truncate text-[9px] text-muted-foreground retro">
+              <span className="sm:hidden">POKESAD</span>
+              <span className="hidden sm:inline">POKESAD • DECISION SYSTEM</span>
             </p>
           </div>
         </div>
@@ -78,29 +79,30 @@ export function ArenaHeader({
 
       {/* Main Mode / Question Selector */}
       <div className="flex shrink-0 flex-col items-center gap-1 px-1 text-center sm:gap-1.5">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-primary text-primary-foreground text-[9px] sm:text-[10px] retro border-2 border-foreground shadow-md">
-          <Sparkles className="size-3 text-yellow-400" />
+        <div className="inline-flex max-w-full items-center gap-1.5 border-2 border-foreground bg-primary px-2.5 py-1 text-center text-[8px] leading-snug text-primary-foreground retro shadow-md sm:text-[10px]">
+          <Sparkles className="size-3 shrink-0 text-yellow-400" />
           <span>{showOpponent ? "PASSO 1: MONTE OS TIMES" : "PASSO 1: MONTE SEU TIME"}</span>
         </div>
 
-        <h1 className="max-w-3xl text-[11px] leading-none! tracking-wide text-foreground retro sm:text-sm">
+        <h1 className="max-w-full px-1 text-[10px] leading-relaxed tracking-wide text-foreground retro sm:max-w-3xl sm:text-sm">
           {showOpponent ? "ESCOLHA SEU TIME E A EQUIPE INIMIGA" : "ESCOLHA SEU TIME"}
         </h1>
 
-        <div data-tour="modes" className="mt-0.5 flex items-center gap-1.5 border-2 border-foreground bg-card p-1 shadow-md">
+        <div data-tour="modes" className="mt-0.5 grid w-full max-w-xl grid-cols-2 gap-1 border-2 border-foreground bg-card p-1 shadow-md">
           <button
             type="button"
             onClick={() => {
               playRetroSelectSound();
               onModeChange("opponent");
             }}
-            className={`px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] retro cursor-pointer transition-all ${
+            className={`min-h-11 cursor-pointer px-1.5 py-2 text-center text-[8px] leading-snug retro transition-all sm:min-h-9 sm:px-3 sm:text-[10px] ${
               mode === "opponent"
                 ? "bg-red-600 text-white font-bold shadow"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            MODO OPONENTE (COUNTER)
+            <span className="sm:hidden">OPONENTE</span>
+            <span className="hidden sm:inline">MODO OPONENTE</span>
           </button>
           <button
             type="button"
@@ -108,13 +110,14 @@ export function ArenaHeader({
               playRetroSelectSound();
               onModeChange("complement");
             }}
-            className={`px-2.5 sm:px-3 py-1 text-[9px] sm:text-[10px] retro cursor-pointer transition-all ${
+            className={`min-h-11 cursor-pointer px-1.5 py-2 text-center text-[8px] leading-snug retro transition-all sm:min-h-9 sm:px-3 sm:text-[10px] ${
               mode === "complement"
                 ? "bg-blue-600 text-white font-bold shadow"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            MODO COMPLEMENTAR (6 SLOTS)
+            <span className="sm:hidden">COMPLEMENTAR</span>
+            <span className="hidden sm:inline">MODO COMPLEMENTAR</span>
           </button>
         </div>
       </div>

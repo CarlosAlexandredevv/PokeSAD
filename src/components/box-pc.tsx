@@ -207,7 +207,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-2 backdrop-blur-[2px] animate-in fade-in sm:items-center sm:p-6">
+    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/65 p-2 backdrop-blur-[2px] animate-in fade-in sm:items-center sm:p-6">
       <div className="flex h-full max-h-[860px] w-full max-w-5xl flex-col sm:h-[88vh] sm:max-h-[900px]">
         <div
           role="dialog"

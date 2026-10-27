@@ -87,21 +87,21 @@ export function PokemonSearchModal({
   return (
     <div
       onClick={handleBackdropClick}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-background/80 backdrop-blur-sm animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-background/80 p-0 backdrop-blur-sm animate-in fade-in sm:items-center sm:p-4"
     >
       <Card
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-4xl h-[95vh] sm:h-[88vh] max-h-[820px] flex flex-col shadow-2xl bg-card border-t-4 sm:border-4 border-foreground rounded-none overflow-hidden"
       >
         {/* Header */}
-        <CardHeader className="flex flex-row items-center justify-between p-3 sm:p-4 border-b-2 border-foreground/30 shrink-0 bg-muted/30">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <CardHeader className="flex shrink-0 flex-row items-center justify-between gap-2 border-b-2 border-foreground/30 bg-muted/30 p-3 sm:p-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <span
               className={`size-3 sm:size-3.5 shrink-0 border border-foreground/50 ${
                 teamColor === "blue" ? "bg-blue-600" : "bg-red-600"
               }`}
             />
-            <CardTitle className="text-[11px] sm:text-sm retro tracking-wide truncate">
+            <CardTitle className="min-w-0 flex-1 truncate text-[10px] tracking-wide retro sm:text-sm">
               {title}
             </CardTitle>
 
@@ -135,10 +135,10 @@ export function PokemonSearchModal({
 
         {/* Full Team Notice Banner */}
         {isFull && (
-          <div className="flex items-center justify-between bg-emerald-950 text-emerald-100 border-b-2 border-emerald-500 px-3 py-1.5 text-[9px] retro">
-            <span className="flex items-center gap-1.5">
-              <Check className="size-3.5 text-emerald-400 shrink-0" />
-              Equipe completa ({maxCount}/{maxCount} Pokémon adicionados). Clique em FECHAR para voltar à arena.
+          <div className="flex flex-col gap-1 border-b-2 border-emerald-500 bg-emerald-950 px-3 py-1.5 text-[8px] text-emerald-100 retro sm:flex-row sm:items-center sm:justify-between sm:text-[9px]">
+            <span className="flex min-w-0 items-start gap-1.5 leading-relaxed">
+              <Check className="mt-0.5 size-3.5 shrink-0 text-emerald-400" />
+              <span>Equipe completa ({maxCount}/{maxCount}). Feche para voltar à arena.</span>
             </span>
             <button
               type="button"

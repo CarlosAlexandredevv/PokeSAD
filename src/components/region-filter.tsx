@@ -9,7 +9,7 @@ type RegionFilterProps = {
 };
 
 const chip =
-  "px-2 py-1 border-2 cursor-pointer whitespace-nowrap shrink-0 uppercase";
+  "min-h-8 px-2 py-1 border-2 cursor-pointer whitespace-nowrap shrink-0 uppercase";
 
 export function RegionFilter({ selected, onChange }: RegionFilterProps) {
   function toggle(id: RegionId) {

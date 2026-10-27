@@ -61,15 +61,15 @@ export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
           playRetroSelectSound();
           setOpen((current) => !current);
         }}
-        className={`${coverageRowClass} cursor-pointer text-left hover:bg-blue-600/10`}
+        className={`${coverageRowClass} cursor-pointer flex-wrap text-left hover:bg-blue-600/10`}
       >
         <span className="flex min-w-0 flex-1 items-center gap-1.5">
           <Swords className="size-3 shrink-0 text-blue-500" />
           <span className="truncate text-[8px] retro font-bold text-foreground sm:text-[9px]">
-            COBERTURA & FRAQUEZAS
+            COBERTURA
           </span>
         </span>
-        <span className="flex shrink-0 items-center gap-1 text-[8px] retro">
+        <span className="flex min-w-0 flex-wrap items-center justify-end gap-1 text-[8px] retro">
           <span className="border border-blue-600/40 bg-blue-600/15 px-1.5 py-0.5 font-bold text-blue-700 dark:text-blue-300">
             {coveredCount}/18 COBERTOS
           </span>

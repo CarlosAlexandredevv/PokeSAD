@@ -173,7 +173,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
   // Not logged in -> Show Retro Login Screen
   if (!session) {
     return (
-      <div className="relative z-10 flex h-full w-full flex-col items-center justify-center overflow-y-auto p-2">
+      <div className="relative z-10 flex h-full w-full min-w-0 flex-col items-center justify-center overflow-x-clip overflow-y-auto p-2">
         <div className="mb-2 sm:mb-3">
           <DancingPokemon />
         </div>
@@ -213,7 +213,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
 
   if (!trainer) {
     return (
-      <div className="relative z-10 flex min-h-0 h-full w-full justify-center overflow-y-auto p-1 sm:p-4">
+      <div className="relative z-10 flex h-full min-h-0 w-full min-w-0 justify-center overflow-x-clip overflow-y-auto p-1 sm:p-4">
         <TrainerPicker onChosen={() => void refetch()} />
       </div>
     );
@@ -257,7 +257,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
 
   if (activeStep === "decision") {
     return (
-      <div className="relative z-10 h-full min-h-0 w-full overflow-y-auto">
+      <div className="relative z-10 h-full min-h-0 w-full min-w-0 overflow-x-clip overflow-y-auto">
         <RecommendationView
           allyTeam={battleSetup.team}
           opponentTeam={battleSetup.opponent}
@@ -293,7 +293,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
 
   // Step 1: Split Battle Team Builder Arena
   return (
-    <div className="relative z-10 flex min-h-0 w-full flex-col lg:h-full">
+    <div className="relative z-10 flex min-h-0 w-full min-w-0 flex-col lg:h-full">
       <TeamBuilderArena
         userName={session.user.name}
         trainer={trainer}

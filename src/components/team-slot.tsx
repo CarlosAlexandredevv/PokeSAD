@@ -84,26 +84,28 @@ export function TeamSlot({
         #{index + 1}
       </span>
 
-      <div className="absolute top-1 right-1 flex items-center gap-0.5 z-20">
+      <div className="absolute top-0.5 right-0.5 z-20 flex items-center">
         {(canMovePrevious || canMoveNext) && (
-          <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="flex items-center opacity-100 transition-opacity lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
             <button
               type="button"
               onClick={onMovePrevious}
               disabled={!canMovePrevious}
               title="Mover para esquerda"
-              className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-20 cursor-pointer"
+              aria-label="Mover para o slot anterior"
+              className="flex size-7 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-20"
             >
-              <ChevronLeft className="size-3" />
+              <ChevronLeft className="size-3.5" />
             </button>
             <button
               type="button"
               onClick={onMoveNext}
               disabled={!canMoveNext}
               title="Mover para direita"
-              className="p-1 text-muted-foreground hover:text-foreground disabled:opacity-20 cursor-pointer"
+              aria-label="Mover para o próximo slot"
+              className="flex size-7 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-20"
             >
-              <ChevronRight className="size-3" />
+              <ChevronRight className="size-3.5" />
             </button>
           </div>
         )}
@@ -111,7 +113,8 @@ export function TeamSlot({
           type="button"
           onClick={onRemove}
           title="Remover Pokémon"
-          className="p-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+          aria-label={`Remover ${pokemon.name}`}
+          className="flex size-7 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
         >
           <Trash2 className="size-3.5" />
         </button>
