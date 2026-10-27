@@ -130,6 +130,13 @@
   }
   html {
     @apply font-sans;
+    text-size-adjust: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  input[type="range"] {
+    min-height: 1.75rem;
   }
 }
 

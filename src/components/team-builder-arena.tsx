@@ -283,7 +283,7 @@ export function TeamBuilderArena({
     <>
     <div
       inert={tourOpen ? true : undefined}
-      className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-2 pt-1 pb-20 sm:gap-2 sm:px-3 sm:pt-2 sm:pb-2 lg:h-full lg:min-h-0 animate-in fade-in duration-300"
+      className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-2 px-0 pt-1 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:px-3 sm:pt-2 sm:pb-2 lg:h-full lg:min-h-0 animate-in fade-in duration-300"
     >
       <ArenaHeader
         userName={userName}
@@ -451,9 +451,9 @@ export function TeamBuilderArena({
       </div>
 
       {/* Sticky Mobile Bottom Dock */}
-      <div data-tour="advance" className="fixed sm:hidden bottom-0 left-0 right-0 z-40 p-2.5 bg-background/95 backdrop-blur-md border-t-4 border-foreground shadow-2xl flex items-center gap-2">
-        <div className="flex flex-col text-[8px] retro text-muted-foreground shrink-0 leading-tight pl-1">
-          <span className="text-blue-500 font-bold">AZUL: {allyTeam.length}/6</span>
+      <div data-tour="advance" className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t-4 border-foreground bg-background/95 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-md sm:hidden">
+        <div className="flex shrink-0 flex-col pl-1 text-[8px] leading-tight retro text-muted-foreground">
+          <span className="font-bold text-blue-500">AZUL: {allyTeam.length}/6</span>
           {showOpponent && (
             <span
               className={`font-bold ${
@@ -470,11 +470,12 @@ export function TeamBuilderArena({
           size="sm"
           disabled={!canAdvance}
           onClick={handleAdvance}
-          className="flex-1 py-5 text-[10px] retro font-black tracking-wider flex items-center justify-center gap-1.5 cursor-pointer bg-foreground text-background shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
+          className="min-h-11 min-w-0 flex-1 cursor-pointer gap-1.5 bg-foreground py-3 text-[8px] font-black tracking-wider text-background shadow-lg retro disabled:cursor-not-allowed disabled:opacity-40 min-[400px]:text-[10px]"
         >
-          <Swords className="size-3.5 text-yellow-400" />
-          <span>AVANÇAR P/ DECISÃO</span>
-          <ChevronRight className="size-3.5" />
+          <Swords className="size-3.5 shrink-0 text-yellow-400" />
+          <span className="min-[400px]:hidden">DECISÃO</span>
+          <span className="hidden min-[400px]:inline">AVANÇAR P/ DECISÃO</span>
+          <ChevronRight className="size-3.5 shrink-0" />
         </Button>
       </div>
 

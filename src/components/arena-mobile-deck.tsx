@@ -20,14 +20,16 @@ export function ArenaMobileDeck({
   onSelectTab,
 }: ArenaMobileDeckProps) {
   return (
-    <div data-tour="teams" className="flex shrink-0 flex-col gap-2 border-4 border-foreground bg-card p-3 shadow-lg lg:hidden">
-      <div className="flex items-center justify-between text-[9px] retro text-muted-foreground">
-        <span className="text-blue-600 font-bold">AZUL ({allyTeam.length}/6)</span>
-        <span className="font-bold text-foreground">
+    <div data-tour="teams" className="flex shrink-0 flex-col gap-2 border-4 border-foreground bg-card p-2 shadow-lg sm:p-3 lg:hidden">
+      <div className="flex items-center justify-between gap-2 text-[8px] retro text-muted-foreground sm:text-[9px]">
+        <span className="min-w-0 truncate font-bold text-blue-600">AZUL ({allyTeam.length}/6)</span>
+        <span className="hidden shrink-0 font-bold text-foreground sm:inline">
           {showOpponent ? "ARENA DE BATALHA" : "SEU TIME"}
         </span>
         {showOpponent && (
-          <span className="text-red-600 font-bold">VERMELHO ({opponentTeam.length}/6)</span>
+          <span className="min-w-0 truncate text-right font-bold text-red-600">
+            VERM. ({opponentTeam.length}/6)
+          </span>
         )}
       </div>
 
@@ -125,14 +127,15 @@ export function ArenaMobileDeck({
               playRetroSelectSound();
               onSelectTab("ally");
             }}
-            className={`py-2 px-3 text-[10px] retro font-bold border-2 cursor-pointer transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 border-2 px-1.5 py-2 text-center text-[8px] leading-snug font-bold retro transition-all sm:px-3 sm:text-[10px] ${
               activeTab === "ally"
                 ? "bg-blue-600 text-white border-foreground shadow"
                 : "bg-background text-blue-600 border-blue-600/40"
             }`}
           >
-            <span className="size-2 bg-blue-400 inline-block" />
-            <span>EDITAR SEU TIME ({allyTeam.length})</span>
+            <span className="size-2 shrink-0 bg-blue-400 inline-block" />
+            <span className="sm:hidden">SEU TIME ({allyTeam.length})</span>
+            <span className="hidden sm:inline">EDITAR SEU TIME ({allyTeam.length})</span>
           </button>
           <button
             type="button"
@@ -140,14 +143,15 @@ export function ArenaMobileDeck({
               playRetroSelectSound();
               onSelectTab("opponent");
             }}
-            className={`py-2 px-3 text-[10px] retro font-bold border-2 cursor-pointer transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 border-2 px-1.5 py-2 text-center text-[8px] leading-snug font-bold retro transition-all sm:px-3 sm:text-[10px] ${
               activeTab === "opponent"
                 ? "bg-red-600 text-white border-foreground shadow"
                 : "bg-background text-red-600 border-red-600/40"
             }`}
           >
-            <span className="size-2 bg-red-400 inline-block" />
-            <span>EDITAR INIMIGO ({opponentTeam.length})</span>
+            <span className="size-2 shrink-0 bg-red-400 inline-block" />
+            <span className="sm:hidden">INIMIGO ({opponentTeam.length})</span>
+            <span className="hidden sm:inline">EDITAR INIMIGO ({opponentTeam.length})</span>
           </button>
         </div>
       )}

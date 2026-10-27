@@ -96,12 +96,12 @@ export function TeamSaveBar({
 
   return (
     <div className="flex shrink-0 flex-col gap-1.5 border-b-2 border-foreground/20 bg-muted/20 px-3 py-2">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Left: Team name & status badge */}
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           {editing ? (
             <form
-              className="flex items-center gap-1"
+              className="flex min-w-0 flex-1 items-center gap-1"
               onSubmit={(event) => {
                 event.preventDefault();
                 void commitRename();
@@ -121,7 +121,7 @@ export function TeamSaveBar({
                 maxLength={TEAM_NAME_MAX}
                 aria-label="Novo nome do time"
                 autoFocus
-                className="h-7 w-36 sm:w-44 min-w-0 border-2 border-foreground bg-background px-2 text-[10px] retro"
+                className="h-8 min-w-0 w-full max-w-44 flex-1 border-2 border-foreground bg-background px-2 text-[10px] retro"
               />
               <Button type="submit" size="sm" disabled={busy} className="h-7 text-[8px] retro px-2">
                 <Check className="size-3" />
@@ -137,7 +137,7 @@ export function TeamSaveBar({
               </Button>
             </form>
           ) : (
-            <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               <span className="truncate text-[10px] sm:text-[11px] retro font-bold text-foreground">
                 {openName ?? "TIME ATUAL"}
               </span>
@@ -175,7 +175,7 @@ export function TeamSaveBar({
         </div>
 
         {/* Right: Primary Save Button + 3 Dots Menu (More Options) */}
-        <div className="flex items-center gap-6 shrink-0">
+        <div className="flex shrink-0 items-center gap-1.5">
           <Button
             type="button"
             size="sm"

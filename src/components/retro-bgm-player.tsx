@@ -110,7 +110,7 @@ export function RetroBgmPlayer({
       {open && (
         <div
           id="app-settings"
-          className="absolute right-0 top-full mt-1 flex w-max min-w-[220px] flex-col gap-2 border-4 border-foreground bg-card p-2 shadow-xl"
+          className="absolute right-0 top-full mt-1 flex w-[min(18rem,calc(100vw-2.75rem))] max-w-[calc(100vw-2.75rem)] flex-col gap-2 border-4 border-foreground bg-card p-2 shadow-xl"
         >
           <p className="px-0.5 text-[8px] retro text-muted-foreground">CONFIGURAÇÕES</p>
           <div className="flex flex-col gap-1">

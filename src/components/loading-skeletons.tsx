@@ -22,7 +22,7 @@ export function ArenaSkeleton() {
   return (
     <LoadingStatus
       label="Carregando dados do treinador"
-      className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-2 pt-2 pb-24 sm:gap-4 sm:px-3 sm:pt-3 sm:pb-6"
+      className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-3 px-0 pt-2 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:gap-4 sm:px-3 sm:pt-3 sm:pb-6"
     >
       <header className="flex items-center justify-between gap-2 border-4 border-foreground bg-card p-2 shadow-xl sm:p-3">
         <div className="flex items-center gap-2.5 sm:gap-3">

@@ -192,9 +192,9 @@ export function RecommendationView({
   const rankingPending = snapshot?.key !== requestKey;
 
   return (
-    <div className="w-full max-w-5xl mx-auto flex flex-col gap-5 p-3 sm:p-6 pb-24 sm:pb-12 animate-in fade-in duration-300">
+    <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-4 px-0 py-1 pb-8 sm:gap-5 sm:p-6 sm:pb-12 animate-in fade-in duration-300">
       <section className="border-4 border-foreground bg-card shadow-xl">
-        <div className="flex items-center justify-between gap-2 border-b-2 border-foreground p-2 sm:gap-3 sm:p-3">
+        <div className="flex flex-wrap items-center gap-2 border-b-2 border-foreground p-2 sm:gap-3 sm:p-3">
           <Button
             type="button"
             variant="outline"
@@ -203,15 +203,17 @@ export function RecommendationView({
               playRetroSelectSound();
               onBack();
             }}
-            className="text-[10px] retro flex items-center gap-1.5 cursor-pointer"
+            aria-label={mode === "opponent" ? "Editar times" : "Editar time"}
+            className="h-9 shrink-0 cursor-pointer gap-1.5 px-2 text-[9px] retro sm:text-[10px]"
           >
             <ArrowLeft className="size-3.5" />
-            <span>{mode === "opponent" ? "EDITAR TIMES" : "EDITAR TIME"}</span>
+            <span className="sm:hidden">VOLTAR</span>
+            <span className="hidden sm:inline">{mode === "opponent" ? "EDITAR TIMES" : "EDITAR TIME"}</span>
           </Button>
 
           <Badge
             variant="outline"
-            className={`min-w-0 truncate text-[9px] retro uppercase py-1 ${
+            className={`max-w-full min-w-0 truncate text-[8px] retro uppercase py-1 sm:text-[9px] ${
               mode === "opponent"
                 ? "bg-red-600/10 text-red-600 border-red-600"
                 : "bg-blue-600/10 text-blue-600 border-blue-600"
@@ -223,7 +225,7 @@ export function RecommendationView({
             </span>
           </Badge>
 
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="ml-auto flex shrink-0 items-center gap-1">
             <Button
               type="button"
               variant="outline"
@@ -282,12 +284,12 @@ export function RecommendationView({
       {/* Weight Sliders Drawer (Collapsible) */}
       {showSliders && (
         <Card className="border-4 border-yellow-500 bg-card/95 shadow-xl animate-in slide-in-from-top-2">
-          <CardHeader className="pb-2 flex flex-row items-center justify-between">
-            <CardTitle className="text-xs sm:text-sm retro text-yellow-500 flex items-center gap-2">
-              <Sliders className="size-4" />
-              AJUSTE DE PESOS DO ALGORITMO (SAD)
+          <CardHeader className="flex flex-col items-start gap-1 pb-2 sm:flex-row sm:items-center sm:justify-between">
+            <CardTitle className="flex min-w-0 items-start gap-2 text-[10px] leading-relaxed text-yellow-500 retro sm:text-sm">
+              <Sliders className="mt-0.5 size-4 shrink-0" />
+              AJUSTE DE PESOS
             </CardTitle>
-            <span className="text-[9px] text-muted-foreground retro">
+            <span className="shrink-0 text-[8px] text-muted-foreground retro sm:text-[9px]">
               RECALCULA EM TEMPO REAL
             </span>
           </CardHeader>
@@ -367,29 +369,27 @@ export function RecommendationView({
         <FullTeamSkeleton />
       ) : result?.fullTeamPreview && result.fullTeamPreview.length === 6 ? (
         <Card className="border-4 border-emerald-600 bg-card shadow-xl">
-          <CardHeader className="bg-emerald-600/10 border-b-2 border-emerald-600/30 pb-3">
-            <CardTitle className="text-xs sm:text-sm retro text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-              <Sparkles className="size-4 shrink-0" />
-              PROPOSTA DE TIME COMPLETO (6 POKÉMON)
+          <CardHeader className="flex flex-col items-start gap-2 border-b-2 border-emerald-600/30 bg-emerald-600/10 pb-3 sm:flex-row sm:items-center sm:justify-between">
+            <CardTitle className="flex min-w-0 items-start gap-2 text-[10px] leading-relaxed text-emerald-600 retro sm:text-sm dark:text-emerald-400">
+              <Sparkles className="mt-0.5 size-4 shrink-0" />
+              PROPOSTA DE TIME COMPLETO
             </CardTitle>
-            <div data-slot="card-action">
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => {
-                  playRetroConfirmSound();
-                  for (const poke of result.fullTeamPreview ?? []) {
-                    if (!allyTeam.some((member) => member.id === poke.id)) {
-                      onAddPokemonToAlly(poke);
-                    }
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                playRetroConfirmSound();
+                for (const poke of result.fullTeamPreview ?? []) {
+                  if (!allyTeam.some((member) => member.id === poke.id)) {
+                    onAddPokemonToAlly(poke);
                   }
-                }}
-                className="text-[9px] retro flex items-center gap-1 cursor-pointer bg-emerald-600 text-white hover:bg-emerald-700"
-              >
-                <Plus className="size-3" />
-                ESCOLHER TIME
-              </Button>
-            </div>
+                }
+              }}
+              className="h-9 shrink-0 cursor-pointer gap-1 bg-emerald-600 text-[9px] text-white retro hover:bg-emerald-700"
+            >
+              <Plus className="size-3" />
+              ESCOLHER TIME
+            </Button>
           </CardHeader>
           <CardContent className="p-3 sm:p-4">
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -433,15 +433,15 @@ export function RecommendationView({
 
       {/* Main Ranking View */}
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Sparkles className="size-4 text-yellow-400" />
-            <h2 className="text-sm sm:text-lg retro tracking-wide text-foreground">
-              TOP RECOMENDAÇÕES (DECISÃO)
+        <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+          <div className="flex min-w-0 items-start gap-2">
+            <Sparkles className="mt-0.5 size-4 shrink-0 text-yellow-400" />
+            <h2 className="min-w-0 text-[11px] leading-relaxed tracking-wide text-foreground retro sm:text-lg">
+              TOP RECOMENDAÇÕES
             </h2>
           </div>
-          <span className="text-[9px] retro text-muted-foreground">
-            {rankingPending && result ? "RECALCULANDO" : "5 MELHORES CANDIDATOS"}
+          <span className="text-[8px] retro text-muted-foreground sm:text-[9px]">
+            {rankingPending && result ? "RECALCULANDO" : "5 MELHORES"}
           </span>
         </div>
 
@@ -514,7 +514,7 @@ export function RecommendationView({
                 <CardContent className="p-3 sm:p-5 flex flex-col gap-3">
                   {/* Card Header row */}
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                       {/* Rank Position */}
                       <div
                         className={`size-8 sm:size-9 retro font-black text-xs sm:text-sm flex items-center justify-center border-2 shrink-0 ${medalColor}`}
@@ -535,9 +535,9 @@ export function RecommendationView({
                       </div>
 
                       {/* Name & Types */}
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-sm sm:text-base retro font-bold capitalize text-foreground">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <h3 className="text-[13px] leading-snug font-bold capitalize text-foreground retro sm:text-base">
                             {item.pokemon.name}
                           </h3>
                           <span className="text-[9px] text-muted-foreground retro">
@@ -582,7 +582,8 @@ export function RecommendationView({
                             playRetroConfirmSound();
                             onAddPokemonToAlly(item.pokemon);
                           }}
-                          className="text-[9px] retro flex items-center gap-1 cursor-pointer bg-blue-600 text-white hover:bg-blue-700"
+                          aria-label={`Escolher ${item.pokemon.name}`}
+                          className="h-9 cursor-pointer gap-1 bg-blue-600 text-[9px] text-white retro hover:bg-blue-700"
                         >
                           <Plus className="size-3" />
                           <span className="hidden sm:inline">ESCOLHER</span>
@@ -592,11 +593,11 @@ export function RecommendationView({
                   </div>
 
                   {/* Component Breakdown Progress Bars */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-border">
-                    <div className="flex flex-col gap-1 p-1.5 bg-background border border-border/60">
-                      <div className="flex items-center justify-between text-[8px] retro">
-                        <span className="text-red-500 font-bold">ATAQUE</span>
-                        <span>{(item.components.attack * 100).toFixed(0)}%</span>
+                  <div className="grid grid-cols-2 gap-2 border-t border-border pt-2 sm:grid-cols-4">
+                    <div className="flex min-w-0 flex-col gap-1 border border-border/60 bg-background p-1.5">
+                      <div className="flex min-w-0 items-center justify-between gap-1 text-[7px] retro sm:text-[8px]">
+                        <span className="min-w-0 truncate font-bold text-red-500">ATAQUE</span>
+                        <span className="shrink-0">{(item.components.attack * 100).toFixed(0)}%</span>
                       </div>
                       <div className="w-full h-1.5 bg-muted overflow-hidden">
                         <div
@@ -606,10 +607,10 @@ export function RecommendationView({
                       </div>
                     </div>
 
-                    <div className="flex flex-col gap-1 p-1.5 bg-background border border-border/60">
-                      <div className="flex items-center justify-between text-[8px] retro">
-                        <span className="text-blue-500 font-bold">DEFESA</span>
-                        <span>{(item.components.defense * 100).toFixed(0)}%</span>
+                    <div className="flex min-w-0 flex-col gap-1 border border-border/60 bg-background p-1.5">
+                      <div className="flex min-w-0 items-center justify-between gap-1 text-[7px] retro sm:text-[8px]">
+                        <span className="min-w-0 truncate font-bold text-blue-500">DEFESA</span>
+                        <span className="shrink-0">{(item.components.defense * 100).toFixed(0)}%</span>
                       </div>
                       <div className="w-full h-1.5 bg-muted overflow-hidden">
                         <div
@@ -619,10 +620,10 @@ export function RecommendationView({
                       </div>
                     </div>
 
-                    <div className="flex flex-col gap-1 p-1.5 bg-background border border-border/60">
-                      <div className="flex items-center justify-between text-[8px] retro">
-                        <span className="text-emerald-500 font-bold">STATS (BST)</span>
-                        <span>{(item.components.stats * 100).toFixed(0)}%</span>
+                    <div className="flex min-w-0 flex-col gap-1 border border-border/60 bg-background p-1.5">
+                      <div className="flex min-w-0 items-center justify-between gap-1 text-[7px] retro sm:text-[8px]">
+                        <span className="min-w-0 truncate font-bold text-emerald-500" title="Stats (BST)">STATS</span>
+                        <span className="shrink-0">{(item.components.stats * 100).toFixed(0)}%</span>
                       </div>
                       <div className="w-full h-1.5 bg-muted overflow-hidden">
                         <div
@@ -632,10 +633,10 @@ export function RecommendationView({
                       </div>
                     </div>
 
-                    <div className="flex flex-col gap-1 p-1.5 bg-background border border-border/60">
-                      <div className="flex items-center justify-between text-[8px] retro">
-                        <span className="text-amber-500 font-bold">REDUNDÂNCIA</span>
-                        <span>{(item.components.redundancy * 100).toFixed(0)}%</span>
+                    <div className="flex min-w-0 flex-col gap-1 border border-border/60 bg-background p-1.5">
+                      <div className="flex min-w-0 items-center justify-between gap-1 text-[7px] retro sm:text-[8px]">
+                        <span className="min-w-0 truncate font-bold text-amber-500" title="Redundância">REDUND.</span>
+                        <span className="shrink-0">{(item.components.redundancy * 100).toFixed(0)}%</span>
                       </div>
                       <div className="w-full h-1.5 bg-muted overflow-hidden">
                         <div
@@ -648,9 +649,9 @@ export function RecommendationView({
 
                   {/* Rule-Based Reasons (RN10: pelo menos 3 justificativas) */}
                   <div className="flex flex-col gap-1.5 bg-muted/40 p-2.5 border border-border/60">
-                    <span className="text-[9px] retro font-bold text-foreground flex items-center gap-1">
-                      <CheckCircle2 className="size-3 text-emerald-500" />
-                      JUSTIFICATIVAS DO SISTEMA DE DECISÃO:
+                    <span className="flex items-start gap-1 text-[9px] leading-relaxed font-bold text-foreground retro">
+                      <CheckCircle2 className="mt-0.5 size-3 shrink-0 text-emerald-500" />
+                      <span className="min-w-0">JUSTIFICATIVAS</span>
                     </span>
                     <ul className="flex flex-col gap-1 pl-4 list-disc text-[10px] text-muted-foreground leading-relaxed">
                       {item.reasons.map((reason, rIdx) => (

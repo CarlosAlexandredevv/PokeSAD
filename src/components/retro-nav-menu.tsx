@@ -163,7 +163,7 @@ export function RetroNavMenu({
         <div
           role="menu"
           aria-label="Opções do Menu"
-          className="absolute right-0 top-full mt-2 w-72 sm:w-80 border-4 border-foreground bg-card p-3 shadow-2xl z-50 animate-in fade-in zoom-in-95"
+          className="absolute right-0 top-full z-50 mt-2 max-h-[min(32rem,calc(100dvh-5.5rem))] w-[min(20rem,calc(100vw-2.75rem))] overflow-y-auto border-4 border-foreground bg-card p-3 shadow-2xl animate-in fade-in zoom-in-95"
         >
           {/* Header */}
           <div className="flex items-center justify-between pb-2 mb-2 border-b-2 border-foreground/30">
@@ -202,11 +202,11 @@ export function RetroNavMenu({
                   setOpen(false);
                   onOpenLibrary();
                 }}
-                className="flex items-center justify-between w-full border-2 border-foreground/60 bg-background hover:bg-muted p-2 text-left transition-all active:scale-95 cursor-pointer hover:border-foreground"
+                className="flex w-full cursor-pointer items-center justify-between gap-2 border-2 border-foreground/60 bg-background p-2 text-left transition-all hover:border-foreground hover:bg-muted active:scale-95"
               >
-                <div className="flex items-center gap-2">
-                  <FolderOpen className="size-4 text-yellow-500 shrink-0" />
-                  <span className="text-[10px] retro font-bold">BIBLIOTECA DE TIMES</span>
+                <div className="flex min-w-0 items-center gap-2">
+                  <FolderOpen className="size-4 shrink-0 text-yellow-500" />
+                  <span className="min-w-0 text-[10px] leading-snug font-bold retro">BIBLIOTECA</span>
                 </div>
                 <Badge className="text-[8px] retro py-0 px-1.5 bg-primary text-primary-foreground">
                   {savedTeamsCount}/12
@@ -220,11 +220,11 @@ export function RetroNavMenu({
                   onOpenBox();
                 }}
                 data-tour="box"
-                className="flex items-center justify-between w-full border-2 border-foreground/60 bg-background hover:bg-muted p-2 text-left transition-all active:scale-95 cursor-pointer hover:border-foreground mt-1.5"
+                className="mt-1.5 flex w-full cursor-pointer items-center justify-between gap-2 border-2 border-foreground/60 bg-background p-2 text-left transition-all hover:border-foreground hover:bg-muted active:scale-95"
               >
-                <div className="flex items-center gap-2">
-                  <Box className="size-4 text-yellow-500 shrink-0" />
-                  <span className="text-[10px] retro font-bold">MINHA BOX</span>
+                <div className="flex min-w-0 items-center gap-2">
+                  <Box className="size-4 shrink-0 text-yellow-500" />
+                  <span className="min-w-0 text-[10px] leading-snug font-bold retro">MINHA BOX</span>
                 </div>
                 <Badge className="text-[8px] retro py-0 px-1.5 bg-primary text-primary-foreground">
                   {boxCount}
@@ -239,11 +239,11 @@ export function RetroNavMenu({
                     onOpenTrainerPicker();
                   }}
                   data-tour="trainer"
-                  className="flex items-center justify-between w-full border-2 border-foreground/60 bg-background hover:bg-muted p-2 text-left transition-all active:scale-95 cursor-pointer hover:border-foreground mt-1.5"
+                  className="mt-1.5 flex w-full cursor-pointer items-center justify-between gap-2 border-2 border-foreground/60 bg-background p-2 text-left transition-all hover:border-foreground hover:bg-muted active:scale-95"
                 >
-                  <div className="flex items-center gap-2">
-                    <User className="size-4 text-yellow-500 shrink-0" />
-                    <span className="text-[10px] retro font-bold">TROCAR TREINADOR</span>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <User className="size-4 shrink-0 text-yellow-500" />
+                    <span className="min-w-0 text-[10px] leading-snug font-bold retro">TROCAR TREINADOR</span>
                   </div>
                 </button>
               )}
@@ -266,13 +266,13 @@ export function RetroNavMenu({
                 <button
                   type="button"
                   onClick={toggleSfx}
-                  className={`flex items-center justify-between border-2 px-2 py-1.5 text-[9px] retro transition-all cursor-pointer ${
+                  className={`flex w-full flex-wrap items-center justify-between gap-1 border-2 px-2 py-1.5 text-[9px] retro transition-all cursor-pointer ${
                     sfxEnabled
                       ? "border-emerald-600 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 font-bold"
                       : "border-border bg-background text-muted-foreground"
                   }`}
                 >
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex min-w-0 items-center gap-1.5">
                     {sfxEnabled ? (
                       <Volume2 className="size-3.5 text-emerald-500" />
                     ) : (
@@ -306,13 +306,13 @@ export function RetroNavMenu({
                 <button
                   type="button"
                   onClick={toggleBgm}
-                  className={`flex items-center justify-between border-2 px-2 py-1.5 text-[9px] retro transition-all cursor-pointer ${
+                  className={`flex w-full flex-wrap items-center justify-between gap-1 border-2 px-2 py-1.5 text-[9px] retro transition-all cursor-pointer ${
                     bgmEnabled
                       ? "border-yellow-600 bg-yellow-600/10 text-yellow-700 dark:text-yellow-400 font-bold"
                       : "border-border bg-background text-muted-foreground"
                   }`}
                 >
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex min-w-0 items-center gap-1.5">
                     {bgmEnabled ? (
                       <Volume2 className="size-3.5 animate-bounce text-yellow-500" />
                     ) : (
@@ -349,9 +349,9 @@ export function RetroNavMenu({
                     playRetroSelectSound();
                     toggleTheme();
                   }}
-                  className="flex items-center justify-between border-2 border-foreground/60 bg-background hover:bg-muted px-2 py-1.5 text-[9px] retro transition-all cursor-pointer"
+                  className="flex w-full flex-wrap items-center justify-between gap-1 border-2 border-foreground/60 bg-background px-2 py-1.5 text-[9px] retro transition-all cursor-pointer hover:bg-muted"
                 >
-                  <span className="flex items-center gap-1.5">
+                  <span className="flex min-w-0 items-center gap-1.5">
                     {theme === "dark" ? (
                       <Moon className="size-3.5 text-indigo-400" />
                     ) : (

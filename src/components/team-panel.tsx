@@ -135,7 +135,7 @@ export function TeamPanel({
                 : "Quantidade de Pokémon aleatórios da equipe inimiga"
             }
             onChange={(event) => onRandomCountChange(Number(event.target.value))}
-            className={`h-6 cursor-pointer border ${colors.controlBorder} bg-background px-1 retro text-[9px] ${colors.text} disabled:cursor-not-allowed disabled:opacity-40`}
+            className={`h-8 cursor-pointer border ${colors.controlBorder} bg-background px-1 retro text-[9px] sm:h-6 ${colors.text} disabled:cursor-not-allowed disabled:opacity-40`}
           >
             {Array.from({ length: openSlots }, (_, index) => index + 1).map((count) => (
               <option key={count} value={count}>
@@ -153,7 +153,7 @@ export function TeamPanel({
                 ? `Substituir ${isAlly ? "o time" : "a equipe"} por ${effectiveRandomCount} ${drawNoun}`
                 : `Completar com até ${effectiveRandomCount} ${drawNoun}`
             }
-            className={`p-1 ${colors.hoverBg} ${colors.text} retro text-[9px] flex items-center gap-1 border ${colors.controlBorder} cursor-pointer disabled:cursor-not-allowed disabled:opacity-40`}
+            className={`flex h-8 cursor-pointer items-center gap-1 border ${colors.controlBorder} px-1.5 ${colors.hoverBg} ${colors.text} retro text-[9px] disabled:cursor-not-allowed disabled:opacity-40 sm:h-6`}
           >
             <Dices className="size-3" />
             <span className="hidden sm:inline">ALEATÓRIO</span>
