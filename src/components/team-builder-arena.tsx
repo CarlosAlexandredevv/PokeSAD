@@ -21,7 +21,14 @@ import { ArenaMobileDeck } from "@/components/arena-mobile-deck";
 import { ArenaDialogs } from "@/components/arena-dialogs";
 import { ArenaTour } from "@/components/arena-tour";
 import { type Pokemon, getPokemonById, POKEMON_POOL } from "@/features/pokemon/pool";
-import { openRandomSlots, rollRandomTeam } from "@/features/pokemon/roll-random-team";
+import {
+  drawableCount,
+  openRandomSlots,
+  randomDrawBlock,
+  randomDrawMessage,
+  randomSource,
+  rollRandomTeam,
+} from "@/features/pokemon/roll-random-team";
 import { swapNeighbor } from "@/features/teams/editor";
 import type { OpenTeam, SavedTeam } from "@/features/teams/types";
 import { useTeamLibrary, pokemonFromIds } from "@/features/teams/use-team-library";
@@ -37,6 +44,17 @@ import {
   shouldAutoStartArenaTour,
   tourPinsStartMenu,
 } from "@/features/tour/arena-tour";
+
+const RANDOM_BOX_STORAGE_KEY = "pokesad-random-box";
+
+function subscribeRandomBox(onStoreChange: () => void) {
+  window.addEventListener("pokesad-random-box", onStoreChange);
+  return () => window.removeEventListener("pokesad-random-box", onStoreChange);
+}
+
+function readRandomFromBox() {
+  return window.localStorage.getItem(RANDOM_BOX_STORAGE_KEY) === "on";
+}
 
 function subscribeTourCookie() {
   return () => {};
@@ -108,6 +126,7 @@ export function TeamBuilderArena({
   const [opponentRandomCount, setOpponentRandomCount] = useState(3);
   const [allyReplace, setAllyReplace] = useState(false);
   const [opponentReplace, setOpponentReplace] = useState(false);
+  const allyFromBox = useSyncExternalStore(subscribeRandomBox, readRandomFromBox, () => false);
 
   const library = useTeamLibrary({
     allyTeam,
@@ -158,10 +177,25 @@ export function TeamBuilderArena({
   const allyCount = Math.min(allyRandomCount, allyOpen);
   const opponentCount = Math.min(opponentRandomCount, opponentOpen);
 
+  const changeAllyFromBox = (next: boolean) => {
+    window.localStorage.setItem(RANDOM_BOX_STORAGE_KEY, next ? "on" : "off");
+    window.dispatchEvent(new Event("pokesad-random-box"));
+  };
+
   const randomizeAlly = () => {
+    const source = allyFromBox ? randomSource(POKEMON_POOL, boxIds) : POKEMON_POOL;
+    const block = randomDrawBlock(
+      allyFromBox,
+      source.length,
+      drawableCount(allyTeam, allyReplace, source),
+    );
+    if (block) {
+      toast.info(randomDrawMessage(block, allyFromBox));
+      return;
+    }
     playRetroHopSound();
     setAllyTeam((current) =>
-      rollRandomTeam(current, allyCount, allyReplace, maxSlots, POKEMON_POOL),
+      rollRandomTeam(current, allyCount, allyReplace, maxSlots, source),
     );
   };
 
@@ -308,6 +342,8 @@ export function TeamBuilderArena({
             maxSlots={maxSlots}
             replace={allyReplace}
             onReplaceChange={setAllyReplace}
+            fromBox={allyFromBox}
+            onFromBoxChange={changeAllyFromBox}
             randomCount={allyRandomCount}
             onRandomCountChange={setAllyRandomCount}
             onRandomize={randomizeAlly}

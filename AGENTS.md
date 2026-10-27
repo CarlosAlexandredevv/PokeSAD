@@ -93,6 +93,7 @@ scripts/build-pool.ts       gera data/pool.json a partir da PokéAPI
 - **RN11** A IA só reescreve a justificativa; não altera o ranking. O sistema funciona sem ela.
 - **RN12** Resultado determinístico: mesma entrada e mesmos pesos geram o mesmo ranking.
 - **RN13** Pool de candidatos: todas as espécies da Pokédex nacional (ids 1 até o total de `pokemon-species` na PokéAPI). Formas alternativas ficam de fora.
+- **RN14** No time azul, o sorteio aleatório aceita o filtro **DA BOX**. Desligado, a fonte é a Pokédex. Ligado, a fonte é a interseção da box com o pool. A escolha fica em `localStorage` na chave `pokesad-random-box` (`"on"` ou `"off"`) e começa desligada. O time vermelho continua na Pokédex inteira. Box vazia, ou box já toda no time sem substituir, não altera o time e avisa.
 
 ## Modelo de pontuação
 
