@@ -56,30 +56,32 @@ export function getRecommendations(
         ? calculateOpponentModeScores(candidate, opponentTeam, allyTeam, weights)
         : calculateComplementModeScores(candidate, allyTeam, weights);
 
-    const reasons = generateExplanations(
-      candidate,
-      mode,
-      allyTeam,
-      opponentTeam,
-      components
-    );
-
     return {
       pokemon: candidate,
       score: components.score,
       components,
-      reasons,
+      reasons: [],
     };
   });
 
-  // Sorting: Score (desc) -> BST (desc) -> ID (asc)
+  // Desempate: score, BST, número da Pokédex.
   scoredList.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
     if (b.pokemon.bst !== a.pokemon.bst) return b.pokemon.bst - a.pokemon.bst;
     return a.pokemon.id - b.pokemon.id;
   });
 
-  const ranking = scoredList.slice(0, limit);
+  // RN10: texto só de quem entra no ranking. O restante só precisa do score para ordenar.
+  const ranking = scoredList.slice(0, limit).map((item) => ({
+    ...item,
+    reasons: generateExplanations(
+      item.pokemon,
+      mode,
+      allyTeam,
+      opponentTeam,
+      item.components,
+    ),
+  }));
 
   // Full 6-team greedy completion
   let fullTeamPreview: Pokemon[] | undefined;
