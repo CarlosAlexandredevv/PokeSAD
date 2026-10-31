@@ -48,6 +48,14 @@ test("box vazia não completa o time com o dex", () => {
   );
 });
 
+test("cada linha do ranking pedido traz pelo menos três justificativas", () => {
+  const result = getRecommendations([], [charizard], "opponent", undefined, 5);
+  assert.equal(result.ranking.length, 5);
+  for (const row of result.ranking) {
+    assert.ok(row.reasons.length >= 3, `${row.pokemon.name} ficou com ${row.reasons.length} justificativas`);
+  }
+});
+
 test("sem box, Golem e Gyarados contra Charizard mantêm o score obrigatório", () => {
   const result = getRecommendations([], [charizard], "opponent", undefined, 1025);
   const byId = new Map(result.ranking.map((item) => [item.pokemon.id, item]));
