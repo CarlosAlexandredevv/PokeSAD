@@ -70,7 +70,10 @@ export function RetroBgmPlayer({
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        rootRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+      }
     };
 
     window.addEventListener("pointerdown", onPointer);
@@ -110,6 +113,8 @@ export function RetroBgmPlayer({
       {open && (
         <div
           id="app-settings"
+          role="region"
+          aria-label="Configurações de áudio"
           className="absolute right-0 top-full mt-1 flex w-[min(18rem,calc(100vw-2.75rem))] max-w-[calc(100vw-2.75rem)] flex-col gap-2 border-4 border-foreground bg-card p-2 shadow-xl"
         >
           <p className="px-0.5 text-[0.5rem] retro text-muted-foreground">CONFIGURAÇÕES</p>

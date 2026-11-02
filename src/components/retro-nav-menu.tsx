@@ -91,6 +91,7 @@ export function RetroNavMenu({
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         setOpen(false);
+        menuRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
       }
     }
 
@@ -135,6 +136,7 @@ export function RetroNavMenu({
         variant="outline"
         size="sm"
         aria-expanded={shown}
+        aria-controls="main-menu-options"
         aria-label="Menu principal"
         onClick={() => {
           playRetroSelectSound();
@@ -161,8 +163,9 @@ export function RetroNavMenu({
       {/* Retro Dropdown Panel (Start Menu Style) */}
       {shown && (
         <div
-          role="menu"
-          aria-label="Opções do Menu"
+          role="region"
+          id="main-menu-options"
+          aria-label="Opções do menu principal"
           className="absolute right-0 top-full z-50 mt-2 max-h-[min(32rem,calc(100dvh-5.5rem))] w-[min(20rem,calc(100vw-2.75rem))] overflow-y-auto border-4 border-foreground bg-card p-3 shadow-2xl animate-in fade-in zoom-in-95"
         >
           {/* Header */}
@@ -289,6 +292,7 @@ export function RetroNavMenu({
                   <span className="text-[0.5rem] retro text-muted-foreground">VOL</span>
                   <input
                     type="range"
+                    aria-label="Volume dos efeitos sonoros"
                     min={0}
                     max={100}
                     value={sfxLevel}
@@ -329,6 +333,7 @@ export function RetroNavMenu({
                   <span className="text-[0.5rem] retro text-muted-foreground">VOL</span>
                   <input
                     type="range"
+                    aria-label="Volume da música de fundo"
                     min={0}
                     max={100}
                     value={bgmLevel}

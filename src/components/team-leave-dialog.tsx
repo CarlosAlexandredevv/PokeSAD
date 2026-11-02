@@ -1,5 +1,6 @@
 "use client";
 
+import { useModalFocus } from "@/hooks/use-modal-focus";
 import { Button } from "@/components/ui/8bit/button";
 import {
   type LeaveChoice,
@@ -26,11 +27,14 @@ export function TeamLeaveDialog({
   error,
   onChoice,
 }: TeamLeaveDialogProps) {
+  const modalRef = useModalFocus<HTMLElement>(open && choices.length > 0, () => { if (!busy && choices.includes("cancel")) onChoice("cancel"); });
   if (!open || choices.length === 0) return null;
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm animate-in fade-in">
       <section
+        ref={modalRef}
+        aria-modal="true"
         role="dialog"
         aria-label="Alterações não gravadas"
         className="w-full max-w-sm border-4 border-foreground bg-card p-4 shadow-2xl"
@@ -45,7 +49,7 @@ export function TeamLeaveDialog({
               : "Você possui Pokémon não salvos na arena. O que deseja fazer antes de carregar o time selecionado?"
             : "Você possui Pokémon não salvos na arena. Deseja salvar o time atual antes de começar um novo?"}
         </p>
-        {error ? <p className="mb-2 text-[0.625rem] retro text-destructive">{error}</p> : null}
+        {error ? <p role="alert" className="mb-2 text-[0.625rem] retro text-destructive">{error}</p> : null}
         <div className="flex flex-col gap-2">
           {choices.map((choice) => (
             <Button

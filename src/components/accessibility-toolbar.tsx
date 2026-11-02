@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, RotateCcw } from "lucide-react";
+import { Sparkles, RotateCcw, ChevronUp, Accessibility } from "lucide-react";
 import { useAccessibility } from "@/components/accessibility-provider";
 
 /**
@@ -27,6 +27,8 @@ export function GovBrContrastIcon({ className = "size-3.5" }: { className?: stri
 
 export function AccessibilityToolbar() {
   const {
+    toolbarCollapsed,
+    setToolbarCollapsed,
     highContrast,
     reduceMotion,
     motionReduced,
@@ -38,17 +40,16 @@ export function AccessibilityToolbar() {
 
   return (
     <aside
+      id="accessibility-panel"
+      hidden={toolbarCollapsed}
       aria-label="Barra de acessibilidade"
       className="accessibility-toolbar flex shrink-0 items-center justify-between gap-1.5 border-b-2 border-foreground/30 bg-background/95 px-2 py-1 text-[0.5625rem] sm:text-[0.625rem] text-foreground sm:px-4 backdrop-blur-xs select-none"
     >
       {/* Link de salto de foco para usuários de leitor de tela / navegação por teclado */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:static focus:z-50 focus:border-2 focus:border-foreground focus:bg-primary focus:px-2 focus:py-1 focus:text-primary-foreground retro"
-      >
-        Pular para o conteúdo principal
-      </a>
 
+      <button type="button" data-accessibility-collapse aria-label="Recolher barra de acessibilidade" aria-controls="accessibility-panel" aria-expanded="true" onClick={() => setToolbarCollapsed(true)} className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center border border-foreground bg-background text-foreground" title="Recolher barra de acessibilidade">
+        <ChevronUp aria-hidden="true" className="size-4" />
+      </button>
       {/* Rótulo retrô discreto */}
       <div className="flex items-center gap-1.5">
         <span
@@ -140,9 +141,10 @@ export function AccessibilityToolbar() {
           type="button"
           aria-label={
             motionReduced
-              ? "Reativar animações e GIFs animados"
+              ? (!reduceMotion ? "Movimento reduzido ativado pelo dispositivo" : "Desativar redução de estímulos; a preferência do dispositivo será respeitada")
               : "Reduzir estímulos (desativa animações e usa imagens estáticas)"
           }
+          disabled={motionReduced && !reduceMotion}
           aria-pressed={motionReduced}
           aria-describedby="motion-description"
           title="Desativa animações, transições e substitui GIFs animados por sprites estáticos"
@@ -182,5 +184,16 @@ export function AccessibilityToolbar() {
         </span>
       </div>
     </aside>
+  );
+}
+
+
+export function AccessibilityLauncher() {
+  const { toolbarCollapsed, setToolbarCollapsed } = useAccessibility();
+  return (
+    <button type="button" hidden={!toolbarCollapsed} data-accessibility-launcher aria-expanded={!toolbarCollapsed} aria-controls="accessibility-panel" onClick={() => setToolbarCollapsed(false)} className="accessibility-launcher inline-flex max-w-full min-w-0 min-h-10 items-center justify-center gap-2 border-2 border-border bg-background px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">
+      <Accessibility className="size-4 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 [overflow-wrap:anywhere]">ACESSIBILIDADE</span>
+    </button>
   );
 }

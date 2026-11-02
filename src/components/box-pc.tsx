@@ -1,5 +1,6 @@
 'use client';
 
+import { useModalFocus } from "@/hooks/use-modal-focus";
 import {
   useEffect,
   useLayoutEffect,
@@ -45,6 +46,7 @@ type BoxPcProps = {
 };
 
 export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
+  const modalRef = useModalFocus<HTMLDivElement>(isOpen, onClose);
   const {
     query,
     setQuery,
@@ -210,6 +212,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
     <div className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/65 p-2 backdrop-blur-[2px] animate-in fade-in sm:items-center sm:p-6">
       <div className="flex h-full max-h-[860px] w-full max-w-5xl flex-col sm:h-[88vh] sm:max-h-[900px]">
         <div
+          ref={modalRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="box-pc-title"

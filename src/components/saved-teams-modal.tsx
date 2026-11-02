@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useModalFocus } from "@/hooks/use-modal-focus";
 import Image from "@/components/accessible-image";
 import {
   Search,
@@ -51,7 +52,11 @@ export function SavedTeamsModal({
   const [editName, setEditName] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useModalFocus<HTMLDivElement>(open, () => {
+    if (editingTeamId) setEditingTeamId(null);
+    else if (confirmDeleteId) setConfirmDeleteId(null);
+    else onClose();
+  });
 
   // Close on Escape
   useEffect(() => {

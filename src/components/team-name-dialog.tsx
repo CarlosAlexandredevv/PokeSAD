@@ -1,5 +1,6 @@
 "use client";
 
+import { useModalFocus } from "@/hooks/use-modal-focus";
 import { useState } from "react";
 import { Button } from "@/components/ui/8bit/button";
 import { TEAM_NAME_MAX } from "@/features/teams/types";
@@ -21,12 +22,15 @@ export function TeamNameDialog({
   onConfirm,
   onCancel,
 }: TeamNameDialogProps) {
+  const modalRef = useModalFocus<HTMLFormElement>(open, () => { if (!busy) onCancel(); });
   const [name, setName] = useState("");
   if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm animate-in fade-in">
       <form
+        ref={modalRef}
+        aria-modal="true"
         role="dialog"
         aria-label={title}
         className="w-full max-w-sm border-4 border-foreground bg-card p-4"
@@ -41,10 +45,11 @@ export function TeamNameDialog({
           onChange={(event) => setName(event.target.value)}
           maxLength={TEAM_NAME_MAX}
           aria-label="Nome do time"
-          autoFocus
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? "team-name-error" : undefined}
           className="h-8 w-full border-2 border-foreground bg-background px-2 text-[0.6875rem] retro"
         />
-        {error ? <p className="mt-2 text-[0.625rem] retro text-destructive">{error}</p> : null}
+        {error ? <p id="team-name-error" role="alert" className="mt-2 text-[0.625rem] retro text-destructive">{error}</p> : null}
         <div className="mt-3 flex gap-2">
           <Button type="submit" size="sm" disabled={busy} className="text-[0.5625rem] retro">
             GRAVAR

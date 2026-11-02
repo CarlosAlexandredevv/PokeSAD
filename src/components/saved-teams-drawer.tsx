@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useModalFocus } from "@/hooks/use-modal-focus";
 import Image from "@/components/accessible-image";
 import { Button } from "@/components/ui/8bit/button";
 import type { SavedTeam } from "@/features/teams/types";
@@ -30,23 +31,9 @@ export function SavedTeamsDrawer({
   onOpen,
   onDelete,
 }: SavedTeamsDrawerProps) {
-  const panelRef = useRef<HTMLElement>(null);
+  const panelRef = useModalFocus<HTMLElement>(open, onClose);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement;
-    panelRef.current?.focus();
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      if (previous instanceof HTMLElement) previous.focus();
-    };
-  }, [open, onClose]);
 
   if (!open) return null;
 

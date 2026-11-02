@@ -1,3 +1,4 @@
+import { AccessibilityLauncher } from "@/components/accessibility-toolbar";
 import { Suspense } from "react";
 import Image from "next/image";
 import { cookies } from "next/headers";
@@ -29,11 +30,17 @@ function shareQueryFrom(params: { [key: string]: string | string[] | undefined }
 export default async function Home({ searchParams }: PageProps<"/">) {
   const shareQuery = shareQueryFrom(await searchParams);
   return (
-    <main id="main-content" className="relative flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-x-clip overflow-y-auto bg-pokemon-pattern px-3 pt-2 pb-2 sm:px-6 sm:pt-3 sm:pb-3">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="relative flex h-full min-h-0 w-full min-w-0 flex-1 flex-col overflow-x-clip overflow-y-auto bg-pokemon-pattern px-3 pt-2 pb-2 sm:px-6 sm:pt-3 sm:pb-3">
       {/* 8-bit Retro Music Player (HUD) */}
-      <Suspense fallback={<RetroBgmPlayer sfxOn={false} bgmOn={false} sfxVolume={100} bgmVolume={100} />}>
-        <SoundHud />
-      </Suspense>
+      <div className="relative z-40 mb-2 flex shrink-0 flex-wrap items-start justify-end gap-2">
+        <AccessibilityLauncher />
+        <Suspense fallback={<RetroBgmPlayer sfxOn={false} bgmOn={false} sfxVolume={100} bgmVolume={100} />}>
+          <SoundHud />
+        </Suspense>
+      </div>
 
       {/* Background pixel Pokéballs */}
       <div className="decorative-background absolute top-4 left-4 sm:top-10 sm:left-10 opacity-20 pointer-events-none select-none animate-pulse">
