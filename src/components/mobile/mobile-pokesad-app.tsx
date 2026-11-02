@@ -1,0 +1,310 @@
+"use client";
+
+import { useState } from "react";
+import { type Pokemon } from "@/features/pokemon/pool";
+import type { RegionId } from "@/features/pokemon/generations";
+import type { ShareSliders } from "@/features/share/link";
+import type { OpenTeam, SavedTeam } from "@/features/teams/types";
+import type { TrainerDefinition } from "@/features/trainers/trainers";
+import { useTeamLibrary } from "@/features/teams/use-team-library";
+import { ArenaDialogs } from "@/components/arena-dialogs";
+import { useToast } from "@/components/ui/retro-toast";
+
+import { MobileBottomNav, type MobileTab } from "./mobile-bottom-nav";
+import { MobileGuidedBuilder } from "./mobile-guided-builder";
+import { MobileRecommendations } from "./mobile-recommendations";
+import { MobileBoxScreen } from "./mobile-box-screen";
+import { MobileSettingsScreen } from "./mobile-settings-screen";
+import { MobileSearchScreen } from "./mobile-search-screen";
+
+export type BattleSetup = {
+  team: Pokemon[];
+  opponent: Pokemon[];
+  mode: "complement" | "opponent";
+};
+
+export type MobilePokeSadAppProps = {
+  userName: string;
+  trainer?: TrainerDefinition;
+  battleSetup: BattleSetup;
+  setBattleSetup: React.Dispatch<React.SetStateAction<BattleSetup>>;
+  boxIds: readonly number[];
+  onToggleBox: (id: number) => void;
+  openTeam: OpenTeam | null;
+  setOpenTeam: (team: OpenTeam | null) => void;
+  onApplyTeam: (team: SavedTeam, pokemon: Pokemon[]) => void;
+  sliders: ShareSliders;
+  setSliders: React.Dispatch<React.SetStateAction<ShareSliders>>;
+  regions: RegionId[];
+  setRegions: React.Dispatch<React.SetStateAction<RegionId[]>>;
+  onShare: () => void;
+  onOpenTrainerPicker: () => void;
+  onSignOut: () => void;
+  activeStep?: "arena" | "decision";
+  setActiveStep?: (step: "arena" | "decision") => void;
+};
+
+export function MobilePokeSadApp({
+  userName,
+  trainer,
+  battleSetup,
+  setBattleSetup,
+  boxIds,
+  onToggleBox,
+  openTeam,
+  setOpenTeam,
+  onApplyTeam,
+  sliders,
+  setSliders,
+  regions,
+  setRegions,
+  onShare,
+  onOpenTrainerPicker,
+  onSignOut,
+  activeStep = "arena",
+  setActiveStep,
+}: MobilePokeSadAppProps) {
+  const toast = useToast();
+  const [currentTab, setCurrentTab] = useState<MobileTab>(
+    activeStep === "decision" ? "analysis" : "team",
+  );
+  const [prevActiveStep, setPrevActiveStep] = useState(activeStep);
+
+  // Sincroniza se activeStep mudar externamente (ex: deep link ou retorno)
+  if (prevActiveStep !== activeStep) {
+    setPrevActiveStep(activeStep);
+    if (activeStep === "decision") {
+      setCurrentTab("analysis");
+    }
+  }
+
+  const [searchTarget, setSearchTarget] = useState<{
+    grid: "ally" | "opponent";
+    mode: "add" | "replace";
+    index?: number;
+  } | null>(null);
+
+  // Hook compartilhado de times salvos
+  const library = useTeamLibrary({
+    allyTeam: battleSetup.team,
+    setAllyTeam: (newTeam) =>
+      setBattleSetup((prev) => ({ ...prev, team: newTeam })),
+    openTeam,
+    onOpenTeamChange: setOpenTeam,
+    onApplyTeam,
+  });
+
+  // Manipulador de adição ou substituição de Pokémon vindo da busca
+  const handleSelectPokemon = (pokemon: Pokemon) => {
+    if (!searchTarget) return;
+
+    if (searchTarget.grid === "ally") {
+      // Regra RN02: Sem Pokémon repetido no time
+      if (
+        battleSetup.team.some(
+          (p, i) =>
+            p.id === pokemon.id &&
+            (searchTarget.mode !== "replace" || i !== searchTarget.index),
+        )
+      ) {
+        toast.error(`${pokemon.name} já faz parte do time.`);
+        return;
+      }
+
+      setBattleSetup((prev) => {
+        if (searchTarget.mode === "add") {
+          if (prev.team.length >= 6) {
+            toast.error("O time já possui o máximo de 6 Pokémon.");
+            return prev;
+          }
+          return { ...prev, team: [...prev.team, pokemon] };
+        } else if (
+          searchTarget.mode === "replace" &&
+          searchTarget.index !== undefined
+        ) {
+          const nextTeam = [...prev.team];
+          nextTeam[searchTarget.index] = pokemon;
+          return { ...prev, team: nextTeam };
+        }
+        return prev;
+      });
+      toast.success(`${pokemon.name} adicionado ao seu time.`);
+    } else {
+      // Opponent side
+      setBattleSetup((prev) => {
+        if (searchTarget.mode === "add") {
+          if (prev.opponent.length >= 6) {
+            toast.error("Oponente já possui o máximo de 6 Pokémon.");
+            return prev;
+          }
+          return { ...prev, opponent: [...prev.opponent, pokemon] };
+        } else if (
+          searchTarget.mode === "replace" &&
+          searchTarget.index !== undefined
+        ) {
+          const nextOpp = [...prev.opponent];
+          nextOpp[searchTarget.index] = pokemon;
+          return { ...prev, opponent: nextOpp };
+        }
+        return prev;
+      });
+      toast.success(`${pokemon.name} definido como adversário.`);
+    }
+
+    setSearchTarget(null);
+  };
+
+  // Se a tela de busca estiver aberta, renderiza em tela cheia com retorno
+  if (searchTarget) {
+    const isAlly = searchTarget.grid === "ally";
+    const title = isAlly
+      ? searchTarget.mode === "add"
+        ? "Adicionar ao meu time"
+        : `Substituir #${(searchTarget.index ?? 0) + 1}`
+      : searchTarget.mode === "add"
+        ? "Adicionar adversário"
+        : `Substituir adversário #${(searchTarget.index ?? 0) + 1}`;
+
+    const blockedIds = isAlly
+      ? battleSetup.team.map((p) => p.id)
+      : battleSetup.opponent.map((p) => p.id);
+
+    return (
+      <div className="fixed inset-0 z-50 flex flex-col bg-background">
+        <MobileSearchScreen
+          title={title}
+          subtitle={
+            isAlly
+              ? "Escolha um Pokémon para o seu time"
+              : "Escolha quem você quer enfrentar"
+          }
+          onSelect={handleSelectPokemon}
+          onBack={() => setSearchTarget(null)}
+          blockedIds={blockedIds}
+          boxIds={boxIds}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-background">
+      {/* Área principal de conteúdo de acordo com a aba selecionada */}
+      <div className="relative flex-1 min-h-0 overflow-y-auto pb-[calc(env(safe-area-inset-bottom,0px)+4.25rem)]">
+        {currentTab === "team" && (
+          <MobileGuidedBuilder
+            userName={userName}
+            mode={battleSetup.mode}
+            onModeChange={(mode) =>
+              setBattleSetup((prev) => ({ ...prev, mode }))
+            }
+            allyTeam={battleSetup.team}
+            opponentTeam={battleSetup.opponent}
+            onAllyTeamChange={(team) =>
+              setBattleSetup((prev) => ({ ...prev, team }))
+            }
+            onOpponentTeamChange={(opponent) =>
+              setBattleSetup((prev) => ({ ...prev, opponent }))
+            }
+            onOpenSearch={(target) => setSearchTarget(target)}
+            onAdvanceToDecision={() => {
+              setCurrentTab("analysis");
+              setActiveStep?.("decision");
+            }}
+            boxIds={boxIds}
+            openTeam={openTeam}
+            onOpenSavedTeams={library.openDrawer}
+            onSaveCurrentTeam={library.askSave}
+          />
+        )}
+
+        {currentTab === "analysis" && (
+          <MobileRecommendations
+            allyTeam={battleSetup.team}
+            opponentTeam={battleSetup.opponent}
+            mode={battleSetup.mode}
+            boxIds={boxIds}
+            sliders={sliders}
+            onSlidersChange={setSliders}
+            regions={regions}
+            onRegionsChange={setRegions}
+            onAddPokemonToAlly={(chosen) => {
+              setBattleSetup((prev) => {
+                if (
+                  prev.team.length >= 6 ||
+                  prev.team.some((p) => p.id === chosen.id)
+                ) {
+                  return prev;
+                }
+                return {
+                  ...prev,
+                  team: [...prev.team, chosen],
+                };
+              });
+              toast.success(`${chosen.name} adicionado ao time.`);
+            }}
+            onBack={() => {
+              setCurrentTab("team");
+              setActiveStep?.("arena");
+            }}
+            onShare={onShare}
+          />
+        )}
+
+        {currentTab === "box" && (
+          <MobileBoxScreen
+            boxIds={boxIds}
+            onToggleBox={onToggleBox}
+            onAddToTeam={(pokemon) => {
+              if (battleSetup.team.length >= 6) {
+                toast.error("O time já está completo (máx 6).");
+                return;
+              }
+              if (battleSetup.team.some((p) => p.id === pokemon.id)) {
+                toast.error(`${pokemon.name} já está no seu time.`);
+                return;
+              }
+              setBattleSetup((prev) => ({
+                ...prev,
+                team: [...prev.team, pokemon],
+              }));
+              toast.success(`${pokemon.name} adicionado ao time!`);
+            }}
+            allyTeamIds={battleSetup.team.map((p) => p.id)}
+          />
+        )}
+
+        {currentTab === "settings" && (
+          <MobileSettingsScreen
+            userName={userName}
+            trainer={trainer}
+            onOpenTrainerPicker={onOpenTrainerPicker}
+            onSignOut={onSignOut}
+          />
+        )}
+      </div>
+
+      {/* Navegação Inferior Fixa */}
+      <MobileBottomNav
+        currentTab={currentTab}
+        onSelectTab={(tab) => {
+          setCurrentTab(tab);
+          if (tab === "analysis") {
+            setActiveStep?.("decision");
+          } else if (tab === "team") {
+            setActiveStep?.("arena");
+          }
+        }}
+        teamCount={battleSetup.team.length}
+        boxCount={boxIds.length}
+      />
+
+      {/* Diálogos de times salvos (Salvar, Abrir, Renomear, Excluir) */}
+      <ArenaDialogs
+        library={library}
+        openTeam={openTeam}
+        allyCount={battleSetup.team.length}
+      />
+    </div>
+  );
+}
