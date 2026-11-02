@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/accessible-image";
 import {
   Search,
   X,
@@ -104,10 +104,10 @@ export function SavedTeamsModal({
         <div className="flex shrink-0 items-center justify-between border-b-4 border-foreground bg-primary px-3 py-2.5 sm:px-4 text-primary-foreground">
           <div className="flex items-center gap-2">
             <FolderOpen className="size-4 sm:size-5 text-yellow-400" />
-            <h2 className="text-[11px] sm:text-xs retro uppercase tracking-wider">
+            <h2 className="text-[0.6875rem] sm:text-xs retro uppercase tracking-wider">
               BIBLIOTECA DE TIMES
             </h2>
-            <Badge variant="outline" className="text-[8px] sm:text-[9px] retro bg-background text-foreground border-foreground ml-1">
+            <Badge variant="outline" className="text-[0.5rem] sm:text-[0.5625rem] retro bg-background text-foreground border-foreground ml-1">
               {teams.length}/12 SALVOS
             </Badge>
           </div>
@@ -120,7 +120,7 @@ export function SavedTeamsModal({
               playRetroSelectSound();
               onClose();
             }}
-            className="text-[9px] retro h-7 px-2 bg-background text-foreground hover:text-foreground"
+            className="text-[0.5625rem] retro h-7 px-2 bg-background text-foreground hover:text-foreground"
           >
             <X className="size-3 mr-1" />
             FECHAR
@@ -136,7 +136,7 @@ export function SavedTeamsModal({
               placeholder="Buscar por nome do time ou Pokémon..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8 w-full border-2 border-foreground bg-background pl-8 pr-8 text-[10px] sm:text-[11px] retro placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-primary"
+              className="h-8 w-full border-2 border-foreground bg-background pl-8 pr-8 text-[0.625rem] sm:text-[0.6875rem] retro placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-primary"
             />
             {searchQuery && (
               <button
@@ -152,7 +152,7 @@ export function SavedTeamsModal({
 
         {/* Action Error Banner */}
         {actionError && (
-          <div className="flex items-center gap-2 bg-destructive/15 border-b-2 border-destructive px-3 py-1.5 text-destructive text-[10px] retro">
+          <div className="flex items-center gap-2 bg-destructive/15 border-b-2 border-destructive px-3 py-1.5 text-destructive text-[0.625rem] retro">
             <ShieldAlert className="size-3.5 shrink-0" />
             <span className="flex-1">{actionError}</span>
             <button
@@ -180,15 +180,15 @@ export function SavedTeamsModal({
               />
               {teams.length === 0 ? (
                 <>
-                  <p className="text-[11px] retro font-bold mb-1">NENHUM TIME SALVO</p>
-                  <p className="text-[9px] retro text-muted-foreground max-w-sm leading-relaxed">
+                  <p className="text-[0.6875rem] retro font-bold mb-1">NENHUM TIME SALVO</p>
+                  <p className="text-[0.5625rem] retro text-muted-foreground max-w-sm leading-relaxed">
                     Monte um time na arena de batalha e clique em &quot;GRAVAR TIME&quot; para salvá-lo aqui.
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="text-[11px] retro font-bold mb-1">NENHUM RESULTADO ENCONTRADO</p>
-                  <p className="text-[9px] retro text-muted-foreground">
+                  <p className="text-[0.6875rem] retro font-bold mb-1">NENHUM RESULTADO ENCONTRADO</p>
+                  <p className="text-[0.5625rem] retro text-muted-foreground">
                     Nenhum time corresponde ao termo &quot;{searchQuery}&quot;.
                   </p>
                 </>
@@ -252,13 +252,13 @@ export function SavedTeamsModal({
                               onChange={(e) => setEditName(e.target.value)}
                               autoFocus
                               maxLength={24}
-                              className="h-7 w-full border-2 border-foreground bg-background px-2 text-[10px] retro"
+                              className="h-7 w-full border-2 border-foreground bg-background px-2 text-[0.625rem] retro"
                             />
                             <Button
                               type="submit"
                               size="sm"
                               disabled={busy}
-                              className="text-[8px] retro h-7 px-2"
+                              className="text-[0.5rem] retro h-7 px-2"
                             >
                               <Check className="size-3" />
                             </Button>
@@ -267,24 +267,24 @@ export function SavedTeamsModal({
                               size="sm"
                               variant="outline"
                               onClick={() => setEditingTeamId(null)}
-                              className="text-[8px] retro h-7 px-2"
+                              className="text-[0.5rem] retro h-7 px-2"
                             >
                               ✕
                             </Button>
                           </form>
                         ) : (
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <h3 className="truncate text-[11px] sm:text-xs retro font-bold text-foreground">
+                            <h3 className="truncate text-[0.6875rem] sm:text-xs retro font-bold text-foreground">
                               {team.name}
                             </h3>
                             {isCurrent && (
-                              <Badge className="text-[8px] retro bg-emerald-600 text-white uppercase py-0 px-1.5 animate-pulse">
+                              <Badge className="text-[0.5rem] retro bg-emerald-600 text-white uppercase py-0 px-1.5 animate-pulse">
                                 EM USO
                               </Badge>
                             )}
                           </div>
                         )}
-                        <p className="text-[8px] retro text-muted-foreground mt-0.5">
+                        <p className="text-[0.5rem] retro text-muted-foreground mt-0.5">
                           Atualizado em {formattedDate} • {members.length}/6 Pokémon
                         </p>
                       </div>
@@ -338,7 +338,7 @@ export function SavedTeamsModal({
                             className="pixelated size-8 shrink-0 object-contain"
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[8px] retro uppercase font-bold leading-tight">
+                            <p className="truncate text-[0.5rem] retro uppercase font-bold leading-tight">
                               {p.name}
                             </p>
                             <div className="flex gap-0.5 mt-0.5 flex-wrap">
@@ -347,7 +347,7 @@ export function SavedTeamsModal({
                                 return (
                                   <span
                                     key={type}
-                                    className={`text-[7px] px-1 py-0 uppercase font-mono font-bold ${
+                                    className={`text-[0.4375rem] px-1 py-0 uppercase font-mono font-bold ${
                                       style ? `${style.bg} ${style.text}` : "bg-zinc-700 text-white"
                                     }`}
                                   >
@@ -365,13 +365,13 @@ export function SavedTeamsModal({
                           key={`empty-${idx}`}
                           className="flex items-center justify-center border border-dashed border-foreground/20 bg-muted/10 p-1.5 h-11"
                         >
-                          <span className="text-[8px] retro text-muted-foreground/40">VAZIO</span>
+                          <span className="text-[0.5rem] retro text-muted-foreground/40">VAZIO</span>
                         </div>
                       ))}
                     </div>
 
                     {/* Team overview pills */}
-                    <div className="flex items-center justify-between text-[8px] retro text-muted-foreground mt-auto pt-2 border-t border-foreground/15">
+                    <div className="flex items-center justify-between text-[0.5rem] retro text-muted-foreground mt-auto pt-2 border-t border-foreground/15">
                       <div className="flex items-center gap-1 flex-wrap">
                         <span className="font-bold">Tipos:</span>
                         {uniqueTypes.map((type) => {
@@ -379,7 +379,7 @@ export function SavedTeamsModal({
                           return (
                             <span
                               key={type}
-                              className={`text-[7px] px-1 py-0 uppercase font-mono font-bold ${
+                              className={`text-[0.4375rem] px-1 py-0 uppercase font-mono font-bold ${
                                 style ? `${style.bg} ${style.text}` : "bg-zinc-700 text-white"
                               }`}
                             >
@@ -397,7 +397,7 @@ export function SavedTeamsModal({
                     <div className="mt-3 pt-2 flex items-center justify-between gap-2 border-t border-foreground/20">
                       {confirmDeleteId === team.id ? (
                         <div className="flex items-center justify-between w-full gap-2 bg-destructive/10 p-1 border border-destructive">
-                          <span className="text-[8px] retro text-destructive font-bold">
+                          <span className="text-[0.5rem] retro text-destructive font-bold">
                             APAGAR TIME?
                           </span>
                           <div className="flex gap-1">
@@ -416,7 +416,7 @@ export function SavedTeamsModal({
                                   }
                                 })();
                               }}
-                              className="text-[8px] retro h-6 px-2 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                              className="text-[0.5rem] retro h-6 px-2 bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             >
                               SIM, APAGAR
                             </Button>
@@ -425,7 +425,7 @@ export function SavedTeamsModal({
                               size="sm"
                               variant="outline"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="text-[8px] retro h-6 px-2"
+                              className="text-[0.5rem] retro h-6 px-2"
                             >
                               CANCELAR
                             </Button>
@@ -442,7 +442,7 @@ export function SavedTeamsModal({
                               playRetroSelectSound();
                               onOpen(team);
                             }}
-                            className={`text-[9px] retro h-8 flex-1 flex items-center justify-center gap-1 cursor-pointer ${
+                            className={`text-[0.5625rem] retro h-8 flex-1 flex items-center justify-center gap-1 cursor-pointer ${
                               isCurrent ? "border-emerald-600 text-emerald-600" : "bg-primary text-primary-foreground"
                             }`}
                           >
@@ -460,7 +460,7 @@ export function SavedTeamsModal({
                               setActionError(null);
                               setConfirmDeleteId(team.id);
                             }}
-                            className="text-[9px] retro h-8 px-2 text-destructive hover:bg-destructive/10 border-destructive/50"
+                            className="text-[0.5625rem] retro h-8 px-2 text-destructive hover:bg-destructive/10 border-destructive/50"
                             title="Excluir time"
                           >
                             <Trash2 className="size-3.5" />
@@ -476,7 +476,7 @@ export function SavedTeamsModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex shrink-0 items-center justify-between border-t-2 border-foreground/30 bg-muted/50 px-3 py-2 text-[9px] retro text-muted-foreground">
+        <div className="flex shrink-0 items-center justify-between border-t-2 border-foreground/30 bg-muted/50 px-3 py-2 text-[0.5625rem] retro text-muted-foreground">
           <span>DICA: Use &quot;CARREGAR NA ARENA&quot; para enviar a equipe para simulação.</span>
           <span className="font-mono">Total: {teams.length} times</span>
         </div>

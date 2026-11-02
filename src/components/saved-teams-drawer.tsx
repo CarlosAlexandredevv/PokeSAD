@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/accessible-image";
 import { Button } from "@/components/ui/8bit/button";
 import type { SavedTeam } from "@/features/teams/types";
 import { getPokemonById } from "@/features/pokemon/pool";
@@ -62,12 +62,12 @@ export function SavedTeamsDrawer({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="text-[11px] retro">TIMES</h2>
-          <Button type="button" size="sm" variant="outline" onClick={onClose} className="text-[9px] retro">
+          <h2 className="text-[0.6875rem] retro">TIMES</h2>
+          <Button type="button" size="sm" variant="outline" onClick={onClose} className="text-[0.5625rem] retro">
             FECHAR
           </Button>
         </div>
-        {error ? <p className="mb-2 text-[10px] retro text-destructive">{error}</p> : null}
+        {error ? <p className="mb-2 text-[0.625rem] retro text-destructive">{error}</p> : null}
         {loading ? <SavedTeamsListSkeleton /> : null}
         <ul className={`flex flex-col gap-2 ${loading ? "hidden" : ""}`}>
           {teams.map((team) => {
@@ -77,11 +77,11 @@ export function SavedTeamsDrawer({
             });
             return (
               <li key={team.id} className="border-2 border-foreground/40 p-2">
-                <p className="truncate text-[11px] retro">
+                <p className="truncate text-[0.6875rem] retro">
                   {team.name}
                   {team.id === openTeamId ? " • ABERTO" : ""}
                 </p>
-                <p className="text-[9px] retro text-muted-foreground">{sprites.length}/6</p>
+                <p className="text-[0.5625rem] retro text-muted-foreground">{sprites.length}/6</p>
                 <div className="mt-1 flex gap-1">
                   {sprites.map((pokemon) => (
                     <Image
@@ -101,7 +101,7 @@ export function SavedTeamsDrawer({
                       type="button"
                       size="sm"
                       disabled={busy}
-                      className="text-[9px] retro"
+                      className="text-[0.5625rem] retro"
                       onClick={() => {
                         void (async () => {
                           const failure = await onDelete(team.id);
@@ -112,20 +112,20 @@ export function SavedTeamsDrawer({
                     >
                       APAGAR
                     </Button>
-                    <Button type="button" size="sm" variant="outline" className="text-[9px] retro" onClick={() => setConfirmDeleteId(null)}>
+                    <Button type="button" size="sm" variant="outline" className="text-[0.5625rem] retro" onClick={() => setConfirmDeleteId(null)}>
                       CANCELAR
                     </Button>
                   </div>
                 ) : (
                   <div className="mt-2 flex gap-1">
-                    <Button type="button" size="sm" variant="outline" className="text-[9px] retro" onClick={() => onOpen(team)}>
+                    <Button type="button" size="sm" variant="outline" className="text-[0.5625rem] retro" onClick={() => onOpen(team)}>
                       ABRIR
                     </Button>
                     <Button
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="text-[9px] retro"
+                      className="text-[0.5625rem] retro"
                       onClick={() => {
                         setDeleteError(null);
                         setConfirmDeleteId(team.id);
@@ -136,14 +136,14 @@ export function SavedTeamsDrawer({
                   </div>
                 )}
                 {confirmDeleteId === team.id && deleteError ? (
-                  <p className="mt-2 text-[10px] retro text-destructive">{deleteError}</p>
+                  <p className="mt-2 text-[0.625rem] retro text-destructive">{deleteError}</p>
                 ) : null}
               </li>
             );
           })}
         </ul>
         {!loading && teams.length === 0 ? (
-          <p className="mt-2 text-[10px] retro text-muted-foreground">Nenhum time salvo ainda.</p>
+          <p className="mt-2 text-[0.625rem] retro text-muted-foreground">Nenhum time salvo ainda.</p>
         ) : null}
       </section>
     </div>

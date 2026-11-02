@@ -81,9 +81,9 @@ export function RetroToastProvider({ children }: { children: React.ReactNode }) 
 
             <div className="flex-1 min-w-0">
               {item.title ? (
-                <p className="text-[10px] retro font-bold uppercase tracking-wider">{item.title}</p>
+                <p className="text-[0.625rem] retro font-bold uppercase tracking-wider">{item.title}</p>
               ) : null}
-              <p className="text-[11px] leading-relaxed break-words">{item.message}</p>
+              <p className="text-[0.6875rem] leading-relaxed break-words">{item.message}</p>
             </div>
 
             <button

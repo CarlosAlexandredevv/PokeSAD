@@ -74,19 +74,27 @@ export function TeamPanel({
       };
 
   return (
-    <Card className={`flex h-auto w-full flex-col gap-0! overflow-hidden border-4 py-0! lg:h-full lg:min-h-0 ${colors.cardBorder} bg-card shadow-xl`}>
-      <CardHeader className={`flex shrink-0 flex-col items-stretch gap-2 border-b-2 ${colors.headerBorder} ${colors.headerBg} py-2 sm:py-3`}>
+    <Card data-slot="team-panel" data-tone={tone} className={`flex h-auto w-full flex-col gap-0! overflow-hidden border-4 py-0! lg:h-full lg:min-h-0 ${colors.cardBorder} bg-card shadow-xl`}>
+      <CardHeader data-slot="panel-header" className={`flex shrink-0 flex-col items-stretch gap-2 border-b-2 ${colors.headerBorder} ${colors.headerBg} py-2 sm:py-3`}>
         <div className="flex min-w-0 items-center gap-2">
-          <span className={`size-3 shrink-0 ${colors.dot}`} />
-          <CardTitle className={`truncate text-xs sm:text-base retro ${colors.text}`}>
+          <span
+            data-slot="panel-dot"
+            aria-hidden="true"
+            className={`size-3 shrink-0 ${colors.dot}`}
+          />
+          <CardTitle
+            data-slot="panel-title"
+            className={`truncate text-xs sm:text-base retro ${colors.text}`}
+          >
             {title}
           </CardTitle>
         </div>
 
         <div data-tour="random" className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
           <label
+            data-slot="panel-replace-label"
             title="Marcado troca os Pokémon atuais. Desmarcado só preenche vagas livres."
-            className={`flex cursor-pointer items-center gap-1 retro text-[8px] ${colors.text}`}
+            className={`flex cursor-pointer items-center gap-1 retro text-[0.5rem] ${colors.text}`}
           >
             <input
               type="checkbox"
@@ -109,7 +117,7 @@ export function TeamPanel({
                   ? "Sorteia só os Pokémon marcados na sua box."
                   : "Sorteia na Pokédex inteira. Marque para usar só a sua box."
               }
-              className={`flex cursor-pointer items-center gap-1 retro text-[8px] ${colors.text}`}
+              className={`flex cursor-pointer items-center gap-1 retro text-[0.5rem] ${colors.text}`}
             >
               <input
                 type="checkbox"
@@ -127,6 +135,7 @@ export function TeamPanel({
           ) : null}
 
           <select
+            data-slot="panel-random-select"
             value={openSlots === 0 ? "" : effectiveRandomCount}
             disabled={openSlots === 0}
             aria-label={
@@ -135,7 +144,7 @@ export function TeamPanel({
                 : "Quantidade de Pokémon aleatórios da equipe inimiga"
             }
             onChange={(event) => onRandomCountChange(Number(event.target.value))}
-            className={`h-8 cursor-pointer border ${colors.controlBorder} bg-background px-1 retro text-[9px] sm:h-6 ${colors.text} disabled:cursor-not-allowed disabled:opacity-40`}
+            className={`h-8 cursor-pointer border ${colors.controlBorder} bg-background px-1 retro text-[0.5625rem] sm:h-6 ${colors.text} disabled:cursor-not-allowed disabled:opacity-40`}
           >
             {Array.from({ length: openSlots }, (_, index) => index + 1).map((count) => (
               <option key={count} value={count}>
@@ -146,6 +155,7 @@ export function TeamPanel({
 
           <button
             type="button"
+            data-slot="panel-random-button"
             onClick={onRandomize}
             disabled={openSlots === 0}
             title={
@@ -153,13 +163,13 @@ export function TeamPanel({
                 ? `Substituir ${isAlly ? "o time" : "a equipe"} por ${effectiveRandomCount} ${drawNoun}`
                 : `Completar com até ${effectiveRandomCount} ${drawNoun}`
             }
-            className={`flex h-8 cursor-pointer items-center gap-1 border ${colors.controlBorder} px-1.5 ${colors.hoverBg} ${colors.text} retro text-[9px] disabled:cursor-not-allowed disabled:opacity-40 sm:h-6`}
+            className={`flex h-8 cursor-pointer items-center gap-1 border ${colors.controlBorder} px-1.5 ${colors.hoverBg} ${colors.text} retro text-[0.5625rem] disabled:cursor-not-allowed disabled:opacity-40 sm:h-6`}
           >
             <Dices className="size-3" />
             <span className="hidden sm:inline">ALEATÓRIO</span>
           </button>
 
-          <span className="text-[10px] retro font-bold text-muted-foreground">
+          <span className="text-[0.625rem] retro font-bold text-muted-foreground">
             {team.length}/{maxSlots}
           </span>
         </div>

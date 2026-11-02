@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/accessible-image";
 import { DancingPokemon } from "@/components/dancing-pokemon";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { TrainerPicker } from "@/components/trainer-picker";
@@ -188,14 +188,14 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
                 height={20}
                 className="pixelated size-4 sm:size-5"
               />
-              <Badge variant="outline" className="text-[9px] sm:text-[10px] tracking-widest uppercase py-0.5">
+              <Badge variant="outline" className="text-[0.5625rem] sm:text-[0.625rem] tracking-widest uppercase py-0.5">
                 PETPROJECT • SAD
               </Badge>
             </div>
             <CardTitle className="text-lg sm:text-2xl tracking-wider text-foreground">
               PokeSAD
             </CardTitle>
-            <CardDescription className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed max-w-xs">
+            <CardDescription className="text-[0.6875rem] sm:text-xs text-muted-foreground leading-relaxed max-w-xs">
               Sistema de Apoio à Decisão para montagem e recomendação de times Pokémon.
             </CardDescription>
           </CardHeader>
@@ -204,7 +204,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
           </CardContent>
         </Card>
 
-        <p className="text-center text-[9px] sm:text-[10px] text-muted-foreground/70 retro mt-5 tracking-wide">
+        <p className="text-center text-[0.5625rem] sm:text-[0.625rem] text-muted-foreground/70 retro mt-5 tracking-wide">
           PRESS START • TODAS AS GERAÇÕES
         </p>
       </div>

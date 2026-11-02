@@ -121,16 +121,16 @@ export function TeamSaveBar({
                 maxLength={TEAM_NAME_MAX}
                 aria-label="Novo nome do time"
                 autoFocus
-                className="h-8 min-w-0 w-full max-w-44 flex-1 border-2 border-foreground bg-background px-2 text-[10px] retro"
+                className="h-8 min-w-0 w-full max-w-44 flex-1 border-2 border-foreground bg-background px-2 text-[0.625rem] retro"
               />
-              <Button type="submit" size="sm" disabled={busy} className="h-7 text-[8px] retro px-2">
+              <Button type="submit" size="sm" disabled={busy} className="h-7 text-[0.5rem] retro px-2">
                 <Check className="size-3" />
               </Button>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-7 text-[8px] retro px-2"
+                className="h-7 text-[0.5rem] retro px-2"
                 onClick={() => setEditing(false)}
               >
                 <X className="size-3" />
@@ -138,7 +138,7 @@ export function TeamSaveBar({
             </form>
           ) : (
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-              <span className="truncate text-[10px] sm:text-[11px] retro font-bold text-foreground">
+              <span className="truncate text-[0.625rem] sm:text-[0.6875rem] retro font-bold text-foreground">
                 {openName ?? "TIME ATUAL"}
               </span>
 
@@ -156,17 +156,29 @@ export function TeamSaveBar({
 
               {/* Status Badge */}
               {status === "saved" && (
-                <Badge className="bg-emerald-600/90 text-white text-[8px] retro py-0 px-1.5 border-emerald-700">
+                <Badge
+                  data-slot="team-status-badge"
+                  data-status="saved"
+                  className="bg-emerald-600/90 text-white text-[0.5rem] retro py-0 px-1.5 border-emerald-700"
+                >
                   SALVO
                 </Badge>
               )}
               {status === "dirty" && (
-                <Badge className="bg-amber-500/90 text-zinc-950 text-[8px] retro py-0 px-1.5 border-amber-600 animate-pulse">
+                <Badge
+                  data-slot="team-status-badge"
+                  data-status="dirty"
+                  className="bg-amber-500/90 text-zinc-950 text-[0.5rem] retro py-0 px-1.5 border-amber-600 animate-pulse"
+                >
                   NÃO SALVO
                 </Badge>
               )}
               {status === "unsaved" && (
-                <Badge className="bg-blue-600/90 text-white text-[8px] retro py-0 px-1.5 border-blue-700">
+                <Badge
+                  data-slot="team-status-badge"
+                  data-status="unsaved"
+                  className="bg-blue-600/90 text-white text-[0.5rem] retro py-0 px-1.5 border-blue-700"
+                >
                   NÃO GRAVADO
                 </Badge>
               )}
@@ -183,7 +195,7 @@ export function TeamSaveBar({
             disabled={!saveEnabled || busy}
             onClick={onSave}
             title="Salvar alterações (Ctrl+S)"
-            className={`text-[9px] retro h-7 px-2.5 flex items-center gap-1 cursor-pointer ${
+            className={`text-[0.5625rem] retro h-7 px-2.5 flex items-center gap-1 cursor-pointer ${
               saveEnabled ? "bg-primary text-primary-foreground shadow-sm" : "opacity-60"
             }`}
           >
@@ -203,7 +215,7 @@ export function TeamSaveBar({
                 playRetroSelectSound();
                 setMenuOpen((prev) => !prev);
               }}
-              className={`h-7 px-1.5 text-[9px] retro flex items-center justify-center cursor-pointer ${
+              className={`h-7 px-1.5 text-[0.5625rem] retro flex items-center justify-center cursor-pointer ${
                 menuOpen ? "bg-muted border-foreground" : ""
               }`}
             >
@@ -224,7 +236,7 @@ export function TeamSaveBar({
                       setMenuOpen(false);
                       onOpenLibrary();
                     }}
-                    className="flex items-center gap-2 w-full p-1.5 text-left text-[9px] retro hover:bg-muted cursor-pointer transition-colors"
+                    className="flex items-center gap-2 w-full p-1.5 text-left text-[0.5625rem] retro hover:bg-muted cursor-pointer transition-colors"
                   >
                     <FolderOpen className="size-3 text-muted-foreground" />
                     <span>Usar Time Existente</span>
@@ -239,7 +251,7 @@ export function TeamSaveBar({
                       setMenuOpen(false);
                       startRename();
                     }}
-                    className="flex items-center gap-2 w-full p-1.5 text-left text-[9px] retro hover:bg-muted cursor-pointer transition-colors"
+                    className="flex items-center gap-2 w-full p-1.5 text-left text-[0.5625rem] retro hover:bg-muted cursor-pointer transition-colors"
                   >
                     <Pencil className="size-3 text-muted-foreground" />
                     <span>Renomear Time</span>
@@ -253,7 +265,7 @@ export function TeamSaveBar({
                     setMenuOpen(false);
                     onCopy();
                   }}
-                  className="flex items-center gap-2 w-full p-1.5 text-left text-[9px] retro hover:bg-muted cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 w-full p-1.5 text-left text-[0.5625rem] retro hover:bg-muted cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Copy className="size-3 text-muted-foreground" />
                   <span>Salvar como Cópia</span>
@@ -268,7 +280,7 @@ export function TeamSaveBar({
                     setMenuOpen(false);
                     onNew();
                   }}
-                  className="flex items-center gap-2 w-full p-1.5 text-left text-[9px] retro text-destructive hover:bg-destructive/10 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 w-full p-1.5 text-left text-[0.5625rem] retro text-destructive hover:bg-destructive/10 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Plus className="size-3" />
                   <span>Limpar / Novo</span>
@@ -281,7 +293,7 @@ export function TeamSaveBar({
 
       {/* Error messages banner */}
       {(renameError || actionError) && (
-        <div className="flex items-center gap-1 text-[9px] retro text-destructive bg-destructive/10 p-1 border border-destructive/40">
+        <div className="flex items-center gap-1 text-[0.5625rem] retro text-destructive bg-destructive/10 p-1 border border-destructive/40">
           <ShieldAlert className="size-3 shrink-0" />
           <span>{renameError || actionError}</span>
         </div>

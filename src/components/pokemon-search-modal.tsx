@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
-import Image from "next/image";
+import Image from "@/components/accessible-image";
 import { Search, X, Check, Users } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
@@ -90,6 +90,9 @@ export function PokemonSearchModal({
       className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-background/80 p-0 backdrop-blur-sm animate-in fade-in sm:items-center sm:p-4"
     >
       <Card
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-4xl h-[95vh] sm:h-[88vh] max-h-[820px] flex flex-col shadow-2xl bg-card border-t-4 sm:border-4 border-foreground rounded-none overflow-hidden"
       >
@@ -101,14 +104,14 @@ export function PokemonSearchModal({
                 teamColor === "blue" ? "bg-blue-600" : "bg-red-600"
               }`}
             />
-            <CardTitle className="min-w-0 flex-1 truncate text-[10px] tracking-wide retro sm:text-sm">
+            <CardTitle className="min-w-0 flex-1 truncate text-[0.625rem] tracking-wide retro sm:text-sm">
               {title}
             </CardTitle>
 
             {(countLabel !== undefined || currentCount !== undefined) && (
               <Badge
                 variant="outline"
-                className={`text-[8px] sm:text-[9px] retro py-0.5 px-2 border-2 ${
+                className={`text-[0.5rem] sm:text-[0.5625rem] retro py-0.5 px-2 border-2 ${
                   isFull
                     ? "bg-emerald-600 text-white border-emerald-700 animate-pulse"
                     : "bg-background text-foreground border-foreground"
@@ -128,6 +131,7 @@ export function PokemonSearchModal({
             }}
             className="p-1.5 retro hover:bg-muted text-xs cursor-pointer border-2 border-foreground shrink-0 ml-2"
             title="Fechar busca"
+            aria-label="Fechar busca"
           >
             <X className="size-4" />
           </button>
@@ -135,7 +139,7 @@ export function PokemonSearchModal({
 
         {/* Full Team Notice Banner */}
         {isFull && (
-          <div className="flex flex-col gap-1 border-b-2 border-emerald-500 bg-emerald-950 px-3 py-1.5 text-[8px] text-emerald-100 retro sm:flex-row sm:items-center sm:justify-between sm:text-[9px]">
+          <div className="flex flex-col gap-1 border-b-2 border-emerald-500 bg-emerald-950 px-3 py-1.5 text-[0.5rem] text-emerald-100 retro sm:flex-row sm:items-center sm:justify-between sm:text-[0.5625rem]">
             <span className="flex min-w-0 items-start gap-1.5 leading-relaxed">
               <Check className="mt-0.5 size-3.5 shrink-0 text-emerald-400" />
               <span>Equipe completa ({maxCount}/{maxCount}). Feche para voltar à arena.</span>
@@ -143,7 +147,7 @@ export function PokemonSearchModal({
             <button
               type="button"
               onClick={onClose}
-              className="text-[9px] underline font-bold hover:text-emerald-300 ml-2 shrink-0 cursor-pointer"
+              className="text-[0.5625rem] underline font-bold hover:text-emerald-300 ml-2 shrink-0 cursor-pointer"
             >
               CONCLUIR
             </button>
@@ -161,13 +165,13 @@ export function PokemonSearchModal({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar por nome ou número (ex: 25 ou Pikachu)..."
               autoFocus
-              className="w-full pl-9 pr-14 py-2.5 bg-background border-2 border-foreground text-[10px] sm:text-xs retro placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-primary shadow-inner"
+              className="w-full pl-9 pr-14 py-2.5 bg-background border-2 border-foreground text-[0.625rem] sm:text-xs retro placeholder:text-muted-foreground/60 outline-none focus:ring-2 focus:ring-primary shadow-inner"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute right-3 text-[9px] retro text-muted-foreground hover:text-foreground cursor-pointer p-1"
+                className="absolute right-3 text-[0.5625rem] retro text-muted-foreground hover:text-foreground cursor-pointer p-1"
               >
                 LIMPAR
               </button>
@@ -175,7 +179,7 @@ export function PokemonSearchModal({
           </div>
 
           {/* Type Quick Filters Bar */}
-          <div className="flex flex-wrap items-center gap-1.5 pb-1.5 text-[8px] sm:text-[9px] retro shrink-0 border-b border-foreground/15">
+          <div className="flex flex-wrap items-center gap-1.5 pb-1.5 text-[0.5rem] sm:text-[0.5625rem] retro shrink-0 border-b border-foreground/15">
             <button
               type="button"
               onClick={() => {
@@ -193,6 +197,7 @@ export function PokemonSearchModal({
             {markedIds.length > 0 && (
               <button
                 type="button"
+                aria-pressed={onlyBox}
                 onClick={() => {
                   playRetroSelectSound();
                   setOnlyBox((prev) => !prev);
@@ -210,6 +215,7 @@ export function PokemonSearchModal({
               <button
                 key={typeKey}
                 type="button"
+                aria-pressed={selectedType === typeKey}
                 onClick={() => {
                   playRetroSelectSound();
                   setSelectedType(selectedType === typeKey ? null : typeKey);
@@ -229,9 +235,9 @@ export function PokemonSearchModal({
 
           {/* Helper hint for continuous add */}
           {hint ? (
-            <p className="text-[8px] retro text-muted-foreground shrink-0">{hint}</p>
+            <p className="text-[0.5rem] retro text-muted-foreground shrink-0">{hint}</p>
           ) : !closeOnSelect && !isFull ? (
-            <p className="text-[8px] retro text-muted-foreground shrink-0">
+            <p className="text-[0.5rem] retro text-muted-foreground shrink-0">
               DICA: Clique nos Pokémon para adicionar à equipe. O menu continuará aberto até 6 Pokémon.
             </p>
           ) : null}
@@ -274,7 +280,7 @@ export function PokemonSearchModal({
                           : "border-border hover:border-foreground hover:bg-muted active:scale-95 hover:shadow-md"
                       }`}
                     >
-                      <div className="flex items-center justify-between w-full text-[8px] text-muted-foreground retro">
+                      <div className="flex items-center justify-between w-full text-[0.5rem] text-muted-foreground retro">
                         <span>#{String(pokemon.id).padStart(3, "0")}</span>
                         <span className="opacity-70 font-mono">BST {pokemon.bst}</span>
                       </div>
@@ -294,20 +300,20 @@ export function PokemonSearchModal({
                       </div>
 
                       {taken ? (
-                        <span className="inline-block text-[8px] retro bg-foreground text-background px-1.5 py-0.5 font-bold tracking-wider">
+                        <span className="inline-block text-[0.5rem] retro bg-foreground text-background px-1.5 py-0.5 font-bold tracking-wider">
                           NO TIME
                         </span>
                       ) : marked ? (
-                        <span className="inline-block text-[8px] retro bg-foreground text-background px-1.5 py-0.5 font-bold tracking-wider">
+                        <span className="inline-block text-[0.5rem] retro bg-foreground text-background px-1.5 py-0.5 font-bold tracking-wider">
                           NA BOX
                         </span>
                       ) : isFull ? (
-                        <span className="inline-block text-[8px] retro text-muted-foreground font-bold">
+                        <span className="inline-block text-[0.5rem] retro text-muted-foreground font-bold">
                           TIME CHEIO
                         </span>
                       ) : null}
 
-                      <span className="text-[10px] sm:text-[11px] retro font-bold capitalize text-foreground truncate w-full text-center">
+                      <span className="text-[0.625rem] sm:text-[0.6875rem] retro font-bold capitalize text-foreground truncate w-full text-center">
                         {pokemon.name}
                       </span>
 
@@ -318,7 +324,7 @@ export function PokemonSearchModal({
                           return (
                             <span
                               key={t}
-                              className={`text-[7px] sm:text-[8px] px-1 py-0.5 retro uppercase ${tInfo.bg} ${tInfo.text}`}
+                              className={`text-[0.4375rem] sm:text-[0.5rem] px-1 py-0.5 retro uppercase ${tInfo.bg} ${tInfo.text}`}
                             >
                               {tInfo.label}
                             </span>

@@ -9,7 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import Image from 'next/image';
+import Image from '@/components/accessible-image';
 import { Power, Search } from 'lucide-react';
 import {
   getPokemonById,
@@ -221,12 +221,12 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                 className="size-2 shrink-0 bg-[#3dff6e] shadow-[0_0_8px_#3dff6e]"
                 aria-hidden
               />
-              <p className="truncate text-[8px] text-[#d5deea] retro sm:text-[10px]">
+              <p className="truncate text-[0.5rem] text-[#d5deea] retro sm:text-[0.625rem]">
                 POKÉ PC
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <p className="text-[7px] text-[#8b97a8] retro sm:text-[8px]">
+              <p className="text-[0.4375rem] text-[#8b97a8] retro sm:text-[0.5rem]">
                 BOX
               </p>
               <button
@@ -253,11 +253,11 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                 <span className="size-2.5 shrink-0 bg-[#f0c14a]" aria-hidden />
                 <h2
                   id="box-pc-title"
-                  className="truncate text-[11px] text-[#e8f4ff] retro sm:text-sm"
+                  className="truncate text-[0.6875rem] text-[#e8f4ff] retro sm:text-sm"
                 >
                   PC
                 </h2>
-                <span className="border border-[#e8f4ff] px-1.5 text-[8px] text-[#e8f4ff] retro">
+                <span className="border border-[#e8f4ff] px-1.5 text-[0.5rem] text-[#e8f4ff] retro">
                   {boxIds.length}
                 </span>
               </div>
@@ -271,14 +271,14 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                 }`}
               >
                 <div className="flex shrink-0 items-baseline justify-between gap-2 border-b border-foreground/20 px-3 py-2">
-                  <h3 className="text-[10px] retro">Box</h3>
-                  <p className="text-[8px] text-muted-foreground retro">
+                  <h3 className="text-[0.625rem] retro">Box</h3>
+                  <p className="text-[0.5rem] text-muted-foreground retro">
                     Arraste para tirar
                   </p>
                 </div>
                 <div className="min-h-0 flex-1 overflow-y-auto bg-[linear-gradient(rgba(126,182,234,0.18)_1px,transparent_1px),linear-gradient(90deg,rgba(126,182,234,0.18)_1px,transparent_1px)] bg-size-[20px_20px] p-2">
                   {owned.length === 0 ? (
-                    <p className="px-2 py-8 text-center text-[10px] leading-relaxed text-muted-foreground retro">
+                    <p className="px-2 py-8 text-center text-[0.625rem] leading-relaxed text-muted-foreground retro">
                       A box está vazia. Arraste um Pokémon da pesquisa para
                       guardar.
                     </p>
@@ -313,8 +313,8 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                 }`}
               >
                 <div className="flex shrink-0 items-baseline justify-between gap-2 border-b border-foreground/20 px-3 py-2">
-                  <h3 className="text-[10px] retro">Pesquisar</h3>
-                  <p className="text-[8px] text-muted-foreground retro">
+                  <h3 className="text-[0.625rem] retro">Pesquisar</h3>
+                  <p className="text-[0.5rem] text-muted-foreground retro">
                     Arraste para guardar
                   </p>
                 </div>
@@ -332,13 +332,13 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                         onChange={(event) => setQuery(event.target.value)}
                         placeholder="Nome, número ou tipo"
                         autoFocus
-                        className="w-full border-2 border-foreground bg-background py-2 pr-16 pl-8 text-[10px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-foreground retro"
+                        className="w-full border-2 border-foreground bg-background py-2 pr-16 pl-8 text-[0.625rem] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-foreground retro"
                       />
                       {query ? (
                         <button
                           type="button"
                           onClick={() => setQuery('')}
-                          className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-[8px] text-muted-foreground retro hover:text-foreground"
+                          className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-[0.5rem] text-muted-foreground retro hover:text-foreground"
                         >
                           Limpar
                         </button>
@@ -346,7 +346,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                     </div>
                   </div>
                   <div className="flex flex-col gap-2 px-3">
-                    <div className="flex flex-wrap items-center gap-1.5 text-[8px] sm:text-[9px] retro">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[0.5rem] sm:text-[0.5625rem] retro">
                       <span className="shrink-0 text-muted-foreground">
                         Tipo
                       </span>
@@ -388,7 +388,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                   </div>
                   <div className="p-2">
                     {filtered.length === 0 ? (
-                      <p className="px-2 py-8 text-center text-[10px] text-muted-foreground retro">
+                      <p className="px-2 py-8 text-center text-[0.625rem] text-muted-foreground retro">
                         Nenhum Pokémon encontrado.
                       </p>
                     ) : (
@@ -459,7 +459,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                 draggable={false}
                 className="pointer-events-none pixelated size-12 object-contain"
               />
-              <span className="w-full truncate text-center text-[8px] capitalize retro">
+              <span className="w-full truncate text-center text-[0.5rem] capitalize retro">
                 {drag.name}
               </span>
             </div>,
@@ -501,11 +501,11 @@ function PokemonSlot({
       } ${lifting ? 'opacity-40' : ''}`}
     >
       {stored ? (
-        <span className="absolute top-1 right-1 bg-foreground px-1 text-[7px] text-background retro">
+        <span className="absolute top-1 right-1 bg-foreground px-1 text-[0.4375rem] text-background retro">
           Na box
         </span>
       ) : null}
-      <span className="w-full text-left text-[7px] text-muted-foreground retro">
+      <span className="w-full text-left text-[0.4375rem] text-muted-foreground retro">
         #{String(pokemon.id).padStart(3, '0')}
       </span>
       <span className="flex size-12 items-center justify-center sm:size-14">
@@ -520,7 +520,7 @@ function PokemonSlot({
           className="pointer-events-none pixelated size-full object-contain"
         />
       </span>
-      <span className="w-full truncate text-center text-[8px] capitalize retro sm:text-[9px]">
+      <span className="w-full truncate text-center text-[0.5rem] capitalize retro sm:text-[0.5625rem]">
         {pokemon.name}
       </span>
       <span className="flex w-full flex-wrap justify-center gap-1">
@@ -533,7 +533,7 @@ function PokemonSlot({
           return (
             <span
               key={type}
-              className={`inline-block px-1 pt-1 pb-1.5 text-[7px] leading-none uppercase retro sm:text-[8px] ${info.bg} ${info.text}`}
+              className={`inline-block px-1 pt-1 pb-1.5 text-[0.4375rem] leading-none uppercase retro sm:text-[0.5rem] ${info.bg} ${info.text}`}
             >
               {info.label}
             </span>

@@ -97,7 +97,7 @@ export function RetroBgmPlayer({
           playRetroSelectSound();
           setOpen((current) => !current);
         }}
-        className={`inline-flex items-center gap-2 border-2 px-2.5 py-1.5 text-[9px] retro shadow-lg transition-all active:scale-95 cursor-pointer sm:px-3 sm:py-2 sm:text-[10px] ${
+        className={`inline-flex items-center gap-2 border-2 px-2.5 py-1.5 text-[0.5625rem] retro shadow-lg transition-all active:scale-95 cursor-pointer sm:px-3 sm:py-2 sm:text-[0.625rem] ${
           open
             ? "border-foreground bg-foreground text-background shadow-yellow-500/20"
             : "border-border bg-background text-foreground hover:bg-muted"
@@ -112,7 +112,7 @@ export function RetroBgmPlayer({
           id="app-settings"
           className="absolute right-0 top-full mt-1 flex w-[min(18rem,calc(100vw-2.75rem))] max-w-[calc(100vw-2.75rem)] flex-col gap-2 border-4 border-foreground bg-card p-2 shadow-xl"
         >
-          <p className="px-0.5 text-[8px] retro text-muted-foreground">CONFIGURAÇÕES</p>
+          <p className="px-0.5 text-[0.5rem] retro text-muted-foreground">CONFIGURAÇÕES</p>
           <div className="flex flex-col gap-1">
             <button
               type="button"
@@ -123,7 +123,7 @@ export function RetroBgmPlayer({
                 setSfxEnabled(next);
                 if (next) playRetroSelectSound();
               }}
-              className={`relative inline-flex w-full items-center gap-2 border-2 px-2.5 py-1.5 text-[9px] retro shadow-lg transition-all active:scale-95 cursor-pointer sm:px-3 sm:py-2 sm:text-[10px] ${
+              className={`relative inline-flex w-full items-center gap-2 border-2 px-2.5 py-1.5 text-[0.5625rem] retro shadow-lg transition-all active:scale-95 cursor-pointer sm:px-3 sm:py-2 sm:text-[0.625rem] ${
                 sfxEnabled
                   ? "border-foreground bg-foreground text-background shadow-yellow-500/20"
                   : "border-border bg-background text-foreground hover:bg-muted"
@@ -164,7 +164,7 @@ export function RetroBgmPlayer({
                 writeSoundCookie(BGM_COOKIE, next);
                 retroBgm.toggle();
               }}
-              className={`relative inline-flex w-full items-center gap-2 border-2 px-2.5 py-1.5 text-[9px] retro shadow-lg transition-all active:scale-95 cursor-pointer sm:px-3 sm:py-2 sm:text-[10px] ${
+              className={`relative inline-flex w-full items-center gap-2 border-2 px-2.5 py-1.5 text-[0.5625rem] retro shadow-lg transition-all active:scale-95 cursor-pointer sm:px-3 sm:py-2 sm:text-[0.625rem] ${
                 isPlaying
                   ? "border-foreground bg-foreground text-background shadow-yellow-500/20"
                   : "border-border bg-background text-foreground hover:bg-muted"
@@ -197,7 +197,7 @@ export function RetroBgmPlayer({
             <button
               type="button"
               onClick={() => void authClient.signOut()}
-              className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-background px-3 py-2 text-[10px] retro text-foreground shadow-md transition-all hover:bg-muted active:scale-95 cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-background px-3 py-2 text-[0.625rem] retro text-foreground shadow-md transition-all hover:bg-muted active:scale-95 cursor-pointer"
             >
               <LogOut className="size-3.5" />
               SAIR
@@ -222,7 +222,7 @@ function VolumeSlider({
 }) {
   return (
     <label className="flex w-full items-center gap-1.5 border-2 border-border bg-background/95 px-2 py-1 shadow-lg">
-      <span className="shrink-0 text-[8px] retro text-muted-foreground">VOL</span>
+      <span className="shrink-0 text-[0.5rem] retro text-muted-foreground">VOL</span>
       <input
         type="range"
         min={0}
@@ -238,7 +238,7 @@ function VolumeSlider({
         onKeyUp={onCommit}
         className="h-3 min-w-0 flex-1 cursor-pointer accent-yellow-400"
       />
-      <span className="shrink-0 text-right text-[8px] retro tabular-nums">{value}</span>
+      <span className="shrink-0 text-right text-[0.5rem] retro tabular-nums">{value}</span>
     </label>
   );
 }

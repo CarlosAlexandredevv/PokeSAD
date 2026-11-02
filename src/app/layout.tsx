@@ -3,6 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { RetroToastProvider } from "@/components/ui/retro-toast";
 import { ThemeProvider } from "@/components/theme-provider";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { AccessibilityProvider } from "@/components/accessibility-provider";
+import { AccessibilityToolbar } from "@/components/accessibility-toolbar";
+import { ACCESSIBILITY_INIT_SCRIPT } from "@/lib/accessibility";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -34,12 +37,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: ACCESSIBILITY_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex h-full flex-col overflow-hidden">
-        <ThemeProvider>
-          <RetroToastProvider>{children}</RetroToastProvider>
-        </ThemeProvider>
+        <AccessibilityProvider>
+          <ThemeProvider>
+            <AccessibilityToolbar />
+            <RetroToastProvider>{children}</RetroToastProvider>
+          </ThemeProvider>
+        </AccessibilityProvider>
       </body>
     </html>
   );
