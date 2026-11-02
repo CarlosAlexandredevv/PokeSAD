@@ -84,13 +84,13 @@ export function RetroBgmPlayer({
     };
   }, [open]);
 
-  // When logged in, audio controls are cleanly integrated inside the header's RetroNavMenu!
-  if (session) {
-    return null;
-  }
-
+  // No celular autenticado, os controles ficam na aba Ajustes.
+  // No desktop e antes do login, CONFIG permanece disponível no cabeçalho.
   return (
-    <div ref={rootRef} className="relative z-50 flex shrink-0 justify-end">
+    <div
+      ref={rootRef}
+      className={`relative z-50 shrink-0 justify-end ${session ? "hidden lg:flex" : "flex"}`}
+    >
       <button
         type="button"
         aria-expanded={open}

@@ -9,6 +9,7 @@ import { TrainerPicker } from "@/components/trainer-picker";
 import { TeamBuilderArena } from "@/components/team-builder-arena";
 import { BoxPc } from "@/components/box-pc";
 import { RecommendationView } from "@/components/recommendation-view";
+import { MobilePokeSadApp } from "@/components/mobile/mobile-pokesad-app";
 import { getBox } from "@/actions/box/get";
 import { toggleBoxPokemon } from "@/actions/box/toggle";
 import { ArenaSkeleton } from "@/components/loading-skeletons";
@@ -261,33 +262,61 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
   if (activeStep === "decision") {
     return (
       <div className="relative z-10 h-full min-h-0 w-full min-w-0 overflow-x-clip overflow-y-auto">
-        <RecommendationView
-          allyTeam={battleSetup.team}
-          opponentTeam={battleSetup.opponent}
-          initialMode={battleSetup.mode}
-          onBack={() => {
-            window.history.replaceState(null, "", window.location.pathname);
-            setActiveStep("arena");
-          }}
-          boxIds={visibleBoxIds}
-          onOpenBox={() => setBoxOpen(true)}
-          sliders={sliders}
-          onSlidersChange={setSliders}
-          regions={regions}
-          onRegionsChange={setRegions}
-          onShare={() => void shareAnalysis()}
-          onAddPokemonToAlly={(chosen) => {
-            setBattleSetup((prev) => {
-              if (prev.team.length >= 6 || prev.team.some((p) => p.id === chosen.id)) {
-                return prev;
-              }
-              return {
-                ...prev,
-                team: [...prev.team, chosen],
-              };
-            });
-          }}
-        />
+        {/* Desktop Decision View */}
+        <div className="hidden lg:block h-full">
+          <RecommendationView
+            allyTeam={battleSetup.team}
+            opponentTeam={battleSetup.opponent}
+            initialMode={battleSetup.mode}
+            onBack={() => {
+              window.history.replaceState(null, "", window.location.pathname);
+              setActiveStep("arena");
+            }}
+            boxIds={visibleBoxIds}
+            onOpenBox={() => setBoxOpen(true)}
+            sliders={sliders}
+            onSlidersChange={setSliders}
+            regions={regions}
+            onRegionsChange={setRegions}
+            onShare={() => void shareAnalysis()}
+            onAddPokemonToAlly={(chosen) => {
+              setBattleSetup((prev) => {
+                if (prev.team.length >= 6 || prev.team.some((p) => p.id === chosen.id)) {
+                  return prev;
+                }
+                return {
+                  ...prev,
+                  team: [...prev.team, chosen],
+                };
+              });
+            }}
+          />
+        </div>
+
+        {/* Mobile Experience */}
+        <div className="block lg:hidden h-full">
+          <MobilePokeSadApp
+            userName={session.user.name}
+            trainer={trainer}
+            battleSetup={battleSetup}
+            setBattleSetup={setBattleSetup}
+            boxIds={visibleBoxIds}
+            onToggleBox={toggleOwned}
+            openTeam={openTeam}
+            setOpenTeam={setOpenTeam}
+            onApplyTeam={applySavedTeam}
+            sliders={sliders}
+            setSliders={setSliders}
+            regions={regions}
+            setRegions={setRegions}
+            onShare={() => void shareAnalysis()}
+            onOpenTrainerPicker={() => setTrainerModalOpen(true)}
+            onSignOut={() => void authClient.signOut()}
+            activeStep={activeStep}
+            setActiveStep={setActiveStep}
+          />
+        </div>
+
         {boxModal}
         {trainerModal}
       </div>
@@ -297,26 +326,54 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
   // Step 1: Split Battle Team Builder Arena
   return (
     <div className="relative z-10 flex min-h-0 w-full min-w-0 flex-col lg:h-full">
-      <TeamBuilderArena
-        userName={session.user.name}
-        trainer={trainer}
-        initialAllyTeam={battleSetup.team}
-        initialOpponentTeam={battleSetup.opponent}
-        initialMode={battleSetup.mode}
-        openTeam={openTeam}
-        appliedAllyKey={appliedAllyKey}
-        onOpenTeamChange={setOpenTeam}
-        onApplyTeam={applySavedTeam}
-        onAdvanceToDecision={(data) => {
-          setBattleSetup(data);
-          setActiveStep("decision");
-        }}
-        onSignOut={() => void authClient.signOut()}
-        boxCount={visibleBoxIds.length}
-        boxIds={visibleBoxIds}
-        onOpenBox={() => setBoxOpen(true)}
-        onOpenTrainerPicker={() => setTrainerModalOpen(true)}
-      />
+      {/* Desktop Arena */}
+      <div className="hidden lg:flex flex-col h-full w-full">
+        <TeamBuilderArena
+          userName={session.user.name}
+          trainer={trainer}
+          initialAllyTeam={battleSetup.team}
+          initialOpponentTeam={battleSetup.opponent}
+          initialMode={battleSetup.mode}
+          openTeam={openTeam}
+          appliedAllyKey={appliedAllyKey}
+          onOpenTeamChange={setOpenTeam}
+          onApplyTeam={applySavedTeam}
+          onAdvanceToDecision={(data) => {
+            setBattleSetup(data);
+            setActiveStep("decision");
+          }}
+          onSignOut={() => void authClient.signOut()}
+          boxCount={visibleBoxIds.length}
+          boxIds={visibleBoxIds}
+          onOpenBox={() => setBoxOpen(true)}
+          onOpenTrainerPicker={() => setTrainerModalOpen(true)}
+        />
+      </div>
+
+      {/* Mobile Experience */}
+      <div className="block lg:hidden h-full w-full">
+        <MobilePokeSadApp
+          userName={session.user.name}
+          trainer={trainer}
+          battleSetup={battleSetup}
+          setBattleSetup={setBattleSetup}
+          boxIds={visibleBoxIds}
+          onToggleBox={toggleOwned}
+          openTeam={openTeam}
+          setOpenTeam={setOpenTeam}
+          onApplyTeam={applySavedTeam}
+          sliders={sliders}
+          setSliders={setSliders}
+          regions={regions}
+          setRegions={setRegions}
+          onShare={() => void shareAnalysis()}
+          onOpenTrainerPicker={() => setTrainerModalOpen(true)}
+          onSignOut={() => void authClient.signOut()}
+          activeStep={activeStep}
+          setActiveStep={setActiveStep}
+        />
+      </div>
+
       {boxModal}
       {trainerModal}
     </div>
