@@ -192,6 +192,9 @@ export function RecommendationView({
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-4 px-0 py-1 pb-8 sm:gap-5 sm:p-6 sm:pb-12 animate-in fade-in duration-300">
+      <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {rankingPending ? "Atualizando recomendações." : result ? `${result.ranking.length} recomendações disponíveis.${result.ranking[0] ? ` Primeiro colocado: ${result.ranking[0].pokemon.name}, pontuação ${result.ranking[0].score.toFixed(1)}.` : ""}` : ""}
+      </p>
       <section className="border-4 border-foreground bg-card shadow-xl">
         <div className="flex flex-wrap items-center gap-2 border-b-2 border-foreground p-2 sm:gap-3 sm:p-3">
           <Button
@@ -301,6 +304,7 @@ export function RecommendationView({
               </div>
               <input
                 type="range"
+                aria-label="Peso do ataque"
                 min="0"
                 max="10"
                 value={sliders.attack}
@@ -318,6 +322,7 @@ export function RecommendationView({
               </div>
               <input
                 type="range"
+                aria-label="Peso da defesa"
                 min="0"
                 max="10"
                 value={sliders.defense}
@@ -335,6 +340,7 @@ export function RecommendationView({
               </div>
               <input
                 type="range"
+                aria-label="Peso dos atributos de base"
                 min="0"
                 max="10"
                 value={sliders.stats}
@@ -352,6 +358,7 @@ export function RecommendationView({
               </div>
               <input
                 type="range"
+                aria-label="Penalidade de redundância em porcentagem"
                 min="0"
                 max="30"
                 value={sliders.redundancy}

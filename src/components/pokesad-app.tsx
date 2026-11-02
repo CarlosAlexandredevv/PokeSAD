@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
+import { useModalFocus } from "@/hooks/use-modal-focus";
 import Image from "@/components/accessible-image";
 import { DancingPokemon } from "@/components/dancing-pokemon";
 import { GoogleSignIn } from "@/components/google-sign-in";
@@ -11,7 +12,7 @@ import { RecommendationView } from "@/components/recommendation-view";
 import { getBox } from "@/actions/box/get";
 import { toggleBoxPokemon } from "@/actions/box/toggle";
 import { ArenaSkeleton } from "@/components/loading-skeletons";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/8bit/card";
+import { Card, CardHeader, CardDescription, CardContent } from "@/components/ui/8bit/card";
 import { Badge } from "@/components/ui/8bit/badge";
 import { authClient } from "@/lib/auth-client";
 import { getTrainer, type TrainerId } from "@/features/trainers/trainers";
@@ -66,6 +67,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
   const boxWrite = useRef(Promise.resolve());
   const [boxOpen, setBoxOpen] = useState(false);
   const [trainerModalOpen, setTrainerModalOpen] = useState(false);
+  const trainerDialogRef = useModalFocus<HTMLDivElement>(trainerModalOpen, () => setTrainerModalOpen(false));
   const [sliders, setSliders] = useState<ShareSliders>(shared.sliders);
   const [regions, setRegions] = useState<RegionId[]>([...shared.regions]);
   const [battleSetup, setBattleSetup] = useState<BattleSetup>(() => {
@@ -173,14 +175,14 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
   // Not logged in -> Show Retro Login Screen
   if (!session) {
     return (
-      <div className="relative z-10 flex h-full w-full min-w-0 flex-col items-center justify-center overflow-x-clip overflow-y-auto p-2">
-        <div className="mb-2 sm:mb-3">
+      <div className="relative z-10 flex min-h-full w-full min-w-0 flex-col items-center justify-start gap-2 p-2 py-4">
+        <div className="mb-2 shrink-0 sm:mb-3">
           <DancingPokemon />
         </div>
 
-        <Card className="w-full max-w-md shadow-2xl backdrop-blur-[2px]">
+        <Card className="login-card w-full max-w-md shrink-0 shadow-2xl backdrop-blur-[2px]">
           <CardHeader className="flex flex-col items-center gap-2.5 text-center pt-6 pb-2 sm:pt-8 sm:pb-3 px-4">
-            <div className="flex items-center gap-2">
+            <div className="flex w-full min-w-0 flex-wrap items-center justify-center gap-2">
               <Image
                 src="/pokeball-pixel.svg"
                 alt="PokeSAD Icon"
@@ -192,9 +194,9 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
                 PETPROJECT • SAD
               </Badge>
             </div>
-            <CardTitle className="text-lg sm:text-2xl tracking-wider text-foreground">
+            <h1 className="w-full [overflow-wrap:anywhere] text-lg sm:text-2xl tracking-wider text-foreground">
               PokeSAD
-            </CardTitle>
+            </h1>
             <CardDescription className="text-[0.6875rem] sm:text-xs text-muted-foreground leading-relaxed max-w-xs">
               Sistema de Apoio à Decisão para montagem e recomendação de times Pokémon.
             </CardDescription>
@@ -237,7 +239,8 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
       }}
     >
       <div
-        role="dialog"
+        ref={trainerDialogRef}
+      role="dialog"
         aria-modal="true"
         aria-label="Trocar treinador"
         className="flex h-full max-h-[92vh] min-h-0 w-full max-w-lg flex-col overflow-hidden border-4 border-foreground bg-card shadow-2xl"

@@ -53,7 +53,7 @@ export function DancingPokemon() {
       tabIndex={0}
       title="Clique para trocar o Pokémon dançante!"
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") nextPokemon();
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nextPokemon(); }
       }}
       className="group relative flex flex-col items-center cursor-pointer select-none transition-transform hover:scale-105 active:scale-95"
     >

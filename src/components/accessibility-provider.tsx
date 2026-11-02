@@ -6,6 +6,7 @@ import {
   useContext,
   useLayoutEffect,
   useState,
+  useRef,
 } from "react";
 import {
   ACCESSIBILITY_KEY,
@@ -19,6 +20,8 @@ type AccessibilityContextValue = AccessibilityPreferences & {
   isCustomized: boolean;
   update: (patch: Partial<AccessibilityPreferences>) => void;
   reset: () => void;
+  toolbarCollapsed: boolean;
+  setToolbarCollapsed: (collapsed: boolean) => void;
 };
 
 const AccessibilityContext = createContext<AccessibilityContextValue | null>(null);
@@ -57,6 +60,21 @@ export function AccessibilityProvider({
 }) {
   const [preferences, setPreferences] = useState(DEFAULT_ACCESSIBILITY);
   const [systemReduced, setSystemReduced] = useState(false);
+  const [toolbarCollapsed, setCollapsed] = useState(false);
+  const moveToolbarFocus = useRef(false);
+
+  function setToolbarCollapsed(collapsed: boolean) {
+    moveToolbarFocus.current = true;
+    setCollapsed(collapsed);
+    document.documentElement.dataset.toolbarCollapsed = String(collapsed);
+    try { localStorage.setItem("pokesad-accessibility-collapsed", collapsed ? "1" : "0"); } catch { /* Preferência só nesta aba. */ }
+  }
+
+  useLayoutEffect(() => {
+    if (!moveToolbarFocus.current) return;
+    moveToolbarFocus.current = false;
+    document.querySelector<HTMLElement>(toolbarCollapsed ? "[data-accessibility-launcher]" : "[data-accessibility-collapse]")?.focus();
+  }, [toolbarCollapsed]);
 
   useLayoutEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -72,16 +90,20 @@ export function AccessibilityProvider({
       } catch {
         /* storage indisponível */
       }
+      let collapsed = false;
+      try { collapsed = localStorage.getItem("pokesad-accessibility-collapsed") === "1"; } catch { /* Storage indisponível. */ }
+      document.documentElement.dataset.toolbarCollapsed = String(collapsed);
       const next = parseAccessibility(raw);
       apply(next, media.matches);
       queueMicrotask(() => {
+        setCollapsed(collapsed);
         setPreferences(next);
         setSystemReduced(media.matches);
       });
     };
 
     const onStorage = (event: StorageEvent) => {
-      if (event.key === ACCESSIBILITY_KEY || event.key === null) load();
+      if (event.key === ACCESSIBILITY_KEY || event.key === "pokesad-accessibility-collapsed" || event.key === null) load();
     };
 
     load();
@@ -127,6 +149,8 @@ export function AccessibilityProvider({
         isCustomized,
         update,
         reset,
+        toolbarCollapsed,
+        setToolbarCollapsed,
       }}
     >
       {children}

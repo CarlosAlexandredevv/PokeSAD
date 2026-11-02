@@ -57,3 +57,19 @@ test("movimento reduzido troca GIF animado por sprite PNG sem alterar imagens es
     "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
   );
 });
+
+test("barra recolhida preserva ampliação, contraste e redução de movimento antes da pintura", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const { ACCESSIBILITY_INIT_SCRIPT } = await import("./accessibility.ts");
+  const classes = new Set<string>();
+  const root = { style: { fontSize: "" }, dataset: {} as Record<string, string>, classList: { add: (name: string) => classes.add(name), remove: (name: string) => classes.delete(name) } };
+  runInNewContext(ACCESSIBILITY_INIT_SCRIPT, {
+    document: { documentElement: root, cookie: "" },
+    localStorage: { getItem: (key: string) => key === "pokesad-accessibility-collapsed" ? "1" : JSON.stringify({ highContrast: true, reduceMotion: true, textScale: 175 }) },
+    matchMedia: () => ({ matches: false }),
+  });
+  assert.equal(root.dataset.toolbarCollapsed, "true");
+  assert.equal(root.style.fontSize, "175%");
+  assert.equal(root.dataset.reduceMotion, "true");
+  assert.ok(classes.has("high-contrast"));
+});

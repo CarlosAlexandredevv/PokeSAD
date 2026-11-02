@@ -6,6 +6,7 @@ import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { AccessibilityProvider } from "@/components/accessibility-provider";
 import { AccessibilityToolbar } from "@/components/accessibility-toolbar";
 import { ACCESSIBILITY_INIT_SCRIPT } from "@/lib/accessibility";
+import { VLibrasWidget } from "@/components/vlibras-widget";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -43,8 +44,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex h-full flex-col overflow-hidden">
         <AccessibilityProvider>
           <ThemeProvider>
+            <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:bg-background focus:p-3 focus:text-foreground">Pular para o conteúdo principal</a>
             <AccessibilityToolbar />
             <RetroToastProvider>{children}</RetroToastProvider>
+            <VLibrasWidget />
           </ThemeProvider>
         </AccessibilityProvider>
       </body>

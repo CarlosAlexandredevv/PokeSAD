@@ -84,6 +84,12 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* Variáveis oficiais de estilização do botão VLibras */
+  --vlibras-btn-outline: none;
+  --vlibras-btn-focus-visible-outline: 3px solid var(--foreground);
+  --vlibras-btn-focus-visible-shadow: 0 0 10px 4px color-mix(in oklch, var(--primary) 30%, transparent);
+  --vlibras-btn-hover-filter: brightness(1.15);
 }
 
 .dark {
@@ -228,17 +234,21 @@
   }
 }
 
-/* Preferências globais, inclusive diálogos renderizados em portais. */
-html[data-reduce-motion="true"] *,
-html[data-reduce-motion="true"] *::before,
-html[data-reduce-motion="true"] *::after {
+/* Preferências globais, inclusive diálogos renderizados em portais.
+   Preserva o VLibras Widget: a animação e movimentação do avatar 3D é parte
+   essencial da comunicação em Libras e não pode ser suprimida por preferências de UI. */
+html[data-reduce-motion="true"] *:not(#vlibras-access-wrapper, #vlibras-access-wrapper *, #vlibras-app-root, #vlibras-app-root *, [vw], [vw] *, [class*="vlibras-"], [id*="vlibras-"]),
+html[data-reduce-motion="true"] *:not(#vlibras-access-wrapper, #vlibras-access-wrapper *, #vlibras-app-root, #vlibras-app-root *, [vw], [vw] *, [class*="vlibras-"], [id*="vlibras-"])::before,
+html[data-reduce-motion="true"] *:not(#vlibras-access-wrapper, #vlibras-access-wrapper *, #vlibras-app-root, #vlibras-app-root *, [vw], [vw] *, [class*="vlibras-"], [id*="vlibras-"])::after {
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
 }
 html[data-reduce-motion="true"] .scanlines::before { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *:not(#vlibras-access-wrapper, #vlibras-access-wrapper *, #vlibras-app-root, #vlibras-app-root *, [vw], [vw] *, [class*="vlibras-"], [id*="vlibras-"]),
+  *:not(#vlibras-access-wrapper, #vlibras-access-wrapper *, #vlibras-app-root, #vlibras-app-root *, [vw], [vw] *, [class*="vlibras-"], [id*="vlibras-"])::before,
+  *:not(#vlibras-access-wrapper, #vlibras-access-wrapper *, #vlibras-app-root, #vlibras-app-root *, [vw], [vw] *, [class*="vlibras-"], [id*="vlibras-"])::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
@@ -279,11 +289,17 @@ html.high-contrast.dark,
   --border: oklch(1 0 0) !important;               /* #ffffff */
   --input: oklch(1 0 0) !important;                /* #ffffff */
   --ring: oklch(1 0 0) !important;                 /* #ffffff - contornos estruturais em branco */
+
+  /* VLibras em Alto Contraste */
+  --vlibras-btn-outline: 2px solid #ffffff;
+  --vlibras-btn-focus-visible-outline: 3px solid #ffff00;
+  --vlibras-btn-focus-visible-shadow: 0 0 0 4px #000000;
+  --vlibras-btn-hover-filter: brightness(1.3);
 }
 
 /* Foco de altíssimo contraste: amarelo ESTRITAMENTE reservado a foco visível */
-html.high-contrast :focus-visible,
-html[data-high-contrast="true"] :focus-visible {
+html.high-contrast :focus-visible:not(#vlibras-access-wrapper *, #vlibras-app-root *, [vw] *),
+html[data-high-contrast="true"] :focus-visible:not(#vlibras-access-wrapper *, #vlibras-app-root *, [vw] *) {
   outline: 3px solid #ffff00 !important;
   outline-offset: 2px !important;
 }
@@ -348,14 +364,14 @@ html.high-contrast [data-slot="button-decorations"] {
 }
 
 /* Botão real com contorno único, sólido e consistente, sobrepondo border-none */
-html.high-contrast button,
+html.high-contrast button:not(#vlibras-access-wrapper *, #vlibras-app-root *, [vw] *, [class*="vlibras-"] *),
 html.high-contrast [data-slot="button"] {
   border: 2px solid #ffffff !important;
   box-sizing: border-box !important;
 }
 
 /* Hover de botões */
-html.high-contrast button:hover:not(:disabled),
+html.high-contrast button:hover:not(:disabled):not(#vlibras-access-wrapper *, #vlibras-app-root *, [vw] *, [class*="vlibras-"] *),
 html.high-contrast [data-slot="button"]:hover:not(:disabled) {
   background-color: #222222 !important;
   color: #ffffff !important;
@@ -533,7 +549,7 @@ html.high-contrast [class*="bg-amber-"]:not([data-slot="score-meter-fill"]) {
 }
 
 /* Estados selecionado, pressionado, expandido e desabilitado */
-html.high-contrast button:disabled,
+html.high-contrast button:disabled:not(#vlibras-access-wrapper *, #vlibras-app-root *, [vw] *, [class*="vlibras-"] *),
 html.high-contrast [data-slot="button"]:disabled,
 html.high-contrast select:disabled,
 html.high-contrast input:disabled,
@@ -560,7 +576,7 @@ html.high-contrast [data-state="active"] [class*="text-"] {
   color: #000000 !important;
 }
 
-html.high-contrast button:active:not(:disabled),
+html.high-contrast button:active:not(:disabled):not(#vlibras-access-wrapper *, #vlibras-app-root *, [vw] *, [class*="vlibras-"] *),
 html.high-contrast [data-slot="button"]:active:not(:disabled) {
   background-color: #ffffff !important;
   color: #000000 !important;
@@ -569,3 +585,24 @@ html.high-contrast [data-slot="button"]:active:not(:disabled) {
 .accessibility-toolbar {
   font-family: inherit;
 }
+
+/* Garante que o painel e os controles do VLibras permaneçam proporcionais e utilizáveis
+   mesmo quando a aplicação estiver com ampliação de texto de até 200%. */
+#vlibras-app-root {
+  font-size: 16px;
+}
+
+/* Recolher não altera as preferências de contraste, movimento ou texto. */
+html[data-toolbar-collapsed="true"] .accessibility-toolbar,
+.accessibility-toolbar[hidden], .accessibility-launcher[hidden] { display: none; }
+.accessibility-toolbar { flex-wrap: wrap; max-height: 40dvh; overflow-y: auto; }
+.accessibility-toolbar button { min-height: 2.25rem; min-width: 2.25rem; }
+@media (max-width: 40rem) {
+  .accessibility-toolbar { justify-content: flex-end; }
+  .accessibility-toolbar > div:last-child { justify-content: flex-start; }
+}
+
+.login-card [data-slot="card-header"] > *, .login-card [data-slot="badge-container"] { min-width: 0; max-width: 100%; }
+.login-card [data-slot="badge"] { white-space: normal; overflow-wrap: anywhere; }
+
+.accessibility-launcher { font-family: system-ui, sans-serif; }

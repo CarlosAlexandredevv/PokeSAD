@@ -14,7 +14,7 @@ export function GoogleSignIn() {
       <Button
         type="button"
         disabled={busy}
-        className="w-full max-w-xs py-5 text-xs flex items-center justify-center gap-3 cursor-pointer"
+        className="h-auto min-h-11 w-full max-w-xs whitespace-normal py-5 text-xs flex items-center justify-center gap-3 cursor-pointer"
         onClick={() => {
           setBusy(true);
           setError(null);

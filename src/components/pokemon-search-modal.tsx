@@ -1,5 +1,6 @@
 "use client";
 
+import { useModalFocus } from "@/hooks/use-modal-focus";
 import { useEffect, useState, type MouseEvent } from "react";
 import Image from "@/components/accessible-image";
 import { Search, X, Check, Users } from "lucide-react";
@@ -42,6 +43,7 @@ export function PokemonSearchModal({
   currentCount,
   maxCount = 6,
 }: PokemonSearchModalProps) {
+  const modalRef = useModalFocus<HTMLDivElement>(isOpen, onClose);
   const [onlyBox, setOnlyBox] = useState(false);
   const {
     query,
@@ -90,6 +92,7 @@ export function PokemonSearchModal({
       className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-background/80 p-0 backdrop-blur-sm animate-in fade-in sm:items-center sm:p-4"
     >
       <Card
+        ref={modalRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
