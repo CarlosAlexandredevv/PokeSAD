@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/accessible-image";
 import { Plus, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Pokemon } from "@/features/pokemon/pool";
 import { TYPE_COLORS } from "@/features/pokemon/types";
@@ -34,6 +34,9 @@ export function TeamSlot({
     return (
       <button
         type="button"
+        data-slot="team-slot"
+        data-slot-empty="true"
+        data-tone={tone}
         onClick={onPick}
         aria-label={`Adicionar Pokémon no slot ${index + 1}`}
         className={`group relative flex aspect-square w-full max-w-full flex-col items-center justify-center overflow-hidden border-2 border-dashed p-1.5 transition-all cursor-pointer lg:h-[min(100cqw,100cqh)] lg:w-[min(100cqw,100cqh)] lg:max-h-full ${
@@ -53,7 +56,7 @@ export function TeamSlot({
           />
         </div>
 
-        <span className="absolute top-1.5 left-2 text-[8px] retro font-bold opacity-60">
+        <span className="absolute top-1.5 left-2 text-[0.5rem] retro font-bold opacity-60">
           #{index + 1}
         </span>
 
@@ -61,7 +64,7 @@ export function TeamSlot({
           <div className="p-1.5 rounded border border-current bg-background/50">
             <Plus className="size-4" />
           </div>
-          <span className="text-[8px] retro font-bold tracking-wider">+ ADICIONAR</span>
+          <span className="text-[0.5rem] retro font-bold tracking-wider">+ ADICIONAR</span>
         </div>
       </button>
     );
@@ -69,6 +72,9 @@ export function TeamSlot({
 
   return (
     <div
+      data-slot="team-slot"
+      data-slot-empty="false"
+      data-tone={tone}
       className={`group relative flex aspect-square w-full max-w-full flex-col items-center justify-center overflow-hidden bg-background p-1.5 border-2 shadow-md transition-all lg:h-[min(100cqw,100cqh)] lg:w-[min(100cqw,100cqh)] lg:max-h-full ${
         isAlly
           ? "border-blue-600/60 hover:border-blue-500"
@@ -77,7 +83,7 @@ export function TeamSlot({
     >
       {/* Top Header of Slot: #Number + Trash Icon */}
       <span
-        className={`absolute top-1.5 left-2 text-[8px] retro font-bold ${
+        className={`absolute top-1.5 left-2 text-[0.5rem] retro font-bold ${
           isAlly ? "text-blue-500" : "text-red-500"
         }`}
       >
@@ -139,7 +145,7 @@ export function TeamSlot({
             className="pixelated object-contain drop-shadow"
           />
         </div>
-        <span className="w-full shrink-0 truncate text-center text-[9px] retro font-bold capitalize leading-none! text-foreground sm:text-[10px]">
+        <span className="w-full shrink-0 truncate text-center text-[0.5625rem] retro font-bold capitalize leading-none! text-foreground sm:text-[0.625rem]">
           {pokemon.name}
         </span>
       </button>
@@ -152,7 +158,8 @@ export function TeamSlot({
           return (
             <span
               key={typeName}
-              className={`text-[7px] sm:text-[8px] px-1 py-0.5 retro uppercase font-bold ${cfg.bg} ${cfg.text}`}
+              data-slot="type-chip"
+              className={`text-[0.4375rem] sm:text-[0.5rem] px-1 py-0.5 retro uppercase font-bold ${cfg.bg} ${cfg.text}`}
             >
               {cfg.label}
             </span>

@@ -22,10 +22,11 @@ export function RegionFilter({ selected, onChange }: RegionFilterProps) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 pb-1 text-[8px] sm:text-[9px] retro">
+    <div className="flex flex-wrap items-center gap-1.5 pb-1 text-[0.5rem] sm:text-[0.5625rem] retro">
       <span className="shrink-0 text-muted-foreground">Região</span>
       <button
         type="button"
+        aria-pressed={selected.length === 0}
         onClick={() => {
           playRetroSelectSound();
           onChange([]);
@@ -44,6 +45,7 @@ export function RegionFilter({ selected, onChange }: RegionFilterProps) {
           <button
             key={region.id}
             type="button"
+            aria-pressed={active}
             onClick={() => toggle(region.id)}
             className={`${chip} ${
               active

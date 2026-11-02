@@ -42,14 +42,14 @@ export function TeamNameDialog({
           maxLength={TEAM_NAME_MAX}
           aria-label="Nome do time"
           autoFocus
-          className="h-8 w-full border-2 border-foreground bg-background px-2 text-[11px] retro"
+          className="h-8 w-full border-2 border-foreground bg-background px-2 text-[0.6875rem] retro"
         />
-        {error ? <p className="mt-2 text-[10px] retro text-destructive">{error}</p> : null}
+        {error ? <p className="mt-2 text-[0.625rem] retro text-destructive">{error}</p> : null}
         <div className="mt-3 flex gap-2">
-          <Button type="submit" size="sm" disabled={busy} className="text-[9px] retro">
+          <Button type="submit" size="sm" disabled={busy} className="text-[0.5625rem] retro">
             GRAVAR
           </Button>
-          <Button type="button" size="sm" variant="outline" disabled={busy} className="text-[9px] retro" onClick={onCancel}>
+          <Button type="button" size="sm" variant="outline" disabled={busy} className="text-[0.5625rem] retro" onClick={onCancel}>
             CANCELAR
           </Button>
         </div>

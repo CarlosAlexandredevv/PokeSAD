@@ -227,3 +227,345 @@
     opacity: 0.72;
   }
 }
+
+/* Preferências globais, inclusive diálogos renderizados em portais. */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-reduce-motion="true"] .scanlines::before { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .scanlines::before { display: none !important; }
+}
+
+:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+/* ========================================================
+   MODO DE ALTO CONTRASTE REAL
+   Fundo preto puro, texto branco puro, bordas e foco nítidos
+   ======================================================== */
+html.high-contrast,
+html[data-high-contrast="true"],
+html.dark.high-contrast,
+html.high-contrast.dark,
+.dark.high-contrast {
+  --background: oklch(0 0 0) !important;           /* #000000 */
+  --foreground: oklch(1 0 0) !important;           /* #ffffff */
+  --card: oklch(0 0 0) !important;                 /* #000000 */
+  --card-foreground: oklch(1 0 0) !important;      /* #ffffff */
+  --popover: oklch(0 0 0) !important;              /* #000000 */
+  --popover-foreground: oklch(1 0 0) !important;   /* #ffffff */
+  --primary: oklch(1 0 0) !important;              /* #ffffff */
+  --primary-foreground: oklch(0 0 0) !important;   /* #000000 */
+  --secondary: oklch(0 0 0) !important;            /* #000000 */
+  --secondary-foreground: oklch(1 0 0) !important; /* #ffffff */
+  --muted: oklch(0 0 0) !important;                /* #000000 */
+  --muted-foreground: oklch(0.95 0 0) !important;  /* #f2f2f2 - contraste > 15:1 */
+  --accent: oklch(1 0 0) !important;               /* #ffffff */
+  --accent-foreground: oklch(0 0 0) !important;    /* #000000 */
+  --destructive: oklch(0.7 0.25 25) !important;
+  --destructive-foreground: oklch(1 0 0) !important;
+  --border: oklch(1 0 0) !important;               /* #ffffff */
+  --input: oklch(1 0 0) !important;                /* #ffffff */
+  --ring: oklch(1 0 0) !important;                 /* #ffffff - contornos estruturais em branco */
+}
+
+/* Foco de altíssimo contraste: amarelo ESTRITAMENTE reservado a foco visível */
+html.high-contrast :focus-visible,
+html[data-high-contrast="true"] :focus-visible {
+  outline: 3px solid #ffff00 !important;
+  outline-offset: 2px !important;
+}
+
+/* Remoção de ruído visual e fundos decorativos em alto contraste */
+html.high-contrast .bg-pokemon-pattern,
+html.high-contrast .bg-retro-grid,
+html.high-contrast .bg-retro-dots,
+html.high-contrast main {
+  background-image: none !important;
+  background-color: #000000 !important;
+}
+
+html.high-contrast .decorative-background,
+html.high-contrast .scanlines::before {
+  display: none !important;
+}
+
+/* Força fundo preto e texto branco em cards e containers */
+html.high-contrast .bg-card,
+html.high-contrast [data-slot="card"],
+html.high-contrast [data-slot="bit-card"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* Bordas nítidas em cards, modais e containers */
+html.high-contrast .border-border,
+html.high-contrast .border-foreground,
+html.high-contrast .dark\:border-ring,
+html.high-contrast [class*="border-foreground"],
+html.high-contrast [class*="border-black/"],
+html.high-contrast [class*="border-white/"],
+html.high-contrast [class*="border-blue-600/"],
+html.high-contrast [class*="border-red-600/"],
+html.high-contrast [class*="border-ring"],
+html.high-contrast [class*="border-yellow"],
+html.high-contrast [class*="border-amber"],
+html.high-contrast [class*="border-emerald"],
+html.high-contrast [class*="border-blue"],
+html.high-contrast [class*="border-red"] {
+  border-color: #ffffff !important;
+}
+
+/* Sem gradientes obscuros sobre texto */
+html.high-contrast [class*="bg-gradient-"] {
+  background-image: none !important;
+  background-color: #000000 !important;
+}
+
+/* Ausência de textos e ícones amarelos permanentes fora do foco */
+html.high-contrast svg[class*="text-yellow-"],
+html.high-contrast svg[class*="text-amber-"],
+html.high-contrast [class*="text-yellow-"]:not(:focus-visible),
+html.high-contrast [class*="text-amber-"]:not(:focus-visible) {
+  color: inherit !important;
+}
+
+/* Ocultar decorações pixeladas de botões no alto contraste */
+html.high-contrast [data-slot="button-decorations"] {
+  display: none !important;
+}
+
+/* Botão real com contorno único, sólido e consistente, sobrepondo border-none */
+html.high-contrast button,
+html.high-contrast [data-slot="button"] {
+  border: 2px solid #ffffff !important;
+  box-sizing: border-box !important;
+}
+
+/* Hover de botões */
+html.high-contrast button:hover:not(:disabled),
+html.high-contrast [data-slot="button"]:hover:not(:disabled) {
+  background-color: #222222 !important;
+  color: #ffffff !important;
+}
+
+/* Ocultar decorações laterais pixeladas de badges */
+html.high-contrast [data-slot="badge-side"] {
+  display: none !important;
+}
+
+/* Badges e chips de tipo com borda sólida e contraste */
+html.high-contrast [data-slot="badge"],
+html.high-contrast [data-slot="badge-container"],
+html.high-contrast [data-slot="type-chip"],
+html.high-contrast [data-slot="team-status-badge"] {
+  border: 1px solid #ffffff !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.high-contrast [data-slot="team-status-badge"][data-status="dirty"] {
+  border: 2px dashed #ffffff !important;
+}
+
+/* Legibilidade em formulários e inputs */
+html.high-contrast input[type="text"],
+html.high-contrast input[type="search"],
+html.high-contrast select,
+html.high-contrast textarea {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px solid #ffffff !important;
+}
+
+html.high-contrast input::placeholder {
+  color: #cccccc !important;
+}
+
+/* Sliders acessíveis em alto contraste: branco para thumb/trilha sem amarelo permanente */
+html.high-contrast input[type="range"] {
+  accent-color: #ffffff !important;
+}
+
+/* Diálogos e modais em alto contraste */
+html.high-contrast [role="dialog"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+html.high-contrast .bg-background\/80,
+html.high-contrast .bg-black\/70 {
+  background-color: rgba(0, 0, 0, 0.94) !important;
+}
+
+/* Textos secundários garantindo contraste WCAG AAA (> 15:1) */
+html.high-contrast .text-muted-foreground {
+  color: #f0f0f0 !important;
+}
+
+/* Barras de pontuação do SAD com trilha semântica nítida */
+html.high-contrast [data-slot="score-meter"] {
+  border: 1px solid #ffffff !important;
+  background-color: #000000 !important;
+}
+html.high-contrast [data-slot="score-meter-fill"] {
+  background-color: #ffffff !important;
+}
+html.high-contrast [data-slot="score-label"] {
+  color: #ffffff !important;
+}
+
+/* Painel de time e slots no alto contraste */
+html.high-contrast [data-slot="team-panel"] {
+  border: 4px solid #ffffff !important;
+  background-color: #000000 !important;
+}
+html.high-contrast [data-slot="panel-header"] {
+  border-bottom: 2px solid #ffffff !important;
+  background-color: #000000 !important;
+}
+html.high-contrast [data-slot="panel-dot"] {
+  background-color: #ffffff !important;
+}
+html.high-contrast [data-slot="panel-title"],
+html.high-contrast [data-slot="panel-replace-label"] {
+  color: #ffffff !important;
+}
+html.high-contrast [data-slot="panel-random-select"],
+html.high-contrast [data-slot="panel-random-button"] {
+  border: 1px solid #ffffff !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.high-contrast [data-slot="team-slot"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+html.high-contrast [data-slot="team-slot"][data-slot-empty="true"] {
+  border: 2px dashed #ffffff !important;
+}
+html.high-contrast [data-slot="team-slot"][data-slot-empty="false"] {
+  border: 2px solid #ffffff !important;
+}
+html.high-contrast [data-slot="team-slot"] span,
+html.high-contrast [data-slot="team-slot"] button {
+  color: #ffffff !important;
+}
+html.high-contrast [data-slot="team-slot"] .opacity-5 {
+  display: none !important;
+}
+
+/* Deck móvel da arena no alto contraste */
+html.high-contrast [data-slot="mobile-deck"] {
+  border: 4px solid #ffffff !important;
+  background-color: #000000 !important;
+}
+html.high-contrast [data-slot="mobile-deck"] span {
+  color: #ffffff !important;
+}
+html.high-contrast [data-slot="mobile-deck"] button:not([data-tab-button]) {
+  border: 1px solid #ffffff !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+/* Ranking cards no alto contraste */
+html.high-contrast [data-slot="ranking-card"][data-rank="1"] {
+  border-color: #ffffff !important;
+}
+html.high-contrast [data-slot="ranking-card"][data-rank="1"] [data-slot="rank-badge"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+  font-weight: 900 !important;
+}
+
+/* Barra de acessibilidade no alto contraste */
+html.high-contrast .accessibility-toolbar {
+  border-bottom: 2px solid #ffffff !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+html.high-contrast .accessibility-toolbar button {
+  border: 1px solid #ffffff !important;
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+html.high-contrast .accessibility-toolbar button:hover:not(:disabled) {
+  background-color: #222222 !important;
+  color: #ffffff !important;
+}
+html.high-contrast .accessibility-toolbar button[aria-pressed="true"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+  font-weight: bold !important;
+}
+
+/* Neutralizar cores fixas no alto contraste para garantir 100% legibilidade */
+html.high-contrast [class*="text-emerald-"],
+html.high-contrast [class*="text-blue-"],
+html.high-contrast [class*="text-amber-"],
+html.high-contrast [class*="text-yellow-"],
+html.high-contrast [class*="text-red-"]:not([data-destructive]) {
+  color: #ffffff !important;
+}
+
+html.high-contrast [class*="bg-emerald-"]:not([data-slot="score-meter-fill"]),
+html.high-contrast [class*="bg-blue-"]:not([data-slot="score-meter-fill"]),
+html.high-contrast [class*="bg-red-"]:not([data-slot="score-meter-fill"]),
+html.high-contrast [class*="bg-amber-"]:not([data-slot="score-meter-fill"]) {
+  background-color: #000000 !important;
+}
+
+/* Estados selecionado, pressionado, expandido e desabilitado */
+html.high-contrast button:disabled,
+html.high-contrast [data-slot="button"]:disabled,
+html.high-contrast select:disabled,
+html.high-contrast input:disabled,
+html.high-contrast [aria-disabled="true"] {
+  opacity: 0.45 !important;
+  border-style: dashed !important;
+  cursor: not-allowed !important;
+}
+
+html.high-contrast [aria-pressed="true"],
+html.high-contrast [aria-selected="true"],
+html.high-contrast [data-state="active"],
+html.high-contrast [data-state="on"],
+html.high-contrast [data-selected="true"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+  font-weight: bold !important;
+}
+
+html.high-contrast [aria-pressed="true"] [class*="text-"],
+html.high-contrast [aria-selected="true"] [class*="text-"],
+html.high-contrast [data-state="active"] [class*="text-"] {
+  color: #000000 !important;
+}
+
+html.high-contrast button:active:not(:disabled),
+html.high-contrast [data-slot="button"]:active:not(:disabled) {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+.accessibility-toolbar {
+  font-family: inherit;
+}

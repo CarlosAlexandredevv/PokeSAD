@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/accessible-image";
 import {
   Menu,
   X,
@@ -140,7 +140,7 @@ export function RetroNavMenu({
           playRetroSelectSound();
           setOpen((prev) => !prev);
         }}
-        className={`flex items-center gap-1.5 px-2.5 sm:px-3 text-[9px] sm:text-[10px] retro transition-all cursor-pointer ${
+        className={`flex items-center gap-1.5 px-2.5 sm:px-3 text-[0.5625rem] sm:text-[0.625rem] retro transition-all cursor-pointer ${
           shown
             ? "border-foreground bg-foreground text-background shadow-md"
             : "border-foreground bg-card hover:bg-muted"
@@ -150,7 +150,7 @@ export function RetroNavMenu({
         <span className="hidden sm:inline">MENU</span>
         <Badge
           variant="outline"
-          className={`text-[8px] retro py-0 px-1 border-foreground/40 ml-0.5 ${
+          className={`text-[0.5rem] retro py-0 px-1 border-foreground/40 ml-0.5 ${
             shown ? "bg-background text-foreground" : "bg-card text-foreground"
           }`}
         >
@@ -175,7 +175,7 @@ export function RetroNavMenu({
                 height={16}
                 className="pixelated size-4"
               />
-              <span className="text-[10px] retro font-bold tracking-wider text-foreground">
+              <span className="text-[0.625rem] retro font-bold tracking-wider text-foreground">
                 START MENU
               </span>
             </div>
@@ -192,7 +192,7 @@ export function RetroNavMenu({
           <div className="flex flex-col gap-2.5">
             {/* 1. Biblioteca de Times */}
             <div>
-              <p className="px-1 text-[8px] retro text-muted-foreground uppercase mb-1">
+              <p className="px-1 text-[0.5rem] retro text-muted-foreground uppercase mb-1">
                 GERENCIAMENTO
               </p>
               <button
@@ -206,9 +206,9 @@ export function RetroNavMenu({
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <FolderOpen className="size-4 shrink-0 text-yellow-500" />
-                  <span className="min-w-0 text-[10px] leading-snug font-bold retro">BIBLIOTECA</span>
+                  <span className="min-w-0 text-[0.625rem] leading-snug font-bold retro">BIBLIOTECA</span>
                 </div>
-                <Badge className="text-[8px] retro py-0 px-1.5 bg-primary text-primary-foreground">
+                <Badge className="text-[0.5rem] retro py-0 px-1.5 bg-primary text-primary-foreground">
                   {savedTeamsCount}/12
                 </Badge>
               </button>
@@ -224,9 +224,9 @@ export function RetroNavMenu({
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <Box className="size-4 shrink-0 text-yellow-500" />
-                  <span className="min-w-0 text-[10px] leading-snug font-bold retro">MINHA BOX</span>
+                  <span className="min-w-0 text-[0.625rem] leading-snug font-bold retro">MINHA BOX</span>
                 </div>
-                <Badge className="text-[8px] retro py-0 px-1.5 bg-primary text-primary-foreground">
+                <Badge className="text-[0.5rem] retro py-0 px-1.5 bg-primary text-primary-foreground">
                   {boxCount}
                 </Badge>
               </button>
@@ -243,7 +243,7 @@ export function RetroNavMenu({
                 >
                   <div className="flex min-w-0 items-center gap-2">
                     <User className="size-4 shrink-0 text-yellow-500" />
-                    <span className="min-w-0 text-[10px] leading-snug font-bold retro">TROCAR TREINADOR</span>
+                    <span className="min-w-0 text-[0.625rem] leading-snug font-bold retro">TROCAR TREINADOR</span>
                   </div>
                 </button>
               )}
@@ -256,7 +256,7 @@ export function RetroNavMenu({
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-1 px-1">
                 <Sliders className="size-3 text-muted-foreground" />
-                <p className="text-[8px] retro text-muted-foreground uppercase">
+                <p className="text-[0.5rem] retro text-muted-foreground uppercase">
                   ÁUDIO & CONFIGURAÇÕES
                 </p>
               </div>
@@ -266,7 +266,7 @@ export function RetroNavMenu({
                 <button
                   type="button"
                   onClick={toggleSfx}
-                  className={`flex w-full flex-wrap items-center justify-between gap-1 border-2 px-2 py-1.5 text-[9px] retro transition-all cursor-pointer ${
+                  className={`flex w-full flex-wrap items-center justify-between gap-1 border-2 px-2 py-1.5 text-[0.5625rem] retro transition-all cursor-pointer ${
                     sfxEnabled
                       ? "border-emerald-600 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 font-bold"
                       : "border-border bg-background text-muted-foreground"
@@ -280,13 +280,13 @@ export function RetroNavMenu({
                     )}
                     EFEITOS SONOROS
                   </span>
-                  <span className="text-[8px] uppercase">
+                  <span className="text-[0.5rem] uppercase">
                     {sfxEnabled ? "LIGADO" : "DESLIGADO"}
                   </span>
                 </button>
 
                 <div className="flex items-center gap-2 px-1 pt-1">
-                  <span className="text-[8px] retro text-muted-foreground">VOL</span>
+                  <span className="text-[0.5rem] retro text-muted-foreground">VOL</span>
                   <input
                     type="range"
                     min={0}
@@ -295,7 +295,7 @@ export function RetroNavMenu({
                     onChange={(e) => handleSfxVolume(Number(e.target.value))}
                     className="h-2 flex-1 cursor-pointer accent-primary"
                   />
-                  <span className="text-[8px] font-mono tabular-nums text-muted-foreground w-6 text-right">
+                  <span className="text-[0.5rem] font-mono tabular-nums text-muted-foreground w-6 text-right">
                     {sfxLevel}
                   </span>
                 </div>
@@ -306,7 +306,7 @@ export function RetroNavMenu({
                 <button
                   type="button"
                   onClick={toggleBgm}
-                  className={`flex w-full flex-wrap items-center justify-between gap-1 border-2 px-2 py-1.5 text-[9px] retro transition-all cursor-pointer ${
+                  className={`flex w-full flex-wrap items-center justify-between gap-1 border-2 px-2 py-1.5 text-[0.5625rem] retro transition-all cursor-pointer ${
                     bgmEnabled
                       ? "border-yellow-600 bg-yellow-600/10 text-yellow-700 dark:text-yellow-400 font-bold"
                       : "border-border bg-background text-muted-foreground"
@@ -320,13 +320,13 @@ export function RetroNavMenu({
                     )}
                     MÚSICA 8-BIT (BGM)
                   </span>
-                  <span className="text-[8px] uppercase">
+                  <span className="text-[0.5rem] uppercase">
                     {bgmEnabled ? "TOCANDO" : "MUTADO"}
                   </span>
                 </button>
 
                 <div className="flex items-center gap-2 px-1 pt-1">
-                  <span className="text-[8px] retro text-muted-foreground">VOL</span>
+                  <span className="text-[0.5rem] retro text-muted-foreground">VOL</span>
                   <input
                     type="range"
                     min={0}
@@ -335,7 +335,7 @@ export function RetroNavMenu({
                     onChange={(e) => handleBgmVolume(Number(e.target.value))}
                     className="h-2 flex-1 cursor-pointer accent-yellow-400"
                   />
-                  <span className="text-[8px] font-mono tabular-nums text-muted-foreground w-6 text-right">
+                  <span className="text-[0.5rem] font-mono tabular-nums text-muted-foreground w-6 text-right">
                     {bgmLevel}
                   </span>
                 </div>
@@ -349,7 +349,7 @@ export function RetroNavMenu({
                     playRetroSelectSound();
                     toggleTheme();
                   }}
-                  className="flex w-full flex-wrap items-center justify-between gap-1 border-2 border-foreground/60 bg-background px-2 py-1.5 text-[9px] retro transition-all cursor-pointer hover:bg-muted"
+                  className="flex w-full flex-wrap items-center justify-between gap-1 border-2 border-foreground/60 bg-background px-2 py-1.5 text-[0.5625rem] retro transition-all cursor-pointer hover:bg-muted"
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
                     {theme === "dark" ? (
@@ -359,7 +359,7 @@ export function RetroNavMenu({
                     )}
                     TEMA VISUAL
                   </span>
-                  <span className="text-[8px] uppercase font-bold">
+                  <span className="text-[0.5rem] uppercase font-bold">
                     {theme === "dark" ? "ESCURO" : "CLARO"}
                   </span>
                 </button>
@@ -372,7 +372,7 @@ export function RetroNavMenu({
                     setOpen(false);
                     onReplayTour();
                   }}
-                  className="flex w-full items-center justify-between border-2 border-foreground/60 bg-background px-2 py-1.5 text-[9px] retro text-foreground transition-all cursor-pointer hover:bg-muted"
+                  className="flex w-full items-center justify-between border-2 border-foreground/60 bg-background px-2 py-1.5 text-[0.5625rem] retro text-foreground transition-all cursor-pointer hover:bg-muted"
                 >
                   <span className="flex items-center gap-1.5">
                     <CircleHelp className="size-3.5 text-yellow-500" />
@@ -394,7 +394,7 @@ export function RetroNavMenu({
                   setOpen(false);
                   onSignOut?.();
                 }}
-                className="flex items-center justify-center gap-2 w-full border-2 border-destructive bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground hover:border-destructive-foreground p-2 text-center text-[9px] retro transition-all active:scale-95 cursor-pointer font-bold"
+                className="flex items-center justify-center gap-2 w-full border-2 border-destructive bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground hover:border-destructive-foreground p-2 text-center text-[0.5625rem] retro transition-all active:scale-95 cursor-pointer font-bold"
               >
                 <LogOut className="size-3.5" />
                 <span>ENCERRAR SESSÃO</span>

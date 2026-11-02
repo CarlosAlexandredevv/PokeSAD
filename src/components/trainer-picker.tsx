@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import Image from "next/image";
+import Image from "@/components/accessible-image";
 import { ChevronLeft, ChevronRight, MapPin, Sparkles, Swords, UserCheck, X } from "lucide-react";
 import { chooseTrainer } from "@/actions/trainer/choose";
 import { Button } from "@/components/ui/8bit/button";
@@ -180,23 +180,23 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
           />
           <Badge
             variant="outline"
-            className="max-w-full whitespace-normal bg-muted/40 px-2 py-1 text-center text-[8px] leading-relaxed tracking-normal retro uppercase sm:text-[9px]"
+            className="max-w-full whitespace-normal bg-muted/40 px-2 py-1 text-center text-[0.5rem] leading-relaxed tracking-normal retro uppercase sm:text-[0.5625rem]"
           >
             {initialTrainerId ? "TROCAR TREINADOR" : "NOVO TREINADOR"}
           </Badge>
         </div>
-        <h1 className="max-w-full px-2 text-center text-[12px] leading-relaxed font-bold tracking-wide text-foreground retro sm:text-xl">
+        <h1 className="max-w-full px-2 text-center text-[0.75rem] leading-relaxed font-bold tracking-wide text-foreground retro sm:text-xl">
           {initialTrainerId ? "TROQUE SEU TREINADOR" : "ESCOLHA SEU TREINADOR"}
         </h1>
-        <p className="text-[11px] sm:text-xs text-muted-foreground leading-tight max-w-sm">
+        <p className="text-[0.6875rem] sm:text-xs text-muted-foreground leading-tight max-w-sm">
           Selecione seu avatar oficial para comandar as recomendações e táticas na arena.
         </p>
       </header>
 
       {/* Filtros de região quebram linha; a rolagem fica só na ficha */}
       <div className="w-full min-w-0">
-        <div className="flex flex-wrap items-center gap-1.5 py-1 px-0.5 text-[9px] retro">
-          <span className="text-muted-foreground mr-0.5 text-[8px] uppercase tracking-wider">
+        <div className="flex flex-wrap items-center gap-1.5 py-1 px-0.5 text-[0.5625rem] retro">
+          <span className="text-muted-foreground mr-0.5 text-[0.5rem] uppercase tracking-wider">
             Região:
           </span>
           {REGIONS.map((region) => {
@@ -219,7 +219,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
                 }`}
               >
                 <span>{region}</span>
-                <span className="opacity-70 text-[8px]">({count})</span>
+                <span className="opacity-70 text-[0.5rem]">({count})</span>
               </button>
             );
           })}
@@ -241,15 +241,15 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
         <div className="flex items-center justify-between gap-2 border-b-2 border-border/70 pb-2">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span
-              className={`text-[8px] sm:text-[9px] retro px-2 py-0.5 border font-bold uppercase rounded-none ${regionTheme.bg} ${regionTheme.text} ${regionTheme.border}`}
+              className={`text-[0.5rem] sm:text-[0.5625rem] retro px-2 py-0.5 border font-bold uppercase rounded-none ${regionTheme.bg} ${regionTheme.text} ${regionTheme.border}`}
             >
               {selectedTrainer.region}
             </span>
-            <span className="text-[8px] sm:text-[9px] retro px-1.5 py-0.5 border border-border bg-muted/60 text-muted-foreground uppercase">
+            <span className="text-[0.5rem] sm:text-[0.5625rem] retro px-1.5 py-0.5 border border-border bg-muted/60 text-muted-foreground uppercase">
               {selectedTrainer.generation}
             </span>
           </div>
-          <span className="text-[8px] sm:text-[9px] retro text-muted-foreground font-semibold uppercase truncate">
+          <span className="text-[0.5rem] sm:text-[0.5625rem] retro text-muted-foreground font-semibold uppercase truncate">
             {selectedTrainer.title}
           </span>
         </div>
@@ -281,7 +281,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
             {selectedTrainer.name}
           </h2>
 
-          <p className="text-[11px] sm:text-xs text-muted-foreground italic text-center px-4 mt-0.5 max-w-sm">
+          <p className="text-[0.6875rem] sm:text-xs text-muted-foreground italic text-center px-4 mt-0.5 max-w-sm">
             &ldquo;{selectedTrainer.quote}&rdquo;
           </p>
         </div>
@@ -292,10 +292,10 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
           <div className="flex items-center gap-2 p-2 border border-border/80 bg-muted/20">
             <Sparkles className="size-4 shrink-0 text-amber-500" />
             <div className="min-w-0 flex flex-col">
-              <span className="text-[8px] retro text-muted-foreground uppercase">
+              <span className="text-[0.5rem] retro text-muted-foreground uppercase">
                 Parceiro Assinatura
               </span>
-              <span className="text-[10px] sm:text-[11px] retro font-bold text-foreground truncate">
+              <span className="text-[0.625rem] sm:text-[0.6875rem] retro font-bold text-foreground truncate">
                 {selectedTrainer.partner}
               </span>
             </div>
@@ -305,10 +305,10 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
           <div className="flex items-center gap-2 p-2 border border-border/80 bg-muted/20">
             <Swords className="size-4 shrink-0 text-rose-500" />
             <div className="min-w-0 flex flex-col">
-              <span className="text-[8px] retro text-muted-foreground uppercase">
+              <span className="text-[0.5rem] retro text-muted-foreground uppercase">
                 Estilo de Batalha
               </span>
-              <span className="text-[10px] sm:text-[11px] retro font-bold text-foreground truncate">
+              <span className="text-[0.625rem] sm:text-[0.6875rem] retro font-bold text-foreground truncate">
                 {selectedTrainer.style}
               </span>
             </div>
@@ -318,10 +318,10 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
           <div className="flex items-center gap-2 p-2 border border-border/80 bg-muted/20 sm:col-span-2">
             <MapPin className="size-4 shrink-0 text-cyan-500" />
             <div className="min-w-0 flex flex-col">
-              <span className="text-[8px] retro text-muted-foreground uppercase">
+              <span className="text-[0.5rem] retro text-muted-foreground uppercase">
                 Origem & Cidade Natal
               </span>
-              <span className="text-[10px] sm:text-[11px] retro font-bold text-foreground truncate">
+              <span className="text-[0.625rem] sm:text-[0.6875rem] retro font-bold text-foreground truncate">
                 {selectedTrainer.homeTown} ({selectedTrainer.region})
               </span>
             </div>
@@ -329,15 +329,15 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
         </div>
 
         {/* Lore / Biografia Caixa de Diálogo RPG */}
-        <div className="p-2.5 sm:p-3 border-2 border-border/90 bg-muted/40 rounded-none text-[11px] sm:text-xs text-muted-foreground leading-relaxed">
-          <p className="font-sans text-[12px] sm:text-[13px] leading-snug text-foreground/90">
+        <div className="p-2.5 sm:p-3 border-2 border-border/90 bg-muted/40 rounded-none text-[0.6875rem] sm:text-xs text-muted-foreground leading-relaxed">
+          <p className="font-sans text-[0.75rem] sm:text-[0.8125rem] leading-snug text-foreground/90">
             {selectedTrainer.bio}
           </p>
         </div>
 
         {/* Mensagem de Erro se houver */}
         {error && (
-          <div className="p-2 border border-destructive bg-destructive/10 text-destructive text-[10px] retro text-center">
+          <div className="p-2 border border-destructive bg-destructive/10 text-destructive text-[0.625rem] retro text-center">
             {error}
           </div>
         )}
@@ -347,7 +347,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
           type="button"
           disabled={busyId !== null}
           onClick={confirmSelection}
-          className="mt-1 flex h-auto min-h-12 w-full cursor-pointer items-center justify-center gap-2 whitespace-normal bg-primary px-3 py-3 text-center text-[10px] leading-snug text-primary-foreground shadow-lg retro hover:bg-primary/90 sm:text-sm"
+          className="mt-1 flex h-auto min-h-12 w-full cursor-pointer items-center justify-center gap-2 whitespace-normal bg-primary px-3 py-3 text-center text-[0.625rem] leading-snug text-primary-foreground shadow-lg retro hover:bg-primary/90 sm:text-sm"
         >
           <UserCheck className="size-4" />
           <span>
@@ -359,7 +359,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
       {/* Seletor Rápido de Treinadores (Grid Touch para Celular) */}
       <section className="flex flex-col gap-2 pt-1 pb-3">
         <div className="flex items-center justify-between px-1">
-          <span className="text-[9px] retro text-muted-foreground uppercase tracking-wider">
+          <span className="text-[0.5625rem] retro text-muted-foreground uppercase tracking-wider">
             Personagens ({filteredTrainers.length}):
           </span>
 
@@ -369,18 +369,18 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
               type="button"
               onClick={navigatePrevious}
               aria-label="Treinador anterior"
-              className="p-1 border border-border hover:bg-muted text-foreground cursor-pointer text-[9px] retro flex items-center justify-center size-7"
+              className="p-1 border border-border hover:bg-muted text-foreground cursor-pointer text-[0.5625rem] retro flex items-center justify-center size-7"
             >
               <ChevronLeft className="size-3.5" />
             </button>
-            <span className="text-[9px] retro text-muted-foreground px-1">
+            <span className="text-[0.5625rem] retro text-muted-foreground px-1">
               {currentIndex + 1}/{filteredTrainers.length}
             </span>
             <button
               type="button"
               onClick={navigateNext}
               aria-label="Próximo treinador"
-              className="p-1 border border-border hover:bg-muted text-foreground cursor-pointer text-[9px] retro flex items-center justify-center size-7"
+              className="p-1 border border-border hover:bg-muted text-foreground cursor-pointer text-[0.5625rem] retro flex items-center justify-center size-7"
             >
               <ChevronRight className="size-3.5" />
             </button>
@@ -408,7 +408,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
                     <TrainerSprite trainer={t} scale={0.7} />
                   </div>
                   <span
-                    className={`text-[8px] sm:text-[9px] retro truncate max-w-full mt-1 ${
+                    className={`text-[0.5rem] sm:text-[0.5625rem] retro truncate max-w-full mt-1 ${
                       isSelected
                         ? "text-foreground font-black"
                         : "text-muted-foreground"

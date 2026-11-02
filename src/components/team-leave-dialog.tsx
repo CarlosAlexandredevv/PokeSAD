@@ -38,14 +38,14 @@ export function TeamLeaveDialog({
         <h2 className="mb-2 text-xs retro font-bold text-foreground">
           ALTERAÇÕES NÃO GRAVADAS
         </h2>
-        <p className="mb-3 text-[10px] retro text-muted-foreground leading-relaxed">
+        <p className="mb-3 text-[0.625rem] retro text-muted-foreground leading-relaxed">
           {intent === "open"
             ? targetTeamName
               ? `Você possui Pokémon não salvos na arena. Deseja salvar o time atual antes de carregar "${targetTeamName}", ou descartar e abrir direto?`
               : "Você possui Pokémon não salvos na arena. O que deseja fazer antes de carregar o time selecionado?"
             : "Você possui Pokémon não salvos na arena. Deseja salvar o time atual antes de começar um novo?"}
         </p>
-        {error ? <p className="mb-2 text-[10px] retro text-destructive">{error}</p> : null}
+        {error ? <p className="mb-2 text-[0.625rem] retro text-destructive">{error}</p> : null}
         <div className="flex flex-col gap-2">
           {choices.map((choice) => (
             <Button
@@ -54,7 +54,7 @@ export function TeamLeaveDialog({
               size="sm"
               variant={choice === "cancel" ? "outline" : choice === "discard-and-continue" ? "secondary" : "default"}
               disabled={busy}
-              className="text-[9px] retro h-8 w-full justify-center"
+              className="text-[0.5625rem] retro h-8 w-full justify-center"
               onClick={() => onChoice(choice)}
             >
               {leaveActionLabel(choice, intent)}

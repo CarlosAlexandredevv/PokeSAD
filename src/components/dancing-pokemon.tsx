@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Image from "@/components/accessible-image";
 import { playRetroHopSound } from "@/features/audio/sound-effects";
 
 const DANCING_POKEMON = [
@@ -58,7 +58,7 @@ export function DancingPokemon() {
       className="group relative flex flex-col items-center cursor-pointer select-none transition-transform hover:scale-105 active:scale-95"
     >
       {/* Speech bubble */}
-      <div className="relative mb-2 px-2.5 py-1 bg-foreground text-background text-[9px] retro border-2 border-foreground rounded-none shadow-md">
+      <div className="relative mb-2 px-2.5 py-1 bg-foreground text-background text-[0.5625rem] retro border-2 border-foreground rounded-none shadow-md">
         <span>{current.quote}</span>
         {/* Pixel arrow pointing down */}
         <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-x-4 border-x-transparent border-t-4 border-t-foreground" />
@@ -80,7 +80,7 @@ export function DancingPokemon() {
         />
       </div>
 
-      <span className="text-[8px] retro text-muted-foreground/80 mt-1 opacity-70 group-hover:opacity-100 transition-opacity">
+      <span className="text-[0.5rem] retro text-muted-foreground/80 mt-1 opacity-70 group-hover:opacity-100 transition-opacity">
         [Toque para trocar]
       </span>
     </div>

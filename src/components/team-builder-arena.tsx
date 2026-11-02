@@ -405,7 +405,7 @@ export function TeamBuilderArena({
               footer={<TeamCoverageSpacer />}
               headerSubBar={
                 <div className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-foreground/20 bg-muted/20 px-3 py-2">
-                  <p className="min-w-0 truncate text-[10px] retro text-muted-foreground sm:text-[11px]">
+                  <p className="min-w-0 truncate text-[0.625rem] retro text-muted-foreground sm:text-[0.6875rem]">
                     Entra só na análise. Não é gravada.
                   </p>
                   <button
@@ -415,7 +415,7 @@ export function TeamBuilderArena({
                       setOpponentTeam([]);
                     }}
                     disabled={opponentTeam.length === 0}
-                    className="h-7 shrink-0 cursor-pointer border border-red-600/40 px-2.5 text-[9px] retro text-red-600 hover:bg-red-600/10 disabled:cursor-not-allowed disabled:opacity-40 dark:text-red-400"
+                    className="h-7 shrink-0 cursor-pointer border border-red-600/40 px-2.5 text-[0.5625rem] retro text-red-600 hover:bg-red-600/10 disabled:cursor-not-allowed disabled:opacity-40 dark:text-red-400"
                   >
                     LIMPAR
                   </button>
@@ -439,7 +439,7 @@ export function TeamBuilderArena({
           <span>AVANÇAR PARA A DECISÃO</span>
           <ChevronRight className="size-4 ml-1" />
         </Button>
-        <p className="text-[9px] retro text-muted-foreground text-center">
+        <p className="text-[0.5625rem] retro text-muted-foreground text-center">
           {mode === "opponent"
             ? opponentTeam.length === 0
               ? "Adicione pelo menos 1 Pokémon na equipe inimiga para avançar."
@@ -452,7 +452,7 @@ export function TeamBuilderArena({
 
       {/* Sticky Mobile Bottom Dock */}
       <div data-tour="advance" className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t-4 border-foreground bg-background/95 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-md sm:hidden">
-        <div className="flex shrink-0 flex-col pl-1 text-[8px] leading-tight retro text-muted-foreground">
+        <div className="flex shrink-0 flex-col pl-1 text-[0.5rem] leading-tight retro text-muted-foreground">
           <span className="font-bold text-blue-500">AZUL: {allyTeam.length}/6</span>
           {showOpponent && (
             <span
@@ -470,7 +470,7 @@ export function TeamBuilderArena({
           size="sm"
           disabled={!canAdvance}
           onClick={handleAdvance}
-          className="min-h-11 min-w-0 flex-1 cursor-pointer gap-1.5 bg-foreground py-3 text-[8px] font-black tracking-wider text-background shadow-lg retro disabled:cursor-not-allowed disabled:opacity-40 min-[400px]:text-[10px]"
+          className="min-h-11 min-w-0 flex-1 cursor-pointer gap-1.5 bg-foreground py-3 text-[0.5rem] font-black tracking-wider text-background shadow-lg retro disabled:cursor-not-allowed disabled:opacity-40 min-[400px]:text-[0.625rem]"
         >
           <Swords className="size-3.5 shrink-0 text-yellow-400" />
           <span className="min-[400px]:hidden">DECISÃO</span>

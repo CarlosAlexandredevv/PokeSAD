@@ -60,9 +60,13 @@ function Badge({
   );
 
   return (
-    <div className={cn("relative inline-flex items-stretch", containerClasses)}>
+    <div
+      data-slot="badge-container"
+      className={cn("relative inline-flex items-stretch", containerClasses)}
+    >
       <ShadcnBadge
         {...props}
+        data-slot="badge"
         className={cn(
           "h-full",
           "rounded-none",
@@ -77,6 +81,7 @@ function Badge({
 
       {/* Left pixel bar */}
       <div
+        data-slot="badge-side"
         className={cn(
           "-left-1.5 absolute inset-y-[4px] w-1.5",
           color,
@@ -85,6 +90,7 @@ function Badge({
       />
       {/* Right pixel bar */}
       <div
+        data-slot="badge-side"
         className={cn(
           "-right-1.5 absolute inset-y-[4px] w-1.5",
           color,

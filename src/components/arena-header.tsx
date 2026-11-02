@@ -52,11 +52,11 @@ export function ArenaHeader({
               <span className="min-w-0 truncate text-xs font-bold sm:text-sm">
                 {userName}
               </span>
-              <Badge variant="outline" className="text-[8px] sm:text-[9px] retro uppercase py-0.5 px-1.5">
+              <Badge variant="outline" className="text-[0.5rem] sm:text-[0.5625rem] retro uppercase py-0.5 px-1.5">
                 {trainer.name}
               </Badge>
             </div>
-            <p className="mt-0.5 truncate text-[9px] text-muted-foreground retro">
+            <p className="mt-0.5 truncate text-[0.5625rem] text-muted-foreground retro">
               <span className="sm:hidden">POKESAD</span>
               <span className="hidden sm:inline">POKESAD • DECISION SYSTEM</span>
             </p>
@@ -79,12 +79,12 @@ export function ArenaHeader({
 
       {/* Main Mode / Question Selector */}
       <div className="flex shrink-0 flex-col items-center gap-1 px-1 text-center sm:gap-1.5">
-        <div className="inline-flex max-w-full items-center gap-1.5 border-2 border-foreground bg-primary px-2.5 py-1 text-center text-[8px] leading-snug text-primary-foreground retro shadow-md sm:text-[10px]">
+        <div className="inline-flex max-w-full items-center gap-1.5 border-2 border-foreground bg-primary px-2.5 py-1 text-center text-[0.5rem] leading-snug text-primary-foreground retro shadow-md sm:text-[0.625rem]">
           <Sparkles className="size-3 shrink-0 text-yellow-400" />
           <span>{showOpponent ? "PASSO 1: MONTE OS TIMES" : "PASSO 1: MONTE SEU TIME"}</span>
         </div>
 
-        <h1 className="max-w-full px-1 text-[10px] leading-relaxed tracking-wide text-foreground retro sm:max-w-3xl sm:text-sm">
+        <h1 className="max-w-full px-1 text-[0.625rem] leading-relaxed tracking-wide text-foreground retro sm:max-w-3xl sm:text-sm">
           {showOpponent ? "ESCOLHA SEU TIME E A EQUIPE INIMIGA" : "ESCOLHA SEU TIME"}
         </h1>
 
@@ -95,7 +95,7 @@ export function ArenaHeader({
               playRetroSelectSound();
               onModeChange("opponent");
             }}
-            className={`min-h-11 cursor-pointer px-1.5 py-2 text-center text-[8px] leading-snug retro transition-all sm:min-h-9 sm:px-3 sm:text-[10px] ${
+            className={`min-h-11 cursor-pointer px-1.5 py-2 text-center text-[0.5rem] leading-snug retro transition-all sm:min-h-9 sm:px-3 sm:text-[0.625rem] ${
               mode === "opponent"
                 ? "bg-red-600 text-white font-bold shadow"
                 : "text-muted-foreground hover:text-foreground"
@@ -110,7 +110,7 @@ export function ArenaHeader({
               playRetroSelectSound();
               onModeChange("complement");
             }}
-            className={`min-h-11 cursor-pointer px-1.5 py-2 text-center text-[8px] leading-snug retro transition-all sm:min-h-9 sm:px-3 sm:text-[10px] ${
+            className={`min-h-11 cursor-pointer px-1.5 py-2 text-center text-[0.5rem] leading-snug retro transition-all sm:min-h-9 sm:px-3 sm:text-[0.625rem] ${
               mode === "complement"
                 ? "bg-blue-600 text-white font-bold shadow"
                 : "text-muted-foreground hover:text-foreground"
