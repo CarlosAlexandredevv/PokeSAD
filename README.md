@@ -1,4 +1,4 @@
-# PokeSAD
+# PokeSAD 
 
 Sistema de apoio à decisão para montar times de Pokémon.
 
