@@ -191,7 +191,7 @@ export function AccessibilityToolbar() {
 export function AccessibilityLauncher() {
   const { toolbarCollapsed, setToolbarCollapsed } = useAccessibility();
   return (
-    <button type="button" hidden={!toolbarCollapsed} data-accessibility-launcher aria-expanded={!toolbarCollapsed} aria-controls="accessibility-panel" onClick={() => setToolbarCollapsed(false)} className="accessibility-launcher inline-flex max-w-full min-w-0 min-h-10 items-center justify-center gap-2 border-2 border-border bg-background px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted">
+    <button type="button" hidden={!toolbarCollapsed} data-accessibility-launcher aria-expanded={!toolbarCollapsed} aria-controls="accessibility-panel" onClick={() => setToolbarCollapsed(false)} className="accessibility-launcher inline-flex max-w-full min-w-0 min-h-10 items-center justify-center gap-2 border-2 border-border bg-background px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer">
       <Accessibility className="size-4 shrink-0" aria-hidden="true" />
       <span className="min-w-0 [overflow-wrap:anywhere]">ACESSIBILIDADE</span>
     </button>

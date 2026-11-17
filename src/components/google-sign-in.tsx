@@ -10,11 +10,11 @@ export function GoogleSignIn() {
   const [busy, setBusy] = useState(false);
 
   return (
-    <div className="flex flex-col items-center gap-4 w-full">
+    <div className="flex w-full flex-col items-start gap-4">
       <Button
         type="button"
         disabled={busy}
-        className="h-auto min-h-11 w-full max-w-xs whitespace-normal py-5 text-xs flex items-center justify-center gap-3 cursor-pointer"
+        className="flex h-auto min-h-11 w-full max-w-xs cursor-pointer items-center justify-center gap-3 py-5 text-xs whitespace-normal"
         onClick={() => {
           setBusy(true);
           setError(null);
@@ -37,11 +37,11 @@ export function GoogleSignIn() {
           width={24}
           height={24}
           aria-hidden
-          className="size-6 pixelated"
+          className="pixelated size-6"
         />
         {busy ? "Entrando..." : "Entrar com Google"}
       </Button>
-      {error ? <p className="text-xs text-destructive text-center">{error}</p> : null}
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
     </div>
   );
 }

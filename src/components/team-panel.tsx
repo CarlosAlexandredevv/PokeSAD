@@ -74,7 +74,7 @@ export function TeamPanel({
       };
 
   return (
-    <Card data-slot="team-panel" data-tone={tone} className={`flex h-auto w-full flex-col gap-0! overflow-hidden border-4 py-0! lg:h-full lg:min-h-0 ${colors.cardBorder} bg-card shadow-xl`}>
+    <Card data-slot="team-panel" data-tone={tone} className={`flex h-auto w-full flex-col gap-0! overflow-hidden border-4 py-0! ${colors.cardBorder} bg-card shadow-xl`}>
       <CardHeader data-slot="panel-header" className={`flex shrink-0 flex-col items-stretch gap-2 border-b-2 ${colors.headerBorder} ${colors.headerBg} py-2 sm:py-3`}>
         <div className="flex min-w-0 items-center gap-2">
           <span
@@ -177,14 +177,14 @@ export function TeamPanel({
 
       {headerSubBar}
 
-      <CardContent className="flex flex-col p-2 sm:p-2.5 lg:min-h-0 lg:flex-1">
-        <div className="grid w-full grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:h-full lg:min-h-0 lg:grid-rows-2">
+      <CardContent className="flex flex-col p-2 sm:p-2.5">
+        <div className="grid w-full grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6">
           {Array.from({ length: maxSlots }, (_, index) => {
             const pokemon = team[index] ?? null;
             return (
               <div
                 key={pokemon?.id ?? `empty-${tone}-${index}`}
-                className="flex min-w-0 items-center justify-center lg:h-full lg:min-h-0 lg:[container-type:size]"
+                className="flex min-w-0 items-center justify-center"
               >
                 <TeamSlot
                   pokemon={pokemon}

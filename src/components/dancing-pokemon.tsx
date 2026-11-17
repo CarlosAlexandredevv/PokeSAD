@@ -37,13 +37,40 @@ const DANCING_POKEMON = [
   },
 ];
 
-export function DancingPokemon() {
+export function DancingPokemon({ variant = "retro" }: { variant?: "retro" | "arena" } = {}) {
   const [index, setIndex] = useState(0);
   const current = DANCING_POKEMON[index];
 
   function nextPokemon() {
     playRetroHopSound();
     setIndex((prev) => (prev + 1) % DANCING_POKEMON.length);
+  }
+
+  if (variant === "arena") {
+    return (
+      <button
+        type="button"
+        onClick={nextPokemon}
+        title="Clique para trocar o Pokémon dançante!"
+        aria-label={`${current.name} dizendo ${current.quote}. Clique para trocar.`}
+        className="group inline-flex cursor-pointer items-center gap-3 select-none transition-transform hover:scale-[1.02] active:scale-[0.98]"
+      >
+        <span className="flex size-16 items-center justify-center border-2 border-foreground bg-yellow-400/20 p-1.5 shadow-md">
+          <Image
+            key={current.id}
+            src={current.url}
+            alt={current.name}
+            width={56}
+            height={56}
+            unoptimized
+            className="pixelated size-12 object-contain"
+          />
+        </span>
+        <span className="border-2 border-foreground bg-foreground px-3 py-1.5 text-[0.5625rem] text-background retro shadow-md">
+          {current.quote}
+        </span>
+      </button>
+    );
   }
 
   return (

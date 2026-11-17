@@ -457,8 +457,8 @@ export function RecommendationView({
           </LoadingStatus>
         ) : null}
 
-        {/* Ranking List of Cards */}
-        <div className={`flex flex-col gap-3 ${rankingPending && result ? "opacity-60" : ""}`}>
+        {/* Ranking Cards Grid (Page 4 Layout) */}
+        <div className={`${rankingPending && result ? "opacity-60" : ""}`}>
           {!result ? (
             <RankingSkeleton />
           ) : mode === "opponent" && opponentTeam.length === 0 ? (
@@ -497,90 +497,159 @@ export function RecommendationView({
             <p className="border-2 border-dashed border-border py-10 text-center text-[0.625rem] retro text-muted-foreground">
               Nenhum candidato nessa região.
             </p>
-          ) : result.ranking.map((item, idx) => {
-            const isFirst = idx === 0;
-            const medalColor =
-              idx === 0
-                ? "bg-yellow-400 text-zinc-950 border-yellow-600"
-                : idx === 1
-                ? "bg-slate-300 text-zinc-950 border-slate-500"
-                : idx === 2
-                ? "bg-amber-600 text-white border-amber-800"
-                : "bg-background text-muted-foreground border-border";
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {result.ranking.map((item, idx) => {
+                const isFirst = idx === 0;
+                const medalColor =
+                  idx === 0
+                    ? "bg-yellow-400 text-zinc-950 border-yellow-600"
+                    : idx === 1
+                    ? "bg-slate-300 text-zinc-950 border-slate-500"
+                    : idx === 2
+                    ? "bg-amber-600 text-white border-amber-800"
+                    : "bg-background text-muted-foreground border-border";
 
-            return (
-              <Card
-                key={item.pokemon.id}
-                data-slot="ranking-card"
-                data-rank={idx + 1}
-                className={`transition-all border-4 ${
-                  isFirst
-                    ? "border-yellow-400 shadow-2xl bg-gradient-to-r from-yellow-500/10 via-card to-card"
-                    : "border-foreground shadow-md bg-card"
-                }`}
-              >
-                <CardContent className="p-3 sm:p-5 flex flex-col gap-3">
-                  {/* Card Header row */}
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-                      {/* Rank Position */}
-                      <div
-                        data-slot="rank-badge"
-                        className={`size-8 sm:size-9 retro font-black text-xs sm:text-sm flex items-center justify-center border-2 shrink-0 ${medalColor}`}
-                      >
-                        #{idx + 1}
-                      </div>
+                return (
+                  <Card
+                    key={item.pokemon.id}
+                    data-slot="ranking-card"
+                    data-rank={idx + 1}
+                    className={`flex h-full flex-col transition-all border-4 ${
+                      isFirst
+                        ? "border-yellow-400 shadow-2xl bg-gradient-to-b from-yellow-500/10 via-card to-card"
+                        : "border-foreground shadow-md bg-card"
+                    }`}
+                  >
+                    <CardContent className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
+                      {/* Card Top Row: Rank + Sprite + Score */}
+                      <div className="flex items-start justify-between gap-2">
+                        <div
+                          data-slot="rank-badge"
+                          className={`flex size-8 shrink-0 items-center justify-center border-2 text-xs font-black retro ${medalColor}`}
+                        >
+                          #{idx + 1}
+                        </div>
 
-                      {/* Pokemon Sprite */}
-                      <div className="size-14 sm:size-16 shrink-0 overflow-hidden flex items-center justify-center relative">
-                        <Image
-                          src={item.pokemon.sprite}
-                          alt={item.pokemon.name}
-                          width={60}
-                          height={60}
-                          unoptimized
-                          className="pixelated size-full object-contain drop-shadow hover:scale-110 transition-transform"
-                        />
+                        <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden">
+                          <Image
+                            src={item.pokemon.sprite}
+                            alt={item.pokemon.name}
+                            width={64}
+                            height={64}
+                            unoptimized
+                            className="pixelated size-full object-contain drop-shadow transition-transform hover:scale-110"
+                          />
+                        </div>
+
+                        <div className="text-right">
+                          <div className="text-lg font-black retro text-foreground sm:text-xl">
+                            {item.score.toFixed(1)}
+                          </div>
+                          <span className="text-[0.4375rem] uppercase retro text-muted-foreground">
+                            Score Geral
+                          </span>
+                        </div>
                       </div>
 
                       {/* Name & Types */}
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                          <h3 className="text-[0.8125rem] leading-snug font-bold capitalize text-foreground retro sm:text-base">
+                          <h3 className="text-sm leading-snug font-bold capitalize text-foreground retro">
                             {item.pokemon.name}
                           </h3>
                           <span className="text-[0.5625rem] text-muted-foreground retro">
                             #{String(item.pokemon.id).padStart(3, "0")}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1 mt-1 flex-wrap">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1">
                           {item.pokemon.types.map((t) => {
                             const cfg = TYPE_COLORS[t] || { bg: "bg-zinc-600", text: "text-white", label: t };
                             return (
                               <span
                                 key={t}
-                                className={`text-[0.5rem] px-1.5 py-0.5 retro uppercase ${cfg.bg} ${cfg.text}`}
+                                className={`px-1.5 py-0.5 text-[0.5rem] uppercase retro ${cfg.bg} ${cfg.text}`}
                               >
                                 {cfg.label}
                               </span>
                             );
                           })}
-                          <span className="text-[0.5625rem] text-muted-foreground retro ml-1">
+                          <span className="ml-1 text-[0.5rem] text-muted-foreground retro">
                             BST {item.pokemon.bst}
                           </span>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Overall Score & Add Button */}
-                    <div className="flex items-center gap-3 self-end sm:self-auto">
-                      <div className="text-right">
-                        <div className="text-lg sm:text-2xl font-black retro text-foreground">
-                          {item.score.toFixed(1)}
+                      {/* Component Breakdown Progress Bars (Stacked inside card) */}
+                      <div className="flex flex-col gap-2 border-t border-border pt-2.5">
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center justify-between gap-1 text-[0.5rem] retro">
+                            <span data-slot="score-label" className="font-bold text-red-500">ATAQUE</span>
+                            <span>{(item.components.attack * 100).toFixed(0)}%</span>
+                          </div>
+                          <div data-slot="score-meter" className="h-2 w-full overflow-hidden bg-muted">
+                            <div
+                              data-slot="score-meter-fill"
+                              className="h-full bg-red-500"
+                              style={{ width: `${Math.min(100, item.components.attack * 100)}%` }}
+                            />
+                          </div>
                         </div>
-                        <span className="text-[0.5rem] text-muted-foreground retro uppercase">
-                          Score Geral
+
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center justify-between gap-1 text-[0.5rem] retro">
+                            <span data-slot="score-label" className="font-bold text-blue-500">DEFESA</span>
+                            <span>{(item.components.defense * 100).toFixed(0)}%</span>
+                          </div>
+                          <div data-slot="score-meter" className="h-2 w-full overflow-hidden bg-muted">
+                            <div
+                              data-slot="score-meter-fill"
+                              className="h-full bg-blue-500"
+                              style={{ width: `${Math.min(100, item.components.defense * 100)}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center justify-between gap-1 text-[0.5rem] retro">
+                            <span data-slot="score-label" className="font-bold text-emerald-500" title="Stats (BST)">STATS</span>
+                            <span>{(item.components.stats * 100).toFixed(0)}%</span>
+                          </div>
+                          <div data-slot="score-meter" className="h-2 w-full overflow-hidden bg-muted">
+                            <div
+                              data-slot="score-meter-fill"
+                              className="h-full bg-emerald-500"
+                              style={{ width: `${Math.min(100, item.components.stats * 100)}%` }}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center justify-between gap-1 text-[0.5rem] retro">
+                            <span data-slot="score-label" className="font-bold text-amber-500" title="Redundância">REDUNDÂNCIA</span>
+                            <span>{(item.components.redundancy * 100).toFixed(0)}%</span>
+                          </div>
+                          <div data-slot="score-meter" className="h-2 w-full overflow-hidden bg-muted">
+                            <div
+                              data-slot="score-meter-fill"
+                              className="h-full bg-amber-500"
+                              style={{ width: `${Math.min(100, item.components.redundancy * 100)}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Rule-Based Reasons (RN10: pelo menos 3 justificativas) */}
+                      <div className="flex flex-col gap-1.5 border border-border/60 bg-muted/40 p-2.5">
+                        <span className="flex items-start gap-1 text-[0.5rem] leading-relaxed font-bold text-foreground retro">
+                          <CheckCircle2 className="mt-0.5 size-3 shrink-0 text-emerald-500" />
+                          <span className="min-w-0">JUSTIFICATIVAS</span>
                         </span>
+                        <ul className="flex list-disc flex-col gap-1 pl-4 text-[0.625rem] leading-relaxed text-muted-foreground">
+                          {item.reasons.map((reason, rIdx) => (
+                            <li key={rIdx}>{reason}</li>
+                          ))}
+                        </ul>
                       </div>
 
                       {allyTeam.length < 6 && (
@@ -592,90 +661,18 @@ export function RecommendationView({
                             onAddPokemonToAlly(item.pokemon);
                           }}
                           aria-label={`Escolher ${item.pokemon.name}`}
-                          className="h-9 cursor-pointer gap-1 bg-blue-600 text-[0.5625rem] text-white retro hover:bg-blue-700"
+                          className="mt-auto h-9 w-full cursor-pointer gap-1 bg-blue-600 text-[0.5625rem] text-white retro hover:bg-blue-700"
                         >
                           <Plus className="size-3" />
-                          <span className="hidden sm:inline">ESCOLHER</span>
+                          <span>ESCOLHER</span>
                         </Button>
                       )}
-                    </div>
-                  </div>
-
-                  {/* Component Breakdown Progress Bars */}
-                  <div className="grid grid-cols-2 gap-2 border-t border-border pt-2 sm:grid-cols-4">
-                    <div className="flex min-w-0 flex-col gap-1 border border-border/60 bg-background p-1.5">
-                      <div className="flex min-w-0 items-center justify-between gap-1 text-[0.4375rem] retro sm:text-[0.5rem]">
-                        <span data-slot="score-label" className="min-w-0 truncate font-bold text-red-500">ATAQUE</span>
-                        <span className="shrink-0">{(item.components.attack * 100).toFixed(0)}%</span>
-                      </div>
-                      <div data-slot="score-meter" className="w-full h-1.5 bg-muted overflow-hidden">
-                        <div
-                          data-slot="score-meter-fill"
-                          className="h-full bg-red-500"
-                          style={{ width: `${Math.min(100, item.components.attack * 100)}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex min-w-0 flex-col gap-1 border border-border/60 bg-background p-1.5">
-                      <div className="flex min-w-0 items-center justify-between gap-1 text-[0.4375rem] retro sm:text-[0.5rem]">
-                        <span data-slot="score-label" className="min-w-0 truncate font-bold text-blue-500">DEFESA</span>
-                        <span className="shrink-0">{(item.components.defense * 100).toFixed(0)}%</span>
-                      </div>
-                      <div data-slot="score-meter" className="w-full h-1.5 bg-muted overflow-hidden">
-                        <div
-                          data-slot="score-meter-fill"
-                          className="h-full bg-blue-500"
-                          style={{ width: `${Math.min(100, item.components.defense * 100)}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex min-w-0 flex-col gap-1 border border-border/60 bg-background p-1.5">
-                      <div className="flex min-w-0 items-center justify-between gap-1 text-[0.4375rem] retro sm:text-[0.5rem]">
-                        <span data-slot="score-label" className="min-w-0 truncate font-bold text-emerald-500" title="Stats (BST)">STATS</span>
-                        <span className="shrink-0">{(item.components.stats * 100).toFixed(0)}%</span>
-                      </div>
-                      <div data-slot="score-meter" className="w-full h-1.5 bg-muted overflow-hidden">
-                        <div
-                          data-slot="score-meter-fill"
-                          className="h-full bg-emerald-500"
-                          style={{ width: `${Math.min(100, item.components.stats * 100)}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex min-w-0 flex-col gap-1 border border-border/60 bg-background p-1.5">
-                      <div className="flex min-w-0 items-center justify-between gap-1 text-[0.4375rem] retro sm:text-[0.5rem]">
-                        <span data-slot="score-label" className="min-w-0 truncate font-bold text-amber-500" title="Redundância">REDUND.</span>
-                        <span className="shrink-0">{(item.components.redundancy * 100).toFixed(0)}%</span>
-                      </div>
-                      <div data-slot="score-meter" className="w-full h-1.5 bg-muted overflow-hidden">
-                        <div
-                          data-slot="score-meter-fill"
-                          className="h-full bg-amber-500"
-                          style={{ width: `${Math.min(100, item.components.redundancy * 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Rule-Based Reasons (RN10: pelo menos 3 justificativas) */}
-                  <div className="flex flex-col gap-1.5 bg-muted/40 p-2.5 border border-border/60">
-                    <span className="flex items-start gap-1 text-[0.5625rem] leading-relaxed font-bold text-foreground retro">
-                      <CheckCircle2 className="mt-0.5 size-3 shrink-0 text-emerald-500" />
-                      <span className="min-w-0">JUSTIFICATIVAS</span>
-                    </span>
-                    <ul className="flex flex-col gap-1 pl-4 list-disc text-[0.625rem] text-muted-foreground leading-relaxed">
-                      {item.reasons.map((reason, rIdx) => (
-                        <li key={rIdx}>{reason}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 

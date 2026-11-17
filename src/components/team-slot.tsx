@@ -39,7 +39,7 @@ export function TeamSlot({
         data-tone={tone}
         onClick={onPick}
         aria-label={`Adicionar Pokémon no slot ${index + 1}`}
-        className={`group relative flex aspect-square w-full max-w-full flex-col items-center justify-center overflow-hidden border-2 border-dashed p-1.5 transition-all cursor-pointer lg:h-[min(100cqw,100cqh)] lg:w-[min(100cqw,100cqh)] lg:max-h-full ${
+        className={`group relative flex aspect-square w-full max-w-full flex-col items-center justify-center overflow-hidden border-2 border-dashed p-1.5 transition-all cursor-pointer ${
           isAlly
             ? "border-blue-600/40 bg-blue-600/5 text-blue-600 dark:text-blue-400 hover:border-blue-500 hover:bg-blue-600/10 hover:shadow-md"
             : "border-red-600/40 bg-red-600/5 text-red-600 dark:text-red-400 hover:border-red-500 hover:bg-red-600/10 hover:shadow-md"
@@ -52,19 +52,19 @@ export function TeamSlot({
             alt=""
             width={48}
             height={48}
-            className="pixelated size-12"
+            className="pixelated size-10"
           />
         </div>
 
-        <span className="absolute top-1.5 left-2 text-[0.5rem] retro font-bold opacity-60">
+        <span className="absolute top-1 left-1.5 text-[0.4375rem] retro font-bold opacity-60">
           #{index + 1}
         </span>
 
         <div className="flex flex-col items-center gap-1 z-10 group-hover:scale-105 transition-transform">
-          <div className="p-1.5 rounded border border-current bg-background/50">
-            <Plus className="size-4" />
+          <div className="p-1 rounded border border-current bg-background/50">
+            <Plus className="size-3.5" />
           </div>
-          <span className="text-[0.5rem] retro font-bold tracking-wider">+ ADICIONAR</span>
+          <span className="text-[0.4375rem] retro font-bold tracking-wider">VAGA {index + 1}</span>
         </div>
       </button>
     );
@@ -75,7 +75,7 @@ export function TeamSlot({
       data-slot="team-slot"
       data-slot-empty="false"
       data-tone={tone}
-      className={`group relative flex aspect-square w-full max-w-full flex-col items-center justify-center overflow-hidden bg-background p-1.5 border-2 shadow-md transition-all lg:h-[min(100cqw,100cqh)] lg:w-[min(100cqw,100cqh)] lg:max-h-full ${
+      className={`group relative flex aspect-square w-full max-w-full flex-col items-center justify-center overflow-hidden bg-background p-1.5 border-2 shadow-md transition-all ${
         isAlly
           ? "border-blue-600/60 hover:border-blue-500"
           : "border-red-600/60 hover:border-red-500"
