@@ -489,39 +489,39 @@ export function PokeSadApp({
 
   // Step 1: Split Battle Team Builder Arena
   return (
-    <div className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-x-clip overflow-y-auto bg-pokemon-pattern px-3 pt-2 pb-2 sm:px-6 sm:pt-3 sm:pb-3">
-      {retroShellHeader}
-      <div className="relative z-10 flex min-h-0 w-full min-w-0 flex-1 flex-col lg:h-full">
-        {/* Desktop Arena */}
-        <div className="hidden lg:flex flex-col h-full w-full">
-          <TeamBuilderArena
-            userName={session.user.name}
-            trainer={trainer}
-            initialAllyTeam={battleSetup.team}
-            initialOpponentTeam={battleSetup.opponent}
-            initialMode={battleSetup.mode}
-            openTeam={openTeam}
-            appliedAllyKey={appliedAllyKey}
-            onOpenTeamChange={setOpenTeam}
-            onApplyTeam={applySavedTeam}
-            sliders={sliders}
-            onSlidersChange={setSliders}
-            regions={regions}
-            onRegionsChange={setRegions}
-            onAdvanceToDecision={(data) => {
-              setBattleSetup(data);
-              setActiveStep("decision");
-            }}
-            onSignOut={() => void authClient.signOut()}
-            boxCount={visibleBoxIds.length}
-            boxIds={visibleBoxIds}
-            onOpenBox={() => setBoxOpen(true)}
-            onOpenTrainerPicker={() => setTrainerModalOpen(true)}
-          />
-        </div>
+    <div className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-x-clip overflow-y-auto bg-background">
+      {/* Desktop Arena (Full-bleed header + split hero + recommendation sheet) */}
+      <div className="hidden h-full w-full flex-1 flex-col lg:flex">
+        <TeamBuilderArena
+          userName={session.user.name}
+          trainer={trainer}
+          initialAllyTeam={battleSetup.team}
+          initialOpponentTeam={battleSetup.opponent}
+          initialMode={battleSetup.mode}
+          openTeam={openTeam}
+          appliedAllyKey={appliedAllyKey}
+          onOpenTeamChange={setOpenTeam}
+          onApplyTeam={applySavedTeam}
+          sliders={sliders}
+          onSlidersChange={setSliders}
+          regions={regions}
+          onRegionsChange={setRegions}
+          onAdvanceToDecision={(data) => {
+            setBattleSetup(data);
+            setActiveStep("decision");
+          }}
+          onSignOut={() => void authClient.signOut()}
+          boxCount={visibleBoxIds.length}
+          boxIds={visibleBoxIds}
+          onOpenBox={() => setBoxOpen(true)}
+          onOpenTrainerPicker={() => setTrainerModalOpen(true)}
+        />
+      </div>
 
-        {/* Mobile Experience */}
-        <div className="block lg:hidden h-full w-full">
+      {/* Mobile Experience */}
+      <div className="relative flex h-full min-h-0 w-full flex-1 flex-col bg-pokemon-pattern px-3 pt-2 pb-2 sm:px-6 sm:pt-3 sm:pb-3 lg:hidden">
+        {retroShellHeader}
+        <div className="relative z-10 h-full w-full min-w-0 flex-1">
           <MobilePokeSadApp
             userName={session.user.name}
             trainer={trainer}
@@ -543,10 +543,10 @@ export function PokeSadApp({
             setActiveStep={setActiveStep}
           />
         </div>
-
-        {boxModal}
-        {trainerModal}
       </div>
+
+      {boxModal}
+      {trainerModal}
     </div>
   );
 }

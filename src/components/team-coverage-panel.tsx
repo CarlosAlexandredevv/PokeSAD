@@ -52,7 +52,7 @@ export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
   }, [open]);
 
   return (
-    <div data-tour="coverage" className="relative border-t-2 border-blue-600/30 bg-muted/20">
+    <div data-tour="coverage" className="relative border-2 border-foreground bg-card text-card-foreground shadow-sm">
       <button
         type="button"
         aria-expanded={open}
@@ -61,9 +61,9 @@ export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
           playRetroSelectSound();
           setOpen((current) => !current);
         }}
-        className={`${coverageRowClass} cursor-pointer flex-wrap text-left hover:bg-blue-600/10`}
+        className={`${coverageRowClass} cursor-pointer flex-wrap text-left hover:bg-muted/60`}
       >
-        <span className="flex min-w-0 flex-1 items-center gap-1.5">
+        <span className="flex min-w-0 items-center gap-1.5">
           <Swords className="size-3 shrink-0 text-blue-500" />
           <span className="truncate text-[0.5rem] retro font-bold text-foreground sm:text-[0.5625rem]">
             COBERTURA
@@ -71,16 +71,16 @@ export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
         </span>
         <span className="flex min-w-0 flex-wrap items-center justify-end gap-1 text-[0.5rem] retro">
           <span className="border border-blue-600/40 bg-blue-600/15 px-1.5 py-0.5 font-bold text-blue-700 dark:text-blue-300">
-            {coveredCount}/18 COBERTOS
+            {coveredCount}/18
           </span>
           {weaknessCount > 0 ? (
             <span className="flex items-center gap-1 border border-red-600/40 bg-red-600/15 px-1.5 py-0.5 font-bold text-red-700 dark:text-red-300">
               <ShieldAlert className="size-2.5 text-red-500" />
-              {weaknessCount} {weaknessCount === 1 ? "FRAQUEZA" : "FRAQUEZAS"}
+              {weaknessCount} {weaknessCount === 1 ? "FRAQ." : "FRAQ."}
             </span>
           ) : (
             <span className="border border-emerald-600/40 bg-emerald-600/15 px-1.5 py-0.5 font-bold text-emerald-700 dark:text-emerald-300">
-              0 FRAQUEZAS
+              0 FRAQ.
             </span>
           )}
           <ChevronDown
@@ -95,7 +95,7 @@ export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
           id={panelId}
           role="region"
           aria-label="Cobertura e fraquezas do time"
-          className="absolute inset-x-0 bottom-full z-30 max-h-44 overflow-y-auto border-2 border-blue-600/50 bg-card p-2 shadow-xl"
+          className="absolute right-0 bottom-full z-30 mb-1.5 max-h-52 w-[min(24rem,85vw)] overflow-y-auto border-2 border-foreground bg-card p-2.5 text-card-foreground shadow-2xl"
         >
           {team.length === 0 ? (
             <p className="py-2 text-center text-[0.5625rem] retro text-muted-foreground">

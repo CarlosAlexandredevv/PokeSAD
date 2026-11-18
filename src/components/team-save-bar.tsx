@@ -95,7 +95,7 @@ export function TeamSaveBar({
   }
 
   return (
-    <div className="flex shrink-0 flex-col gap-1.5 border-b-2 border-foreground/20 bg-muted/20 px-3 py-2">
+    <div className="flex shrink-0 flex-col gap-1 border-2 border-foreground bg-card px-2.5 py-1.5 text-card-foreground shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Left: Team name & status badge */}
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
@@ -191,12 +191,14 @@ export function TeamSaveBar({
           <Button
             type="button"
             size="sm"
-            variant={saveEnabled ? "default" : "outline"}
+            variant="outline"
             disabled={!saveEnabled || busy}
             onClick={onSave}
             title="Salvar alterações (Ctrl+S)"
             className={`text-[0.5625rem] retro h-7 px-2.5 flex items-center gap-1 cursor-pointer ${
-              saveEnabled ? "bg-primary text-primary-foreground shadow-sm" : "opacity-60"
+              saveEnabled
+                ? "bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm"
+                : "bg-background text-foreground opacity-60"
             }`}
           >
             <Save className="size-3" />
