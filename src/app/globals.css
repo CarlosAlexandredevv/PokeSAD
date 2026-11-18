@@ -543,10 +543,16 @@ html.high-contrast [class*="text-emerald-"],
 html.high-contrast [class*="text-blue-"],
 html.high-contrast [class*="text-amber-"],
 html.high-contrast [class*="text-yellow-"],
+html.high-contrast [class*="text-[#"],
 html.high-contrast [class*="text-red-"]:not([data-destructive]) {
   color: #ffffff !important;
 }
 
+html.high-contrast [data-slot="arena-stage"],
+html.high-contrast [data-slot="decision-strip"],
+html.high-contrast [data-slot="pc-header"],
+html.high-contrast [data-slot="full-team-proposal"],
+html.high-contrast [class*="bg-[#"]:not([data-slot="score-meter-fill"]),
 html.high-contrast [class*="bg-emerald-"]:not([data-slot="score-meter-fill"]),
 html.high-contrast [class*="bg-blue-"]:not([data-slot="score-meter-fill"]),
 html.high-contrast [class*="bg-red-"]:not([data-slot="score-meter-fill"]),
@@ -554,6 +560,10 @@ html.high-contrast [class*="bg-amber-"]:not([data-slot="score-meter-fill"]),
 html.high-contrast [class*="bg-yellow-"]:not([data-slot="score-meter-fill"]) {
   background-color: #000000 !important;
   color: #ffffff !important;
+}
+
+html.high-contrast [class*="border-[#"] {
+  border-color: #ffffff !important;
 }
 
 /* Estados selecionado, pressionado, expandido e desabilitado */

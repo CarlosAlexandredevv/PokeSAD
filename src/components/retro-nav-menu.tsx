@@ -145,7 +145,7 @@ export function RetroNavMenu({
         className={`flex items-center gap-1.5 px-2.5 sm:px-3 text-[0.5625rem] sm:text-[0.625rem] retro transition-all cursor-pointer ${
           shown
             ? "border-foreground bg-foreground text-background shadow-md"
-            : "border-foreground bg-card hover:bg-muted"
+            : "border-foreground bg-card text-card-foreground hover:bg-muted"
         }`}
       >
         <Menu className="size-3.5 sm:size-4" />
@@ -166,7 +166,7 @@ export function RetroNavMenu({
           role="region"
           id="main-menu-options"
           aria-label="Opções do menu principal"
-          className="absolute right-0 top-full z-50 mt-2 max-h-[min(32rem,calc(100dvh-5.5rem))] w-[min(20rem,calc(100vw-2.75rem))] overflow-y-auto border-4 border-foreground bg-card p-3 shadow-2xl animate-in fade-in zoom-in-95"
+          className="absolute right-0 top-full z-50 mt-2 max-h-[min(32rem,calc(100dvh-5.5rem))] w-[min(20rem,calc(100vw-2.75rem))] overflow-y-auto border-4 border-foreground bg-card p-3 text-card-foreground shadow-2xl animate-in fade-in zoom-in-95"
         >
           {/* Header */}
           <div className="flex items-center justify-between pb-2 mb-2 border-b-2 border-foreground/30">

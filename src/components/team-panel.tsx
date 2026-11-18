@@ -58,7 +58,7 @@ export function TeamPanel({
       data-slot="team-panel"
       data-tone={tone}
       className={`flex h-full w-full flex-col justify-between gap-4 px-4 py-5 text-white sm:px-7 sm:py-6 ${
-        isAlly ? "bg-blue-600" : "bg-red-600"
+        isAlly ? "bg-[#0B5FD0]" : "bg-[#C42A44]"
       }`}
     >
       {/* Panel Header */}
@@ -122,8 +122,8 @@ export function TeamPanel({
               }
               className={`h-8 cursor-pointer px-3 text-[0.5625rem] retro ${
                 fromBox
-                  ? "bg-yellow-400 font-bold text-zinc-950 hover:bg-yellow-300 dark:bg-yellow-400 dark:text-zinc-950 dark:hover:bg-yellow-300"
-                  : "bg-background text-foreground hover:bg-muted dark:bg-card dark:text-card-foreground"
+                  ? "bg-[#FFC93C] font-bold text-[#1A1F36] hover:bg-[#ffd45e] dark:bg-[#FFC93C] dark:text-[#1A1F36] dark:hover:bg-[#ffd45e]"
+                  : "bg-white text-[#1A1F36] hover:bg-zinc-100 dark:bg-card dark:text-card-foreground"
               }`}
             >
               Da box
@@ -142,7 +142,7 @@ export function TeamPanel({
                 ? `Substituir ${isAlly ? "o time" : "a equipe"} por ${effectiveRandomCount} ${drawNoun}`
                 : `Completar com até ${effectiveRandomCount} ${drawNoun}`
             }
-            className="h-8 cursor-pointer gap-1.5 bg-background px-3 text-[0.5625rem] text-foreground retro hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 dark:bg-card dark:text-card-foreground"
+            className="h-8 cursor-pointer gap-1.5 bg-white px-3 text-[0.5625rem] text-[#1A1F36] retro hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-card dark:text-card-foreground"
           >
             <Dices className="size-3.5" />
             <span>Aleatório</span>
@@ -155,7 +155,7 @@ export function TeamPanel({
               size="sm"
               onClick={onClear}
               disabled={team.length === 0}
-              className="h-8 cursor-pointer px-3 text-[0.5625rem] bg-background text-foreground retro hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 dark:bg-card dark:text-card-foreground"
+              className="h-8 cursor-pointer px-3 text-[0.5625rem] bg-white text-[#1A1F36] retro hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-card dark:text-card-foreground"
             >
               Limpar
             </Button>

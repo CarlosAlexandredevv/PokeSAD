@@ -59,7 +59,7 @@ export function TeamSlot({
         data-slot="team-slot"
         data-slot-empty="false"
         data-tone={tone}
-        className="group relative flex aspect-square w-full flex-col items-center justify-center overflow-hidden border-[3px] border-yellow-400 bg-card p-1.5 shadow-lg transition-transform hover:scale-[1.03]"
+        className="group relative flex aspect-square w-full flex-col items-center justify-center overflow-hidden border-[3px] border-[#FFC93C] bg-white p-1.5 shadow-lg transition-transform hover:scale-[1.03] dark:bg-card"
       >
         <div className="absolute top-0.5 right-0.5 z-20 flex items-center bg-card/90 opacity-100 transition-opacity lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
           {(canMovePrevious || canMoveNext) && (

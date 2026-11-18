@@ -25,6 +25,7 @@ import { ArenaMobileDeck } from "@/components/arena-mobile-deck";
 import { ArenaDialogs } from "@/components/arena-dialogs";
 import { ArenaTour } from "@/components/arena-tour";
 import { RegionFilter } from "@/components/region-filter";
+import { ScoreRing } from "@/components/score-ring";
 import { type Pokemon, getPokemonById, POKEMON_POOL } from "@/features/pokemon/pool";
 import { TYPE_COLORS } from "@/features/pokemon/types";
 import type { RegionId } from "@/features/pokemon/generations";
@@ -72,53 +73,6 @@ function subscribeTourCookie() {
 
 function tourRequestedOnClient() {
   return shouldAutoStartArenaTour(document.cookie);
-}
-
-function ScoreRing({ score, highlight }: { score: number; highlight?: boolean }) {
-  const radius = 18;
-  const circumference = 2 * Math.PI * radius;
-  const clamped = Math.max(0, Math.min(100, score));
-  const dashOffset = circumference * (1 - clamped / 100);
-  const arcColor =
-    highlight || clamped >= 70
-      ? "text-emerald-600 dark:text-emerald-400"
-      : clamped >= 50
-        ? "text-blue-600 dark:text-blue-400"
-        : "text-amber-600 dark:text-amber-400";
-
-  return (
-    <div
-      className="relative flex size-12 shrink-0 items-center justify-center"
-      aria-label={`Pontuação ${score.toFixed(1)} de 100`}
-    >
-      <svg viewBox="0 0 44 44" className="size-full -rotate-90" aria-hidden="true">
-        <circle
-          cx="22"
-          cy="22"
-          r={radius}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3.5"
-          className="text-border"
-        />
-        <circle
-          cx="22"
-          cy="22"
-          r={radius}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={dashOffset}
-          className={arcColor}
-        />
-      </svg>
-      <span className="absolute text-[0.5625rem] font-black tabular-nums retro text-foreground">
-        {score.toFixed(1)}
-      </span>
-    </div>
-  );
 }
 
 type Picker =
@@ -451,14 +405,14 @@ export function TeamBuilderArena({
         <div
           data-tour="teams"
           className={`relative grid w-full shrink-0 grid-cols-1 border-b-4 border-foreground ${
-            showOpponent ? "lg:grid-cols-2" : "bg-blue-600"
+            showOpponent ? "lg:grid-cols-2" : "bg-[#0B5FD0]"
           }`}
         >
           {showOpponent && (
             <div className="pointer-events-none absolute top-1/2 left-1/2 z-20 hidden -translate-x-1/2 -translate-y-1/2 items-center justify-center lg:flex">
               <div
                 data-slot="vs-badge"
-                className="flex size-12 items-center justify-center border-4 border-foreground bg-yellow-400 text-xs font-black retro text-zinc-950 shadow-2xl"
+                className="flex size-12 items-center justify-center border-4 border-[#1A1F36] bg-[#FFC93C] text-xs font-black retro text-[#1A1F36] shadow-[0_4px_0_#1A1F36]"
               >
                 VS
               </div>
@@ -704,6 +658,9 @@ export function TeamBuilderArena({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 {previewResult.ranking.map((item, idx) => {
                   const isFirst = idx === 0;
+                  const typeDotLabel = item.pokemon.types
+                    .map((t) => TYPE_COLORS[t]?.label ?? t)
+                    .join(" · ");
                   return (
                     <Card
                       key={item.pokemon.id}
@@ -711,20 +668,24 @@ export function TeamBuilderArena({
                       data-rank={idx + 1}
                       className={
                         isFirst
-                          ? "border-yellow-400 shadow-lg dark:border-yellow-400"
-                          : "border-foreground/60 shadow-sm dark:border-ring"
+                          ? "border-[#FFC93C] shadow-lg dark:border-[#FFC93C]"
+                          : "border-foreground/50 shadow-sm dark:border-ring"
                       }
                     >
                       <CardContent
                         className={`flex flex-1 flex-col justify-between gap-3 p-3.5 ${
-                          isFirst ? "bg-yellow-400/15" : ""
+                          isFirst ? "bg-[#FFF9E6] dark:bg-[#FFC93C]/10" : ""
                         }`}
                       >
                         {/* Top Row: Rank Badge + Score Ring */}
                         <div className="flex items-center justify-between gap-2">
                           <Badge
                             data-slot="rank-badge"
-                            className="border-foreground bg-foreground px-2 py-0.5 text-[0.5625rem] font-black text-background"
+                            className={`px-2 py-0.5 text-[0.5625rem] font-black ${
+                              isFirst
+                                ? "border-[#1A1F36] bg-[#FFC93C] text-[#1A1F36]"
+                                : "border-foreground bg-[#1A1F36] text-white dark:bg-foreground dark:text-background"
+                            }`}
                           >
                             #{idx + 1}
                           </Badge>
@@ -732,7 +693,7 @@ export function TeamBuilderArena({
                         </div>
 
                         {/* Center: Dashed Sprite Box */}
-                        <div className="mx-auto flex size-24 items-center justify-center border-2 border-dashed border-border bg-background/80 p-2">
+                        <div className="mx-auto flex size-24 items-center justify-center border-2 border-dashed border-foreground/30 bg-background/85 p-2">
                           <Image
                             src={item.pokemon.sprite}
                             alt={item.pokemon.name}
@@ -748,7 +709,8 @@ export function TeamBuilderArena({
                           <span className="w-full truncate text-xs font-bold capitalize retro text-foreground">
                             {item.pokemon.name}
                           </span>
-                          <div className="flex flex-wrap items-center gap-1">
+                          <span className="sr-only">{typeDotLabel}</span>
+                          <div className="flex flex-wrap items-center gap-1" aria-hidden="true">
                             {item.pokemon.types.map((t) => {
                               const cfg = TYPE_COLORS[t] || {
                                 bg: "bg-zinc-600",
@@ -776,8 +738,8 @@ export function TeamBuilderArena({
                           onClick={() => pickRecommended(item.pokemon)}
                           className={`h-9 w-full cursor-pointer gap-1.5 text-[0.5625rem] retro ${
                             isFirst
-                              ? "bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-yellow-400 dark:text-zinc-950 dark:hover:bg-yellow-300"
-                              : "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-600 dark:text-white dark:hover:bg-blue-500"
+                              ? "bg-[#1A1F36] text-white hover:bg-[#2a3152] dark:bg-[#FFC93C] dark:text-[#1A1F36] dark:hover:bg-[#ffd45e]"
+                              : "bg-[#0B5FD0] text-white hover:bg-[#094eb0] dark:bg-[#0B5FD0] dark:text-white dark:hover:bg-[#196fe3]"
                           }`}
                         >
                           <Plus className="size-3" />
@@ -798,7 +760,7 @@ export function TeamBuilderArena({
                 size="lg"
                 disabled={!canAdvance}
                 onClick={handleAdvance}
-                className="flex cursor-pointer items-center justify-center gap-2 bg-yellow-400 px-8 py-3 text-xs font-bold tracking-wide text-zinc-950 shadow-xl hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-yellow-400 dark:text-zinc-950 dark:hover:bg-yellow-300 sm:text-sm"
+                className="flex cursor-pointer items-center justify-center gap-2 bg-[#FFC93C] px-8 py-3 text-xs font-bold tracking-wide text-[#1A1F36] shadow-[0_4px_0_#1A1F36] hover:bg-[#ffd45e] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#FFC93C] dark:text-[#1A1F36] dark:hover:bg-[#ffd45e] sm:text-sm"
               >
                 <span>Avançar para a decisão</span>
                 <ArrowRight className="size-4" />

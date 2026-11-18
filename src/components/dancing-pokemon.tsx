@@ -53,9 +53,9 @@ export function DancingPokemon({ variant = "retro" }: { variant?: "retro" | "are
         onClick={nextPokemon}
         title="Clique para trocar o Pokémon dançante!"
         aria-label={`${current.name} dizendo ${current.quote}. Clique para trocar.`}
-        className="group inline-flex cursor-pointer items-center gap-3 select-none transition-transform hover:scale-[1.02] active:scale-[0.98]"
+        className="group inline-flex cursor-pointer items-center gap-3.5 select-none transition-transform hover:scale-[1.02] active:scale-[0.98]"
       >
-        <span className="flex size-16 items-center justify-center border-2 border-foreground bg-yellow-400/20 p-1.5 shadow-md">
+        <span className="flex size-16 items-center justify-center border-[3px] border-[#1A1F36] bg-[#FFC93C] p-1.5 shadow-[3px_3px_0_#1A1F36] dark:border-foreground dark:shadow-[3px_3px_0_rgba(0,0,0,0.6)]">
           <Image
             key={current.id}
             src={current.url}
@@ -63,11 +63,15 @@ export function DancingPokemon({ variant = "retro" }: { variant?: "retro" | "are
             width={56}
             height={56}
             unoptimized
-            className="pixelated size-12 object-contain"
+            className="pixelated size-12 object-contain drop-shadow"
           />
         </span>
-        <span className="border-2 border-foreground bg-foreground px-3 py-1.5 text-[0.5625rem] text-background retro shadow-md">
-          {current.quote}
+        <span className="relative border-2 border-[#1A1F36] bg-[#1A1F36] px-3.5 py-2 text-[0.5625rem] font-bold text-white retro shadow-[3px_3px_0_rgba(0,0,0,0.25)] dark:border-foreground dark:bg-foreground dark:text-background">
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 -left-1.5 size-2.5 -translate-y-1/2 rotate-45 border-b-2 border-l-2 border-[#1A1F36] bg-[#1A1F36] dark:border-foreground dark:bg-foreground"
+          />
+          <span className="relative z-10">{current.quote}</span>
         </span>
       </button>
     );

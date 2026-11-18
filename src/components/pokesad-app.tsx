@@ -8,6 +8,7 @@ import { AccessibilityLauncher } from "@/components/accessibility-toolbar";
 import { useTheme } from "@/components/theme-provider";
 import { playRetroSelectSound } from "@/features/audio/sound-effects";
 import { GoogleSignIn } from "@/components/google-sign-in";
+import { DancingPokemon } from "@/components/dancing-pokemon";
 import { TrainerPicker } from "@/components/trainer-picker";
 import { TeamBuilderArena } from "@/components/team-builder-arena";
 import { BoxPc } from "@/components/box-pc";
@@ -210,17 +211,20 @@ export function PokeSadApp({
     </button>
   );
 
-  // Not logged in -> 8-bit Retro Style with Split Login Layout
+  // Not logged in -> 8-bit Retro Style with Split Login Layout (Page 3)
   if (!session) {
     return (
-      <div className="relative z-10 flex min-h-full w-full min-w-0 flex-1 flex-col bg-pokemon-pattern lg:flex-row">
-        {/* Left Stage (8-bit Retro) */}
-        <section className="relative flex flex-col justify-between gap-8 border-b-4 border-foreground px-6 py-7 text-foreground sm:px-12 sm:py-10 lg:w-[58%] lg:border-r-4 lg:border-b-0">
+      <div className="relative z-10 flex min-h-full w-full min-w-0 flex-1 flex-col bg-[#1A1F36] lg:flex-row">
+        {/* Left Stage (Tinta #1A1F36 · 8-bit Retro) */}
+        <section
+          data-slot="arena-stage"
+          className="relative flex flex-col justify-between gap-8 overflow-hidden border-b-4 border-foreground bg-[#1A1F36] px-6 py-7 text-white sm:px-12 sm:py-10 lg:w-[56%] lg:border-r-4 lg:border-b-0"
+        >
           {/* Background pixel Pokéballs */}
-          <div className="decorative-background pointer-events-none absolute top-14 right-8 opacity-15 select-none">
+          <div className="decorative-background pointer-events-none absolute top-14 right-8 opacity-10 select-none">
             <Image src="/pokeball-pixel.svg" alt="" width={64} height={64} className="pixelated size-14 -rotate-12" />
           </div>
-          <div className="decorative-background pointer-events-none absolute bottom-12 right-12 opacity-15 select-none">
+          <div className="decorative-background pointer-events-none absolute bottom-12 right-12 opacity-10 select-none">
             <Image src="/pokeball-pixel.svg" alt="" width={80} height={80} className="pixelated size-16 rotate-12" />
           </div>
 
@@ -233,7 +237,7 @@ export function PokeSadApp({
                 height={24}
                 className="pixelated size-5 sm:size-6"
               />
-              <span className="text-sm font-bold tracking-wider retro text-foreground sm:text-base">
+              <span className="text-sm font-bold tracking-wider retro text-white sm:text-base">
                 PokeSAD
               </span>
             </div>
@@ -245,27 +249,27 @@ export function PokeSadApp({
           </header>
 
           <div className="relative z-10 my-auto flex max-w-xl flex-col gap-7 py-4">
-            <h1 className="text-lg leading-relaxed tracking-wide retro text-foreground sm:text-2xl lg:text-3xl">
+            <h1 className="text-lg leading-relaxed tracking-wide retro text-white sm:text-2xl lg:text-[1.75rem]">
               Descubra quem{" "}
-              <span className="text-yellow-500 dark:text-yellow-400">encaixa melhor</span>{" "}
+              <span className="text-[#FFC93C]">encaixa melhor</span>{" "}
               no seu time.
             </h1>
 
-            <ol className="flex flex-col gap-4 text-[0.625rem] leading-relaxed retro text-foreground sm:text-xs">
+            <ol className="flex flex-col gap-4 text-[0.625rem] leading-relaxed retro text-white sm:text-xs">
               <li className="flex items-center gap-3.5">
-                <span className="inline-flex size-7 shrink-0 items-center justify-center border-2 border-foreground bg-blue-600 text-[0.625rem] font-bold text-white shadow">
+                <span className="inline-flex size-8 shrink-0 items-center justify-center border-2 border-white/85 bg-[#0B5FD0] text-[0.625rem] font-bold text-white shadow">
                   1
                 </span>
                 <span>Monte o seu time</span>
               </li>
               <li className="flex items-center gap-3.5">
-                <span className="inline-flex size-7 shrink-0 items-center justify-center border-2 border-foreground bg-red-600 text-[0.625rem] font-bold text-white shadow">
+                <span className="inline-flex size-8 shrink-0 items-center justify-center border-2 border-white/85 bg-[#C42A44] text-[0.625rem] font-bold text-white shadow">
                   2
                 </span>
                 <span>Escolha a equipe inimiga</span>
               </li>
               <li className="flex items-center gap-3.5">
-                <span className="inline-flex size-7 shrink-0 items-center justify-center border-2 border-foreground bg-emerald-600 text-[0.625rem] font-bold text-white shadow">
+                <span className="inline-flex size-8 shrink-0 items-center justify-center border-2 border-white/85 bg-[#0A7C52] text-[0.625rem] font-bold text-white shadow">
                   3
                 </span>
                 <span>Receba a recomendação</span>
@@ -273,40 +277,40 @@ export function PokeSadApp({
             </ol>
 
             {/* Mini Matchup & Recommendation Preview */}
-            <div className="flex flex-wrap items-stretch gap-3 pt-1">
-              <div className="flex border-2 border-foreground bg-card shadow-md">
-                <div className="flex flex-col justify-center bg-blue-600 px-4 py-3 text-white">
+            <div className="flex flex-wrap items-stretch gap-3 pt-2">
+              <div className="flex border-2 border-white/85 shadow-lg">
+                <div className="flex flex-col justify-center bg-[#0B5FD0] px-4 py-3 text-white">
                   <span className="text-[0.5rem] retro opacity-90">Você</span>
                   <span className="mt-1 text-xs font-bold retro">Pikachu</span>
                 </div>
-                <div className="flex flex-col justify-center border-l-2 border-foreground bg-red-600 px-4 py-3 text-white">
+                <div className="flex flex-col justify-center border-l-2 border-white/85 bg-[#C42A44] px-4 py-3 text-white">
                   <span className="text-[0.5rem] retro opacity-90">Eles</span>
                   <span className="mt-1 text-xs font-bold retro">Charizard</span>
                 </div>
               </div>
 
-              <div className="flex min-w-[15.5rem] items-center justify-between gap-5 border-2 border-yellow-500 bg-yellow-500/15 px-4 py-3 shadow-md">
+              <div className="flex min-w-[16rem] items-center justify-between gap-5 border-[3px] border-[#FFC93C] bg-[#FFFDF2] px-4 py-3 text-[#1A1F36] shadow-lg">
                 <div>
-                  <span className="block text-[0.5rem] retro text-muted-foreground">
+                  <span className="block text-[0.5rem] retro text-[#4A5070]">
                     Recomendado · #1
                   </span>
-                  <span className="mt-1 block text-xs font-bold retro text-foreground">
+                  <span className="mt-1 block text-xs font-bold retro text-[#1A1F36]">
                     Tyranitar
                   </span>
                 </div>
-                <span className="text-base font-black retro tabular-nums text-emerald-600 dark:text-emerald-400">
+                <span className="text-base font-black retro tabular-nums text-[#0A7C52] sm:text-lg">
                   91.1
                 </span>
               </div>
             </div>
           </div>
 
-          <p className="relative z-10 text-[0.5625rem] tracking-wide retro text-muted-foreground">
-            PRESS START • TODAS AS GERAÇÕES
+          <p className="relative z-10 text-[0.5625rem] tracking-wide retro text-white/75">
+            Sistema de apoio à decisão · todas as gerações
           </p>
         </section>
 
-        {/* Right Panel (8-bit Card Surface) */}
+        {/* Right Panel (Folha / 8-bit Card Surface) */}
         <section className="flex flex-1 flex-col justify-between bg-card px-6 py-7 text-card-foreground sm:px-12 sm:py-10">
           <div className="hidden items-center justify-end gap-2 lg:flex">
             <AccessibilityLauncher />
@@ -314,30 +318,21 @@ export function PokeSadApp({
             {audioControl}
           </div>
 
-          <div className="mx-auto my-auto flex w-full max-w-sm flex-col items-start gap-5 py-6">
-            <div className="flex size-14 items-center justify-center border-2 border-foreground bg-background shadow-md">
-              <Image
-                src="/pokeball-pixel.svg"
-                alt=""
-                width={36}
-                height={36}
-                aria-hidden
-                className="pixelated size-9"
-              />
-            </div>
+          <div className="mx-auto my-auto flex w-full max-w-sm flex-col items-start gap-6 py-6">
+            <DancingPokemon variant="arena" />
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <h2 className="text-base leading-relaxed tracking-wide retro text-foreground sm:text-xl">
                 Bem-vindo, treinador
               </h2>
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
                 Entre para montar seus times e guardar sua box.
               </p>
             </div>
 
             <GoogleSignIn />
 
-            <p className="text-[0.6875rem] leading-relaxed text-muted-foreground">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Usamos sua conta Google só para identificar você e salvar seus times.
             </p>
           </div>
@@ -422,42 +417,42 @@ export function PokeSadApp({
 
   if (activeStep === "decision") {
     return (
-      <div className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-x-clip overflow-y-auto bg-pokemon-pattern px-3 pt-2 pb-2 sm:px-6 sm:pt-3 sm:pb-3">
-        {retroShellHeader}
-        <div className="relative z-10 h-full min-h-0 w-full min-w-0 flex-1 overflow-x-clip overflow-y-auto">
-          {/* Desktop Decision View */}
-          <div className="hidden lg:block h-full">
-            <RecommendationView
-              allyTeam={battleSetup.team}
-              opponentTeam={battleSetup.opponent}
-              initialMode={battleSetup.mode}
-              onBack={() => {
-                window.history.replaceState(null, "", window.location.pathname);
-                setActiveStep("arena");
-              }}
-              boxIds={visibleBoxIds}
-              onOpenBox={() => setBoxOpen(true)}
-              sliders={sliders}
-              onSlidersChange={setSliders}
-              regions={regions}
-              onRegionsChange={setRegions}
-              onShare={() => void shareAnalysis()}
-              onAddPokemonToAlly={(chosen) => {
-                setBattleSetup((prev) => {
-                  if (prev.team.length >= 6 || prev.team.some((p) => p.id === chosen.id)) {
-                    return prev;
-                  }
-                  return {
-                    ...prev,
-                    team: [...prev.team, chosen],
-                  };
-                });
-              }}
-            />
-          </div>
+      <div className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-x-clip overflow-y-auto bg-background">
+        {/* Desktop Decision View (Full-bleed header + split party strip + sheet) */}
+        <div className="hidden h-full w-full flex-1 flex-col lg:flex">
+          <RecommendationView
+            allyTeam={battleSetup.team}
+            opponentTeam={battleSetup.opponent}
+            initialMode={battleSetup.mode}
+            onBack={() => {
+              window.history.replaceState(null, "", window.location.pathname);
+              setActiveStep("arena");
+            }}
+            boxIds={visibleBoxIds}
+            onOpenBox={() => setBoxOpen(true)}
+            sliders={sliders}
+            onSlidersChange={setSliders}
+            regions={regions}
+            onRegionsChange={setRegions}
+            onShare={() => void shareAnalysis()}
+            onAddPokemonToAlly={(chosen) => {
+              setBattleSetup((prev) => {
+                if (prev.team.length >= 6 || prev.team.some((p) => p.id === chosen.id)) {
+                  return prev;
+                }
+                return {
+                  ...prev,
+                  team: [...prev.team, chosen],
+                };
+              });
+            }}
+          />
+        </div>
 
-          {/* Mobile Experience */}
-          <div className="block lg:hidden h-full">
+        {/* Mobile Experience */}
+        <div className="relative flex h-full min-h-0 w-full flex-1 flex-col bg-pokemon-pattern px-3 pt-2 pb-2 sm:px-6 sm:pt-3 sm:pb-3 lg:hidden">
+          {retroShellHeader}
+          <div className="relative z-10 h-full w-full min-w-0 flex-1">
             <MobilePokeSadApp
               userName={session.user.name}
               trainer={trainer}
@@ -479,10 +474,10 @@ export function PokeSadApp({
               setActiveStep={setActiveStep}
             />
           </div>
-
-          {boxModal}
-          {trainerModal}
         </div>
+
+        {boxModal}
+        {trainerModal}
       </div>
     );
   }
