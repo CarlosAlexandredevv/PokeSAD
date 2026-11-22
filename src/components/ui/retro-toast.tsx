@@ -30,69 +30,79 @@ export function RetroToastProvider({ children }: { children: React.ReactNode }) 
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const addToast = useCallback((type: ToastType, message: string, title?: string) => {
-    const id = Math.random().toString(36).substring(2, 9);
-    setToasts((prev) => [...prev, { id, type, message, title }]);
+  const addToast = useCallback(
+    (type: ToastType, message: string, title?: string) => {
+      const id = Math.random().toString(36).substring(2, 9);
+      setToasts((prev) => [...prev, { id, type, message, title }]);
 
-    if (type === "success") {
-      playRetroConfirmSound();
-    } else {
-      playRetroSelectSound();
-    }
+      if (type === "success") {
+        playRetroConfirmSound();
+      } else {
+        playRetroSelectSound();
+      }
 
-    setTimeout(() => {
-      removeToast(id);
-    }, 4000);
-  }, [removeToast]);
-
-  const value = useMemo<ToastContextValue>(() => ({
-    toast: {
-      success: (msg, title) => addToast("success", msg, title),
-      error: (msg, title) => addToast("error", msg, title),
-      info: (msg, title) => addToast("info", msg, title),
+      setTimeout(() => {
+        removeToast(id);
+      }, 4000);
     },
-  }), [addToast]);
+    [removeToast],
+  );
+
+  const value = useMemo<ToastContextValue>(
+    () => ({
+      toast: {
+        success: (msg, title) => addToast("success", msg, title),
+        error: (msg, title) => addToast("error", msg, title),
+        info: (msg, title) => addToast("info", msg, title),
+      },
+    }),
+    [addToast],
+  );
 
   return (
     <ToastContext.Provider value={value}>
       {children}
-      {/* Toast Notification Container */}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2 p-2 sm:max-w-md"
+        className="pointer-events-none fixed right-4 bottom-20 z-50 flex max-w-sm flex-col gap-2 p-2 sm:bottom-4 sm:max-w-md"
       >
         {toasts.map((item) => (
           <div
             key={item.id}
             role="status"
-            className={`pointer-events-auto flex items-start gap-3 border-2 border-foreground p-3 shadow-[4px_4px_0_0_rgba(0,0,0,0.8)] transition-all animate-in slide-in-from-bottom-2 ${
+            data-slot="v3-panel"
+            className={`pointer-events-auto flex items-start gap-3 rounded-none border-4 border-v3-ink p-3 ${
               item.type === "success"
-                ? "bg-emerald-950/95 text-emerald-100 border-emerald-500"
+                ? "bg-v3-green text-white v3-bevel-green"
                 : item.type === "error"
-                ? "bg-red-950/95 text-red-100 border-red-500"
-                : "bg-card/95 text-card-foreground border-foreground"
+                  ? "bg-v3-red text-white v3-bevel-red"
+                  : "bg-v3-cream text-v3-ink v3-bevel-cream"
             }`}
           >
             <div className="mt-0.5 shrink-0">
-              {item.type === "success" && <CheckCircle2 className="size-4 text-emerald-400" />}
-              {item.type === "error" && <AlertTriangle className="size-4 text-red-400" />}
-              {item.type === "info" && <Info className="size-4 text-blue-400" />}
+              {item.type === "success" && <CheckCircle2 className="size-4 text-white" />}
+              {item.type === "error" && <AlertTriangle className="size-4 text-white" />}
+              {item.type === "info" && <Info className="size-4 text-v3-blue" />}
             </div>
 
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-1">
               {item.title ? (
-                <p className="text-[0.625rem] retro font-bold uppercase tracking-wider">{item.title}</p>
+                <p className="v3-font-pixel text-[0.8125rem] font-bold tracking-[0.06em] uppercase">
+                  {item.title}
+                </p>
               ) : null}
-              <p className="text-[0.6875rem] leading-relaxed break-words">{item.message}</p>
+              <p className="v3-caption text-[0.8125rem] leading-snug break-words">
+                {item.message}
+              </p>
             </div>
 
             <button
               type="button"
               onClick={() => removeToast(item.id)}
-              className="shrink-0 p-0.5 opacity-70 hover:opacity-100 transition-opacity"
+              className="shrink-0 cursor-pointer p-0.5 opacity-80 hover:opacity-100"
               aria-label="Fechar notificação"
             >
-              <X className="size-3.5" />
+              <X className="size-4" />
             </button>
           </div>
         ))}

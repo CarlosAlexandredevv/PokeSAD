@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LogOut, Settings, Volume2, VolumeX } from "lucide-react";
+import { LogOut, Volume2, VolumeX } from "lucide-react";
 import { retroBgm } from "@/features/audio/retro-bgm-engine";
 import {
   BGM_COOKIE,
@@ -14,6 +14,7 @@ import {
   writeSoundVolume,
 } from "@/features/audio/sound-effects";
 import { authClient } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 
 export function RetroBgmPlayer({
   sfxOn,
@@ -84,8 +85,6 @@ export function RetroBgmPlayer({
     };
   }, [open]);
 
-  // No celular autenticado, os controles ficam na aba Ajustes.
-  // No desktop e antes do login, CONFIG permanece disponível no cabeçalho.
   return (
     <div
       ref={rootRef}
@@ -100,13 +99,13 @@ export function RetroBgmPlayer({
           playRetroSelectSound();
           setOpen((current) => !current);
         }}
-        className={`inline-flex items-center gap-2 border-2 px-2.5 py-1.5 text-[0.5625rem] retro shadow-lg transition-all active:scale-95 cursor-pointer sm:px-3 sm:py-2 sm:text-[0.625rem] ${
+        className={cn(
+          "v3-font-pixel inline-flex min-h-10 cursor-pointer items-center justify-center rounded-none border-4 border-v3-ink px-3 py-1.5 text-[0.8125rem] font-bold tracking-[0.08em] uppercase transition-transform active:translate-y-0.5 sm:text-[0.875rem]",
           open
-            ? "border-foreground bg-foreground text-background shadow-yellow-500/20"
-            : "border-border bg-background text-foreground hover:bg-muted"
-        }`}
+            ? "bg-v3-gold text-v3-ink v3-bevel-gold"
+            : "bg-v3-cream text-v3-ink v3-bevel-cream hover:bg-v3-cream-2",
+        )}
       >
-        <Settings className="size-3.5 text-yellow-400" />
         <span>CONFIG</span>
       </button>
 
@@ -114,11 +113,15 @@ export function RetroBgmPlayer({
         <div
           id="app-settings"
           role="region"
-          aria-label="Configurações de áudio"
-          className="absolute right-0 top-full mt-1 flex w-[min(18rem,calc(100vw-2.75rem))] max-w-[calc(100vw-2.75rem)] flex-col gap-2 border-4 border-foreground bg-card p-2 shadow-xl"
+          aria-label="Configurações"
+          data-slot="v3-panel"
+          className="absolute right-0 top-full mt-2 flex w-[min(19rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] flex-col gap-2.5 rounded-none border-4 border-v3-ink bg-v3-cream p-3 text-v3-ink v3-bevel-cream"
         >
-          <p className="px-0.5 text-[0.5rem] retro text-muted-foreground">CONFIGURAÇÕES</p>
-          <div className="flex flex-col gap-1">
+          <p className="v3-font-pixel border-b-2 border-v3-ink/20 pb-1.5 text-[0.875rem] font-bold tracking-[0.08em] uppercase text-v3-ink">
+            CONFIGURAÇÕES
+          </p>
+
+          <div className="flex flex-col gap-1.5">
             <button
               type="button"
               onClick={(e) => {
@@ -128,25 +131,20 @@ export function RetroBgmPlayer({
                 setSfxEnabled(next);
                 if (next) playRetroSelectSound();
               }}
-              className={`relative inline-flex w-full items-center gap-2 border-2 px-2.5 py-1.5 text-[0.5625rem] retro shadow-lg transition-all active:scale-95 cursor-pointer sm:px-3 sm:py-2 sm:text-[0.625rem] ${
+              className={cn(
+                "v3-font-pixel inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-none border-2 border-v3-ink px-2.5 py-1.5 text-[0.8125rem] font-bold uppercase tracking-[0.06em]",
                 sfxEnabled
-                  ? "border-foreground bg-foreground text-background shadow-yellow-500/20"
-                  : "border-border bg-background text-foreground hover:bg-muted"
-              }`}
+                  ? "bg-v3-green text-white"
+                  : "bg-v3-cream-2 text-v3-ink",
+              )}
               title={sfxEnabled ? "Desligar efeitos sonoros" : "Ligar efeitos sonoros"}
               aria-pressed={sfxEnabled}
             >
-              {sfxEnabled ? (
-                <>
-                  <Volume2 className="size-3.5 text-yellow-400" />
-                  <span>EFEITOS: LIGADO</span>
-                </>
-              ) : (
-                <>
-                  <VolumeX className="size-3.5 text-muted-foreground" />
-                  <span>EFEITOS: DESLIGADO</span>
-                </>
-              )}
+              <span className="flex items-center gap-1.5">
+                {sfxEnabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+                <span>EFEITOS</span>
+              </span>
+              <span>{sfxEnabled ? "ON" : "OFF"}</span>
             </button>
             <VolumeSlider
               label="Volume dos efeitos"
@@ -160,7 +158,8 @@ export function RetroBgmPlayer({
               }}
             />
           </div>
-          <div className="flex flex-col gap-1">
+
+          <div className="flex flex-col gap-1.5">
             <button
               type="button"
               onClick={(e) => {
@@ -169,24 +168,20 @@ export function RetroBgmPlayer({
                 writeSoundCookie(BGM_COOKIE, next);
                 retroBgm.toggle();
               }}
-              className={`relative inline-flex w-full items-center gap-2 border-2 px-2.5 py-1.5 text-[0.5625rem] retro shadow-lg transition-all active:scale-95 cursor-pointer sm:px-3 sm:py-2 sm:text-[0.625rem] ${
+              className={cn(
+                "v3-font-pixel inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-none border-2 border-v3-ink px-2.5 py-1.5 text-[0.8125rem] font-bold uppercase tracking-[0.06em]",
                 isPlaying
-                  ? "border-foreground bg-foreground text-background shadow-yellow-500/20"
-                  : "border-border bg-background text-foreground hover:bg-muted"
-              }`}
-              title={isPlaying ? "Mutar música de fundo" : "Tocar música 8-Bit"}
-            >
-              {isPlaying ? (
-                <>
-                  <Volume2 className="size-3.5 animate-bounce text-yellow-400" />
-                  <span>8-BIT BGM: ON</span>
-                </>
-              ) : (
-                <>
-                  <VolumeX className="size-3.5 text-muted-foreground" />
-                  <span>8-BIT BGM: MUTADO</span>
-                </>
+                  ? "bg-v3-gold text-v3-ink"
+                  : "bg-v3-cream-2 text-v3-ink",
               )}
+              title={isPlaying ? "Mutar música de fundo" : "Tocar música 8-Bit"}
+              aria-pressed={isPlaying}
+            >
+              <span className="flex items-center gap-1.5">
+                {isPlaying ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+                <span>8-BIT BGM</span>
+              </span>
+              <span>{isPlaying ? "ON" : "OFF"}</span>
             </button>
             <VolumeSlider
               label="Volume da música"
@@ -198,15 +193,29 @@ export function RetroBgmPlayer({
               }}
             />
           </div>
+
           {session ? (
-            <button
-              type="button"
-              onClick={() => void authClient.signOut()}
-              className="inline-flex w-full items-center justify-center gap-2 border-2 border-foreground bg-background px-3 py-2 text-[0.625rem] retro text-foreground shadow-md transition-all hover:bg-muted active:scale-95 cursor-pointer"
-            >
-              <LogOut className="size-3.5" />
-              SAIR
-            </button>
+            <div className="flex flex-col gap-1.5 pt-1 border-t-2 border-v3-ink/20">
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroSelectSound();
+                  setOpen(false);
+                  window.dispatchEvent(new Event("pokesad-replay-tour"));
+                }}
+                className="v3-font-pixel inline-flex w-full cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-cream-2 px-3 py-1.5 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-v3-ink hover:bg-v3-gold"
+              >
+                VER TUTORIAL
+              </button>
+              <button
+                type="button"
+                onClick={() => void authClient.signOut()}
+                className="v3-font-pixel inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none border-2 border-v3-ink bg-v3-red px-3 py-2 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-white hover:brightness-110"
+              >
+                <LogOut className="size-4" />
+                <span>ENCERRAR SESSÃO</span>
+              </button>
+            </div>
           ) : null}
         </div>
       )}
@@ -226,8 +235,10 @@ function VolumeSlider({
   onCommit?: () => void;
 }) {
   return (
-    <label className="flex w-full items-center gap-1.5 border-2 border-border bg-background/95 px-2 py-1 shadow-lg">
-      <span className="shrink-0 text-[0.5rem] retro text-muted-foreground">VOL</span>
+    <label className="flex w-full items-center gap-2 rounded-none border-2 border-v3-ink bg-white px-2.5 py-1.5">
+      <span className="v3-font-pixel shrink-0 text-[0.75rem] font-bold uppercase tracking-[0.06em] text-v3-ink-2">
+        VOL
+      </span>
       <input
         type="range"
         min={0}
@@ -241,9 +252,11 @@ function VolumeSlider({
         onChange={(e) => onChange(Number(e.target.value))}
         onPointerUp={onCommit}
         onKeyUp={onCommit}
-        className="h-3 min-w-0 flex-1 cursor-pointer accent-yellow-400"
+        className="h-3 min-w-0 flex-1 cursor-pointer accent-v3-blue"
       />
-      <span className="shrink-0 text-right text-[0.5rem] retro tabular-nums">{value}</span>
+      <span className="v3-font-mono w-7 shrink-0 text-right text-[0.75rem] font-semibold tabular-nums text-v3-ink">
+        {value}
+      </span>
     </label>
   );
 }

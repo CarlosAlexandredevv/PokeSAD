@@ -47,7 +47,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Navegação principal mobile"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shadow-2xl backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-v3-ink bg-v3-night-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 lg:hidden"
     >
       <div className="grid grid-cols-4 gap-1 px-2">
         {tabs.map((tab) => {
@@ -60,27 +60,29 @@ export function MobileBottomNav({
               type="button"
               onClick={() => onSelectTab(tab.id)}
               aria-current={isActive ? "page" : undefined}
-              className={`relative flex min-h-[52px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[0.6875rem] font-medium transition-all ${
+              className={`relative flex min-h-[52px] cursor-pointer flex-col items-center justify-center gap-1 rounded-none border-2 px-1 py-1 transition-colors ${
                 isActive
-                  ? "bg-primary/10 text-primary font-semibold"
-                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                  ? "border-v3-ink bg-v3-gold text-v3-ink"
+                  : "border-transparent bg-transparent text-v3-cream/85 hover:bg-v3-night hover:text-v3-cream"
               }`}
             >
               <div className="relative">
-                <Icon className={`size-5 ${isActive ? "text-primary" : "text-muted-foreground"}`} aria-hidden="true" />
+                <Icon className="size-5" aria-hidden="true" />
                 {tab.badge && (
                   <span
-                    className={`absolute -top-1.5 -right-3 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[0.5625rem] font-bold tabular-nums ${
+                    className={`v3-font-mono absolute -top-1.5 -right-3.5 flex h-4 min-w-4 items-center justify-center rounded-none border border-v3-ink px-1 text-[0.75rem] leading-none font-bold tabular-nums ${
                       isActive
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-foreground border border-border"
+                        ? "bg-v3-ink text-v3-cream"
+                        : "bg-v3-blue text-white"
                     }`}
                   >
                     {tab.badge}
                   </span>
                 )}
               </div>
-              <span>{tab.label}</span>
+              <span className="v3-font-pixel text-[0.75rem] leading-none font-bold uppercase tracking-[0.04em]">
+                {tab.label}
+              </span>
             </button>
           );
         })}

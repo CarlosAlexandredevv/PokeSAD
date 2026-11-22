@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
-import { ChevronDown, ShieldAlert, Swords } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { Pokemon } from "@/features/pokemon/pool";
 import { ALL_TYPES } from "@/features/engine/typeChart";
 import { teamCoverage, teamWeaknesses } from "@/features/engine/coverage";
@@ -16,24 +16,17 @@ function typeStatus(label: string, covered: boolean, weakness: boolean) {
   return `${label}: ${coverage}.${weaknessText}`;
 }
 
-const coverageRowClass = "flex w-full items-center gap-2 px-2 py-1.5";
-
-// Reserva, só no desktop, a mesma altura da barra de cobertura.
 export function TeamCoverageSpacer() {
-  return (
-    <div aria-hidden className="hidden border-t-2 border-transparent lg:block">
-      <div className={`invisible ${coverageRowClass}`}>
-        <span className="inline-flex items-center gap-1 border px-1.5 py-0.5 text-[0.5rem] retro">
-          <ShieldAlert className="size-2.5" />
-          1 FRAQUEZA
-        </span>
-        <ChevronDown className="size-3.5" />
-      </div>
-    </div>
-  );
+  return <div aria-hidden="true" className="hidden" />;
 }
 
-export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
+export function TeamCoveragePanel({
+  team,
+  variant = "bar",
+}: {
+  team: readonly Pokemon[];
+  variant?: "bar" | "matrix";
+}) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const coverage = useMemo(() => teamCoverage(team), [team]);
@@ -43,16 +36,88 @@ export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
   const weaknessCount = weaknesses.size;
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || variant !== "bar") return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, variant]);
+
+  if (variant === "matrix") {
+    return (
+      <section
+        data-tour="coverage"
+        data-slot="v3-panel"
+        aria-label="Cobertura de tipos do time"
+        className="flex flex-col gap-3 rounded-none border-4 border-v3-ink bg-v3-night-2 p-4 text-v3-cream v3-bevel-night"
+      >
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="v3-title-panel text-[1.125rem] text-v3-gold">
+            COBERTURA
+          </h3>
+          <span className="v3-font-mono text-[0.875rem] font-semibold tabular-nums text-v3-cream">
+            {coveredCount}/18
+          </span>
+        </div>
+
+        <ul className="grid grid-cols-3 gap-2">
+          {ALL_TYPES.map((type) => {
+            const isCovered = coverage.covered.has(type);
+            const isWeakness = weaknesses.has(type);
+            const typeInfo = TYPE_COLORS[type] ?? {
+              bg: "bg-v3-ink-2",
+              text: "text-white",
+              border: "border-v3-ink",
+              label: type,
+            };
+            const status = typeStatus(typeInfo.label, isCovered, isWeakness);
+
+            const tileStyle = isWeakness
+              ? "border-v3-red bg-v3-red-soft text-v3-ink"
+              : isCovered
+                ? "border-v3-blue bg-v3-blue-soft text-v3-ink"
+                : "border-v3-cream/15 bg-v3-night text-v3-cream";
+
+            return (
+              <li key={type}>
+                <div
+                  title={status}
+                  aria-label={status}
+                  className={`flex min-h-[3.25rem] flex-col justify-between rounded-none border-2 px-2.5 py-1.5 ${tileStyle}`}
+                >
+                  <span className="v3-font-pixel truncate text-[0.75rem] font-bold tracking-[0.06em] uppercase">
+                    {typeInfo.label}
+                  </span>
+                  <div className="v3-font-mono flex items-center gap-1.5 text-[0.75rem] leading-none font-semibold">
+                    {isCovered && (
+                      <span className="text-v3-blue">▲ cobre</span>
+                    )}
+                    {isWeakness && (
+                      <span className="text-v3-red">▼ fraco</span>
+                    )}
+                    {!isCovered && !isWeakness && (
+                      <span className="text-v3-cream/45">–</span>
+                    )}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        <p className="v3-caption border-t-2 border-v3-cream/15 pt-2 text-[0.75rem] text-v3-cream/80">
+          ▲ cobre: causa dano dobrado · ▼ fraco: recebe dano dobrado
+        </p>
+      </section>
+    );
+  }
 
   return (
-    <div data-tour="coverage" className="relative border-t-2 border-blue-600/30 bg-muted/20">
+    <div
+      data-tour="coverage"
+      className="relative border-t-2 border-v3-cream-2 bg-v3-cream"
+    >
       <button
         type="button"
         aria-expanded={open}
@@ -61,32 +126,32 @@ export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
           playRetroSelectSound();
           setOpen((current) => !current);
         }}
-        className={`${coverageRowClass} cursor-pointer flex-wrap text-left hover:bg-blue-600/10`}
+        className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-2 text-left transition-colors hover:bg-v3-cream-2/60"
       >
-        <span className="flex min-w-0 flex-1 items-center gap-1.5">
-          <Swords className="size-3 shrink-0 text-blue-500" />
-          <span className="truncate text-[0.5rem] retro font-bold text-foreground sm:text-[0.5625rem]">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="v3-font-pixel text-[0.875rem] font-bold tracking-[0.08em] uppercase text-v3-ink">
             COBERTURA
           </span>
+          <ChevronDown
+            aria-hidden="true"
+            className={`size-4 text-v3-ink transition-transform ${open ? "rotate-180" : ""}`}
+          />
         </span>
-        <span className="flex min-w-0 flex-wrap items-center justify-end gap-1 text-[0.5rem] retro">
-          <span className="border border-blue-600/40 bg-blue-600/15 px-1.5 py-0.5 font-bold text-blue-700 dark:text-blue-300">
+
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="v3-font-pixel rounded-none border-2 border-v3-blue bg-v3-blue-soft px-2 py-0.5 text-[0.75rem] font-bold uppercase text-v3-blue">
             {coveredCount}/18 COBERTOS
           </span>
+
           {weaknessCount > 0 ? (
-            <span className="flex items-center gap-1 border border-red-600/40 bg-red-600/15 px-1.5 py-0.5 font-bold text-red-700 dark:text-red-300">
-              <ShieldAlert className="size-2.5 text-red-500" />
+            <span className="v3-font-pixel rounded-none border-2 border-v3-red bg-v3-red-soft px-2 py-0.5 text-[0.75rem] font-bold uppercase text-v3-red">
               {weaknessCount} {weaknessCount === 1 ? "FRAQUEZA" : "FRAQUEZAS"}
             </span>
           ) : (
-            <span className="border border-emerald-600/40 bg-emerald-600/15 px-1.5 py-0.5 font-bold text-emerald-700 dark:text-emerald-300">
+            <span className="v3-font-pixel rounded-none border-2 border-v3-green bg-v3-green px-2 py-0.5 text-[0.75rem] font-bold uppercase text-white">
               0 FRAQUEZAS
             </span>
           )}
-          <ChevronDown
-            className={`size-3.5 text-foreground transition-transform ${open ? "rotate-180" : ""}`}
-            aria-hidden
-          />
         </span>
       </button>
 
@@ -95,22 +160,22 @@ export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
           id={panelId}
           role="region"
           aria-label="Cobertura e fraquezas do time"
-          className="absolute inset-x-0 bottom-full z-30 max-h-44 overflow-y-auto border-2 border-blue-600/50 bg-card p-2 shadow-xl"
+          className="absolute inset-x-0 bottom-full z-30 max-h-56 overflow-y-auto border-4 border-v3-ink bg-v3-night-2 p-3 text-v3-cream shadow-none"
         >
           {team.length === 0 ? (
-            <p className="py-2 text-center text-[0.5625rem] retro text-muted-foreground">
+            <p className="v3-caption py-2 text-center text-v3-cream/80">
               Adicione Pokémon ao time para calcular cobertura e fraquezas.
             </p>
           ) : (
             <>
-              <ul className="flex flex-wrap gap-1">
+              <ul className="flex flex-wrap gap-1.5">
                 {ALL_TYPES.map((type) => {
                   const isCovered = coverage.covered.has(type);
                   const isWeakness = weaknesses.has(type);
                   const typeInfo = TYPE_COLORS[type] ?? {
-                    bg: "bg-muted",
-                    text: "text-foreground",
-                    border: "border-border",
+                    bg: "bg-v3-ink-2",
+                    text: "text-white",
+                    border: "border-v3-ink",
                     label: type,
                   };
                   const status = typeStatus(typeInfo.label, isCovered, isWeakness);
@@ -120,30 +185,25 @@ export function TeamCoveragePanel({ team }: { team: readonly Pokemon[] }) {
                       <span
                         title={status}
                         aria-label={status}
-                        className={`inline-flex items-center gap-1 border px-1 py-0.5 text-[0.4375rem] leading-none! retro uppercase whitespace-nowrap sm:text-[0.5rem] ${
-                          isCovered
-                            ? `${typeInfo.bg} ${typeInfo.text} border-black/30 font-bold shadow-xs`
-                            : "border-border/70 bg-background/80 text-muted-foreground opacity-70"
-                        } ${isWeakness ? "ring-2 ring-red-500" : ""}`}
+                        className={`v3-font-pixel inline-flex items-center gap-1 rounded-none border-2 px-2 py-0.5 text-[0.75rem] font-bold uppercase ${
+                          isWeakness
+                            ? "border-v3-red bg-v3-red-soft text-v3-ink"
+                            : isCovered
+                              ? "border-v3-blue bg-v3-blue-soft text-v3-ink"
+                              : "border-v3-cream/20 bg-v3-night text-v3-cream/65"
+                        }`}
                       >
-                        {typeInfo.label}
-                        {isWeakness && (
-                          <span className="bg-red-600 px-0.5 text-[0.4375rem] leading-none font-black text-white">
-                            !
-                          </span>
-                        )}
-                        <span aria-hidden className="leading-none">
-                          {isCovered ? "✓" : "✕"}
-                        </span>
+                        <span>{typeInfo.label}</span>
+                        {isCovered && <span className="text-v3-blue">▲</span>}
+                        {isWeakness && <span className="text-v3-red">▼</span>}
                       </span>
                     </li>
                   );
                 })}
               </ul>
-              <div className="mt-1.5 flex items-center justify-between gap-2 px-0.5 text-[0.4375rem] retro text-muted-foreground sm:text-[0.5rem]">
-                <span>✓ Cobertura (ataque ≥ 2x)</span>
-                <span className="font-bold text-red-500">! Fraqueza crítica</span>
-              </div>
+              <p className="v3-caption mt-2 text-[0.75rem] text-v3-cream/80">
+                ▲ Cobertura (ataque ≥ 2x) · ▼ Fraqueza crítica
+              </p>
             </>
           )}
         </div>

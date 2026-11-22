@@ -9,17 +9,18 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { Swords, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/8bit/button";
 import { PokemonSearchModal } from "@/components/pokemon-search-modal";
 import { useToast } from "@/components/ui/retro-toast";
-import { TeamCoveragePanel, TeamCoverageSpacer } from "@/components/team-coverage-panel";
+import { TeamCoveragePanel } from "@/components/team-coverage-panel";
 import { TeamSaveBar } from "@/components/team-save-bar";
 import { TeamPanel } from "@/components/team-panel";
 import { ArenaHeader } from "@/components/arena-header";
-import { ArenaMobileDeck } from "@/components/arena-mobile-deck";
 import { ArenaDialogs } from "@/components/arena-dialogs";
 import { ArenaTour } from "@/components/arena-tour";
+import { TrainerSprite } from "@/components/trainer-sprite";
+import { V3Panel } from "@/components/ui/8bit/v3-panel";
+import { CommandMenu } from "@/components/ui/8bit/command-menu";
+import { Button } from "@/components/ui/8bit/button";
 import { type Pokemon, getPokemonById, POKEMON_POOL } from "@/features/pokemon/pool";
 import {
   drawableCount,
@@ -39,10 +40,8 @@ import {
   playRetroHopSound,
 } from "@/features/audio/sound-effects";
 import {
-  ARENA_TOUR_STEPS,
   persistArenaTourSeen,
   shouldAutoStartArenaTour,
-  tourPinsStartMenu,
 } from "@/features/tour/arena-tour";
 
 const RANDOM_BOX_STORAGE_KEY = "pokesad-random-box";
@@ -97,7 +96,6 @@ export function TeamBuilderArena({
   initialOpponentTeam,
   initialMode = "opponent",
   onAdvanceToDecision,
-  onSignOut,
   openTeam,
   appliedAllyKey,
   onOpenTeamChange,
@@ -119,7 +117,6 @@ export function TeamBuilderArena({
   });
 
   const [mode, setMode] = useState<"complement" | "opponent">(initialMode);
-  const [activeTab, setActiveTab] = useState<"ally" | "opponent">("ally");
   const showOpponent = mode === "opponent";
   const [picker, setPicker] = useState<Picker | null>(null);
   const [allyRandomCount, setAllyRandomCount] = useState(3);
@@ -163,13 +160,15 @@ export function TeamBuilderArena({
   }, []);
 
   const replayTour = useCallback(() => {
-    setActiveTab("ally");
     setTourIndex(0);
     setTourDismissed(false);
     setTourForced(true);
   }, []);
 
-  const tourStepId = tourOpen ? (ARENA_TOUR_STEPS[tourIndex]?.id ?? null) : null;
+  useEffect(() => {
+    window.addEventListener("pokesad-replay-tour", replayTour);
+    return () => window.removeEventListener("pokesad-replay-tour", replayTour);
+  }, [replayTour]);
 
   const maxSlots = 6;
   const allyOpen = openRandomSlots(allyTeam.length, allyReplace, maxSlots);
@@ -279,238 +278,286 @@ export function TeamBuilderArena({
     toast.info(`${pokemon.name} inserido no slot ${picker.index + 1}!`);
   }
 
+  const summaryText =
+    mode === "opponent"
+      ? opponentTeam.length === 0
+        ? "Adicione pelo menos 1 Pokémon na equipe inimiga para avançar."
+        : `Análise contra ${opponentTeam.length} oponente(s) configurada.`
+      : allyTeam.length === 0
+        ? "Adicione pelo menos 1 Pokémon no seu time para avançar."
+        : `Recomendação para completar o time de ${allyTeam.length} Pokémon até 6.`;
+
   return (
     <>
-    <div
-      inert={tourOpen ? true : undefined}
-      className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-2 px-0 pt-1 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:px-3 sm:pt-2 sm:pb-2 lg:h-full lg:min-h-0 animate-in fade-in duration-300"
-    >
-      <ArenaHeader
-        userName={userName}
-        trainer={trainer}
-        savedTeamsCount={library.savedTeams.length}
-        boxCount={boxCount}
-        mode={mode}
-        onToggleLibrary={() => (library.panelOpen ? library.closeDrawer() : library.openDrawer())}
-        onOpenBox={onOpenBox}
-        onOpenTrainerPicker={onOpenTrainerPicker}
-        onSignOut={onSignOut}
-        onModeChange={(nextMode) => {
-          setMode(nextMode);
-          if (nextMode === "complement") {
-            setActiveTab("ally");
-          }
-        }}
-        forceMenuOpen={tourPinsStartMenu(tourStepId)}
-        onReplayTour={replayTour}
-      />
-
-      {/* Mobile Mini-Stadium Matchup Deck */}
-      <ArenaMobileDeck
-        showOpponent={showOpponent}
-        allyTeam={allyTeam}
-        opponentTeam={opponentTeam}
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-      />
-
-      {/* Arena Grid (Tabs on Mobile, Dual-Column Split on Desktop) */}
       <div
-        data-tour="teams"
-        className={`relative grid grid-cols-1 items-stretch gap-3 lg:min-h-0 lg:flex-1 lg:overflow-hidden ${
-          showOpponent ? "lg:grid-cols-2 lg:gap-12" : ""
-        }`}
+        inert={tourOpen ? true : undefined}
+        className="mx-auto flex w-full min-w-0 max-w-[82rem] flex-1 flex-col gap-5 py-2 lg:flex-row lg:items-start"
       >
-        {showOpponent && (
-          <div className="hidden lg:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 items-center justify-center pointer-events-none">
-            <div className="size-11 bg-foreground text-background border-4 border-background font-black text-xs retro flex items-center justify-center shadow-2xl rotate-12">
-              VS
+        {/* Sidebar Esquerda: Ficha do Treinador + Menu de Comando */}
+        <aside className="flex w-full shrink-0 flex-col gap-4 lg:w-[15.5rem]">
+          <V3Panel tone="cream" className="p-3.5">
+            <div className="flex items-center gap-3">
+              <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-none border-2 border-dashed border-v3-ink-2/50 bg-v3-cream-2/40">
+                <TrainerSprite trainer={trainer} scale={0.68} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="v3-font-pixel truncate text-[1rem] font-bold text-v3-ink">
+                  {userName}
+                </p>
+                <span className="v3-font-pixel mt-1 inline-block rounded-none border-2 border-v3-ink bg-v3-cream-2 px-1.5 py-0.5 text-[0.75rem] font-bold uppercase text-v3-ink">
+                  {trainer.name}
+                </span>
+              </div>
             </div>
-          </div>
-        )}
+            <p className="v3-caption mt-3 border-t-2 border-v3-cream-2 pt-2 text-[0.75rem] text-v3-ink-2">
+              PokeSAD · decision system
+            </p>
+          </V3Panel>
 
-        {/* LEFT: Equipe Aliada */}
-        <div
-          className={`${
-            !showOpponent || activeTab === "ally" ? "block" : "hidden lg:block"
-          } lg:h-full lg:min-h-0 ${showOpponent ? "" : "mx-auto w-full max-w-lg"}`}
-        >
-          <TeamPanel
-            tone="ally"
-            title="SEU TIME"
-            team={allyTeam}
-            maxSlots={maxSlots}
-            replace={allyReplace}
-            onReplaceChange={setAllyReplace}
-            fromBox={allyFromBox}
-            onFromBoxChange={changeAllyFromBox}
-            randomCount={allyRandomCount}
-            onRandomCountChange={setAllyRandomCount}
-            onRandomize={randomizeAlly}
-            onPickSlot={(index, slotMode) => {
-              playRetroSelectSound();
-              setPicker(
-                slotMode === "replace"
-                  ? { grid: "ally", mode: "replace", index }
-                  : { grid: "ally", mode: "add" },
-              );
-            }}
-            onRemoveSlot={(index) => removeAt(allyTeam, index, setAllyTeam)}
-            onMoveSlotPrevious={(index) => moveTeam(allyTeam, index, "previous", setAllyTeam)}
-            onMoveSlotNext={(index) => moveTeam(allyTeam, index, "next", setAllyTeam)}
-            headerSubBar={
-              <TeamSaveBar
-                openName={openTeam?.name ?? null}
-                status={library.status}
-                count={allyTeam.length}
-                busy={library.busy}
-                onSave={library.askSave}
-                onCopy={library.askCopy}
-                onNew={library.askNew}
-                onRename={library.renameOpen}
-                onOpenLibrary={library.openDrawer}
-                error={library.barError}
-              />
-            }
-            footer={<TeamCoveragePanel team={allyTeam} />}
+          <CommandMenu
+            title="MENU"
+            items={[
+              {
+                id: "library",
+                label: "BIBLIOTECA",
+                badge: `${library.savedTeams.length}/12`,
+                active: library.panelOpen,
+                onClick: () => {
+                  playRetroSelectSound();
+                  if (library.panelOpen) library.closeDrawer();
+                  else library.openDrawer();
+                },
+              },
+              {
+                id: "box",
+                label: "POKÉ PC",
+                badge: boxCount,
+                "data-tour": "box",
+                onClick: () => {
+                  playRetroSelectSound();
+                  onOpenBox();
+                },
+              },
+              {
+                id: "trainer",
+                label: "TREINADOR",
+                "data-tour": "trainer",
+                onClick: () => {
+                  playRetroSelectSound();
+                  onOpenTrainerPicker?.();
+                },
+              },
+            ]}
           />
-        </div>
+        </aside>
 
-        {/* RIGHT: Equipe Inimiga */}
-        {showOpponent && (
-          <div className={`${activeTab === "opponent" ? "block" : "hidden lg:block"} lg:h-full lg:min-h-0`}>
-            <TeamPanel
-              tone="opponent"
-              title="EQUIPE INIMIGA"
-              team={opponentTeam}
-              maxSlots={maxSlots}
-            replace={opponentReplace}
-            onReplaceChange={setOpponentReplace}
-            randomCount={opponentRandomCount}
-            onRandomCountChange={setOpponentRandomCount}
-            onRandomize={randomizeOpponent}
-              onPickSlot={(index, slotMode) => {
-                playRetroSelectSound();
-                setPicker(
-                  slotMode === "replace"
-                    ? { grid: "opponent", mode: "replace", index }
-                    : { grid: "opponent", mode: "add" },
-                );
-              }}
-              onRemoveSlot={(index) => removeAt(opponentTeam, index, setOpponentTeam)}
-              onMoveSlotPrevious={(index) =>
-                moveTeam(opponentTeam, index, "previous", setOpponentTeam)
-              }
-              onMoveSlotNext={(index) => moveTeam(opponentTeam, index, "next", setOpponentTeam)}
-              footer={<TeamCoverageSpacer />}
-              headerSubBar={
-                <div className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-foreground/20 bg-muted/20 px-3 py-2">
-                  <p className="min-w-0 truncate text-[0.625rem] retro text-muted-foreground sm:text-[0.6875rem]">
-                    Entra só na análise. Não é gravada.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playRetroSelectSound();
-                      setOpponentTeam([]);
-                    }}
-                    disabled={opponentTeam.length === 0}
-                    className="h-7 shrink-0 cursor-pointer border border-red-600/40 px-2.5 text-[0.5625rem] retro text-red-600 hover:bg-red-600/10 disabled:cursor-not-allowed disabled:opacity-40 dark:text-red-400"
-                  >
-                    LIMPAR
-                  </button>
-                </div>
-              }
-            />
-          </div>
-        )}
-      </div>
+        {/* Área Principal da Arena */}
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <ArenaHeader mode={mode} onModeChange={setMode} />
 
-      {/* Desktop Action Footer */}
-      <div data-tour="advance" className="hidden shrink-0 flex-col items-center gap-1 border-t-2 border-border pt-1.5 sm:flex">
-        <Button
-          type="button"
-          size="lg"
-          disabled={!canAdvance}
-          onClick={handleAdvance}
-          className="flex w-full max-w-md cursor-pointer items-center justify-center gap-2 bg-foreground py-2.5 text-xs tracking-wider shadow-2xl hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
-        >
-          <Swords className="size-4 text-yellow-400" />
-          <span>AVANÇAR PARA A DECISÃO</span>
-          <ChevronRight className="size-4 ml-1" />
-        </Button>
-        <p className="text-[0.5625rem] retro text-muted-foreground text-center">
-          {mode === "opponent"
-            ? opponentTeam.length === 0
-              ? "Adicione pelo menos 1 Pokémon na equipe inimiga para avançar."
-              : `Análise contra ${opponentTeam.length} oponente(s) configurada.`
-            : allyTeam.length === 0
-              ? "Adicione pelo menos 1 Pokémon no seu time para avançar."
-              : `Recomendação para completar o time de ${allyTeam.length} Pokémon até 6.`}
-        </p>
-      </div>
+          {showOpponent ? (
+            /* Página 3: Modo Oponente — faixas empilhadas com divisor VS */
+            <div data-tour="teams" className="flex flex-col gap-3">
+              <TeamPanel
+                tone="opponent"
+                title="EQUIPE INIMIGA"
+                team={opponentTeam}
+                maxSlots={maxSlots}
+                columns={6}
+                replace={opponentReplace}
+                onReplaceChange={setOpponentReplace}
+                randomCount={opponentRandomCount}
+                onRandomCountChange={setOpponentRandomCount}
+                onRandomize={randomizeOpponent}
+                onPickSlot={(index, slotMode) => {
+                  playRetroSelectSound();
+                  setPicker(
+                    slotMode === "replace"
+                      ? { grid: "opponent", mode: "replace", index }
+                      : { grid: "opponent", mode: "add" },
+                  );
+                }}
+                onRemoveSlot={(index) => removeAt(opponentTeam, index, setOpponentTeam)}
+                onMoveSlotPrevious={(index) =>
+                  moveTeam(opponentTeam, index, "previous", setOpponentTeam)
+                }
+                onMoveSlotNext={(index) => moveTeam(opponentTeam, index, "next", setOpponentTeam)}
+                headerSubBar={
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="v3-caption text-[0.75rem] text-v3-ink-2">
+                      Entra só na análise. Não é gravada.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playRetroSelectSound();
+                        setOpponentTeam([]);
+                      }}
+                      disabled={opponentTeam.length === 0}
+                      className="v3-font-pixel h-8 cursor-pointer rounded-none border-2 border-v3-red bg-white px-3 text-[0.8125rem] font-bold tracking-[0.06em] uppercase text-v3-red hover:bg-v3-red-soft disabled:cursor-not-allowed disabled:opacity-45"
+                    >
+                      LIMPAR
+                    </button>
+                  </div>
+                }
+              />
 
-      {/* Sticky Mobile Bottom Dock */}
-      <div data-tour="advance" className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t-4 border-foreground bg-background/95 p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-2xl backdrop-blur-md sm:hidden">
-        <div className="flex shrink-0 flex-col pl-1 text-[0.5rem] leading-tight retro text-muted-foreground">
-          <span className="font-bold text-blue-500">AZUL: {allyTeam.length}/6</span>
-          {showOpponent && (
-            <span
-              className={`font-bold ${
-                opponentTeam.length === 0 ? "text-red-500 animate-pulse" : "text-red-500"
-              }`}
+              {/* Divisor horizontal com selo VS */}
+              <div className="flex items-center gap-3 py-0.5" aria-hidden="true">
+                <div className="h-0.5 flex-1 bg-v3-cream/25" />
+                <span className="v3-font-pixel inline-flex items-center justify-center rounded-none border-4 border-v3-ink bg-v3-gold px-3 py-0.5 text-[1rem] font-bold text-v3-ink">
+                  VS
+                </span>
+                <div className="h-0.5 flex-1 bg-v3-cream/25" />
+              </div>
+
+              <TeamPanel
+                tone="ally"
+                title="SEU TIME"
+                team={allyTeam}
+                maxSlots={maxSlots}
+                columns={6}
+                replace={allyReplace}
+                onReplaceChange={setAllyReplace}
+                fromBox={allyFromBox}
+                onFromBoxChange={changeAllyFromBox}
+                randomCount={allyRandomCount}
+                onRandomCountChange={setAllyRandomCount}
+                onRandomize={randomizeAlly}
+                onPickSlot={(index, slotMode) => {
+                  playRetroSelectSound();
+                  setPicker(
+                    slotMode === "replace"
+                      ? { grid: "ally", mode: "replace", index }
+                      : { grid: "ally", mode: "add" },
+                  );
+                }}
+                onRemoveSlot={(index) => removeAt(allyTeam, index, setAllyTeam)}
+                onMoveSlotPrevious={(index) => moveTeam(allyTeam, index, "previous", setAllyTeam)}
+                onMoveSlotNext={(index) => moveTeam(allyTeam, index, "next", setAllyTeam)}
+                headerSubBar={
+                  <TeamSaveBar
+                    openName={openTeam?.name ?? null}
+                    status={library.status}
+                    count={allyTeam.length}
+                    busy={library.busy}
+                    onSave={library.askSave}
+                    onCopy={library.askCopy}
+                    onNew={library.askNew}
+                    onRename={library.renameOpen}
+                    onOpenLibrary={library.openDrawer}
+                    error={library.barError}
+                  />
+                }
+                footer={<TeamCoveragePanel team={allyTeam} variant="bar" />}
+              />
+            </div>
+          ) : (
+            /* Página 4: Modo Complementar — 2 colunas: SEU TIME 3x2 + COBERTURA 3x6 */
+            <div
+              data-tour="teams"
+              className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
             >
-              VERM: {opponentTeam.length === 0 ? "0/6 (!)" : `${opponentTeam.length}/6`}
-            </span>
+              <TeamPanel
+                tone="ally"
+                title="SEU TIME"
+                team={allyTeam}
+                maxSlots={maxSlots}
+                columns={3}
+                replace={allyReplace}
+                onReplaceChange={setAllyReplace}
+                fromBox={allyFromBox}
+                onFromBoxChange={changeAllyFromBox}
+                randomCount={allyRandomCount}
+                onRandomCountChange={setAllyRandomCount}
+                onRandomize={randomizeAlly}
+                onPickSlot={(index, slotMode) => {
+                  playRetroSelectSound();
+                  setPicker(
+                    slotMode === "replace"
+                      ? { grid: "ally", mode: "replace", index }
+                      : { grid: "ally", mode: "add" },
+                  );
+                }}
+                onRemoveSlot={(index) => removeAt(allyTeam, index, setAllyTeam)}
+                onMoveSlotPrevious={(index) => moveTeam(allyTeam, index, "previous", setAllyTeam)}
+                onMoveSlotNext={(index) => moveTeam(allyTeam, index, "next", setAllyTeam)}
+                headerSubBar={
+                  <TeamSaveBar
+                    openName={openTeam?.name ?? null}
+                    status={library.status}
+                    count={allyTeam.length}
+                    busy={library.busy}
+                    onSave={library.askSave}
+                    onCopy={library.askCopy}
+                    onNew={library.askNew}
+                    onRename={library.renameOpen}
+                    onOpenLibrary={library.openDrawer}
+                    error={library.barError}
+                  />
+                }
+              />
+
+              <TeamCoveragePanel team={allyTeam} variant="matrix" />
+            </div>
           )}
+
+          {/* Barra inferior de resumo e avanço */}
+          <div
+            data-tour="advance"
+            className="flex flex-wrap items-center justify-between gap-3 pt-1"
+          >
+            <div className="v3-caption min-w-[16rem] flex-1 rounded-none border-4 border-v3-ink bg-v3-cream px-4 py-2.5 text-v3-ink v3-bevel-cream">
+              {summaryText}
+            </div>
+
+            <Button
+              type="button"
+              v3Tone="gold"
+              size="lg"
+              disabled={!canAdvance}
+              onClick={handleAdvance}
+              className="shrink-0 px-6 py-3"
+            >
+              <span>AVANÇAR PARA A DECISÃO</span>
+              <span aria-hidden="true">▶</span>
+            </Button>
+          </div>
         </div>
 
-        <Button
-          type="button"
-          size="sm"
-          disabled={!canAdvance}
-          onClick={handleAdvance}
-          className="min-h-11 min-w-0 flex-1 cursor-pointer gap-1.5 bg-foreground py-3 text-[0.5rem] font-black tracking-wider text-background shadow-lg retro disabled:cursor-not-allowed disabled:opacity-40 min-[400px]:text-[0.625rem]"
-        >
-          <Swords className="size-3.5 shrink-0 text-yellow-400" />
-          <span className="min-[400px]:hidden">DECISÃO</span>
-          <span className="hidden min-[400px]:inline">AVANÇAR P/ DECISÃO</span>
-          <ChevronRight className="size-3.5 shrink-0" />
-        </Button>
+        {/* Modal de busca de Pokémon */}
+        <PokemonSearchModal
+          isOpen={picker !== null}
+          onClose={() => setPicker(null)}
+          onSelect={takePokemon}
+          title={
+            picker?.grid === "opponent"
+              ? "ADICIONAR À EQUIPE INIMIGA"
+              : "ADICIONAR AO SEU TIME"
+          }
+          blockedIds={(picker?.grid === "opponent" ? opponentTeam : allyTeam).map(
+            (pokemon) => pokemon.id,
+          )}
+          markedIds={boxIds}
+          teamColor={picker?.grid === "opponent" ? "red" : "blue"}
+          closeOnSelect={picker?.mode === "replace"}
+          currentCount={picker?.grid === "opponent" ? opponentTeam.length : allyTeam.length}
+          maxCount={maxSlots}
+        />
+
+        <ArenaDialogs
+          library={library}
+          openTeam={openTeam}
+          allyCount={allyTeam.length}
+        />
       </div>
 
-      {/* Pokemon Search Modal */}
-      <PokemonSearchModal
-        isOpen={picker !== null}
-        onClose={() => setPicker(null)}
-        onSelect={takePokemon}
-        title={
-          picker?.grid === "opponent"
-            ? "ADICIONAR AO TIME VERMELHO (OPONENTE)"
-            : "ADICIONAR AO TIME AZUL"
-        }
-        blockedIds={(picker?.grid === "opponent" ? opponentTeam : allyTeam).map(
-          (pokemon) => pokemon.id,
-        )}
-        markedIds={boxIds}
-        teamColor={picker?.grid === "opponent" ? "red" : "blue"}
-        closeOnSelect={picker?.mode === "replace"}
-        currentCount={picker?.grid === "opponent" ? opponentTeam.length : allyTeam.length}
-        maxCount={maxSlots}
+      <ArenaTour
+        open={tourOpen}
+        stepIndex={tourIndex}
+        onStepIndexChange={setTourIndex}
+        onDismiss={dismissTour}
       />
-
-      <ArenaDialogs
-        library={library}
-        openTeam={openTeam}
-        allyCount={allyTeam.length}
-      />
-    </div>
-    <ArenaTour
-      open={tourOpen}
-      stepIndex={tourIndex}
-      onStepIndexChange={setTourIndex}
-      onDismiss={dismissTour}
-    />
     </>
   );
 }

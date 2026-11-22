@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import Image from "@/components/accessible-image";
-import { playRetroHopSound } from "@/features/audio/sound-effects";
 
-const DANCING_POKEMON = [
+export const DANCING_POKEMON = [
   {
     id: 25,
     name: "Pikachu",
@@ -35,54 +33,47 @@ const DANCING_POKEMON = [
     url: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/7.gif",
     quote: "Squirtle Squad!",
   },
-];
+] as const;
 
-export function DancingPokemon() {
-  const [index, setIndex] = useState(0);
-  const current = DANCING_POKEMON[index];
-
-  function nextPokemon() {
-    playRetroHopSound();
-    setIndex((prev) => (prev + 1) % DANCING_POKEMON.length);
-  }
+export function DancingPokemon({
+  index,
+  onCycle,
+}: {
+  index: number;
+  onCycle: () => void;
+}) {
+  const current = DANCING_POKEMON[index % DANCING_POKEMON.length];
 
   return (
-    <div
-      onClick={nextPokemon}
-      role="button"
-      tabIndex={0}
-      title="Clique para trocar o Pokémon dançante!"
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nextPokemon(); }
-      }}
-      className="group relative flex flex-col items-center cursor-pointer select-none transition-transform hover:scale-105 active:scale-95"
+    <button
+      type="button"
+      onClick={onCycle}
+      title={`Toque no ${current.name} para trocar de mascote`}
+      className="group relative flex cursor-pointer flex-col items-center select-none transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-v3-gold"
     >
-      {/* Speech bubble */}
-      <div className="relative mb-2 px-2.5 py-1 bg-foreground text-background text-[0.5625rem] retro border-2 border-foreground rounded-none shadow-md">
-        <span>{current.quote}</span>
-        {/* Pixel arrow pointing down */}
-        <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-x-4 border-x-transparent border-t-4 border-t-foreground" />
+      {/* Balão de fala 8-bit v3 */}
+      <div className="relative mb-2 rounded-none border-2 border-v3-ink bg-v3-cream px-3 py-1 text-v3-ink">
+        <span className="v3-font-mono text-[0.8125rem] font-semibold leading-none">
+          {current.quote}
+        </span>
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-2 left-1/2 h-0 w-0 -translate-x-1/2 border-x-[6px] border-t-[8px] border-x-transparent border-t-v3-cream"
+        />
       </div>
 
-      {/* Pokemon Animated Sprite */}
-      <div className="relative size-18 sm:size-20 flex items-center justify-center">
-        {/* Battle ground base / shadow */}
-        <div className="absolute -bottom-1 w-14 sm:w-16 h-3 bg-foreground/15 rounded-full blur-[1px]" />
-
+      {/* Sprite animado do mascote */}
+      <div className="relative flex size-20 items-center justify-center">
         <Image
           key={current.id}
           src={current.url}
           alt={current.name}
-          width={72}
-          height={72}
+          width={76}
+          height={76}
           unoptimized
-          className="pixelated drop-shadow-md transition-transform duration-200"
+          className="pixelated size-[4.5rem] object-contain"
         />
       </div>
-
-      <span className="text-[0.5rem] retro text-muted-foreground/80 mt-1 opacity-70 group-hover:opacity-100 transition-opacity">
-        [Toque para trocar]
-      </span>
-    </div>
+    </button>
   );
 }

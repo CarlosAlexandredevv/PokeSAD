@@ -70,7 +70,6 @@ export function MobilePokeSadApp({
   );
   const [prevActiveStep, setPrevActiveStep] = useState(activeStep);
 
-  // Sincroniza se activeStep mudar externamente (ex: deep link ou retorno)
   if (prevActiveStep !== activeStep) {
     setPrevActiveStep(activeStep);
     if (activeStep === "decision") {
@@ -84,7 +83,6 @@ export function MobilePokeSadApp({
     index?: number;
   } | null>(null);
 
-  // Hook compartilhado de times salvos
   const library = useTeamLibrary({
     allyTeam: battleSetup.team,
     setAllyTeam: (newTeam) =>
@@ -94,12 +92,10 @@ export function MobilePokeSadApp({
     onApplyTeam,
   });
 
-  // Manipulador de adição ou substituição de Pokémon vindo da busca
   const handleSelectPokemon = (pokemon: Pokemon) => {
     if (!searchTarget) return;
 
     if (searchTarget.grid === "ally") {
-      // Regra RN02: Sem Pokémon repetido no time
       if (
         battleSetup.team.some(
           (p, i) =>
@@ -130,7 +126,6 @@ export function MobilePokeSadApp({
       });
       toast.success(`${pokemon.name} adicionado ao seu time.`);
     } else {
-      // Opponent side
       setBattleSetup((prev) => {
         if (searchTarget.mode === "add") {
           if (prev.opponent.length >= 6) {
@@ -154,7 +149,6 @@ export function MobilePokeSadApp({
     setSearchTarget(null);
   };
 
-  // Se a tela de busca estiver aberta, renderiza em tela cheia com retorno
   if (searchTarget) {
     const isAlly = searchTarget.grid === "ally";
     const title = isAlly
@@ -170,7 +164,7 @@ export function MobilePokeSadApp({
       : battleSetup.opponent.map((p) => p.id);
 
     return (
-      <div className="fixed inset-0 z-50 flex flex-col bg-background">
+      <div className="v3-scene-grid fixed inset-0 z-50 flex flex-col">
         <MobileSearchScreen
           title={title}
           subtitle={
@@ -188,9 +182,8 @@ export function MobilePokeSadApp({
   }
 
   return (
-    <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-background">
-      {/* Área principal de conteúdo de acordo com a aba selecionada */}
-      <div className="relative flex-1 min-h-0 overflow-y-auto pb-[calc(env(safe-area-inset-bottom,0px)+4.25rem)]">
+    <div className="v3-scene-grid relative flex h-full min-h-0 w-full flex-col overflow-hidden text-v3-cream">
+      <div className="relative min-h-0 flex-1 overflow-y-auto pb-[calc(env(safe-area-inset-bottom,0px)+4.5rem)]">
         {currentTab === "team" && (
           <MobileGuidedBuilder
             userName={userName}
@@ -284,7 +277,6 @@ export function MobilePokeSadApp({
         )}
       </div>
 
-      {/* Navegação Inferior Fixa */}
       <MobileBottomNav
         currentTab={currentTab}
         onSelectTab={(tab) => {
@@ -299,7 +291,6 @@ export function MobilePokeSadApp({
         boxCount={boxIds.length}
       />
 
-      {/* Diálogos de times salvos (Salvar, Abrir, Renomear, Excluir) */}
       <ArenaDialogs
         library={library}
         openTeam={openTeam}

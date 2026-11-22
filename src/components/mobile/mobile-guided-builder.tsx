@@ -15,7 +15,9 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { type Pokemon, POKEMON_POOL } from "@/features/pokemon/pool";
-import { TYPE_COLORS } from "@/features/pokemon/types";
+import { TypeChip } from "@/components/ui/8bit/type-chip";
+import { Button } from "@/components/ui/8bit/button";
+import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import {
   rollRandomTeam,
   randomSource,
@@ -59,7 +61,11 @@ export function MobileGuidedBuilder({
   onSaveCurrentTeam,
 }: MobileGuidedBuilderProps) {
   const toast = useToast();
-  const [selectedMember, setSelectedMember] = useState<{ pokemon: Pokemon; index: number; side: "ally" | "opponent" } | null>(null);
+  const [selectedMember, setSelectedMember] = useState<{
+    pokemon: Pokemon;
+    index: number;
+    side: "ally" | "opponent";
+  } | null>(null);
   const [teamOptionsOpen, setTeamOptionsOpen] = useState(false);
   const [randomCount, setRandomCount] = useState(3);
   const [randomFromBox, setRandomFromBox] = useState(() => {
@@ -78,7 +84,6 @@ export function MobileGuidedBuilder({
     });
   };
 
-  // Reorganizar membros
   const moveMember = (index: number, direction: "prev" | "next", side: "ally" | "opponent") => {
     playRetroSelectSound();
     const team = side === "ally" ? [...allyTeam] : [...opponentTeam];
@@ -97,7 +102,6 @@ export function MobileGuidedBuilder({
     setSelectedMember(null);
   };
 
-  // Remover membro
   const removeMember = (index: number, side: "ally" | "opponent") => {
     playRetroSelectSound();
     if (side === "ally") {
@@ -108,7 +112,6 @@ export function MobileGuidedBuilder({
     setSelectedMember(null);
   };
 
-  // Sorteio aleatório
   const handleRandomize = (replace: boolean) => {
     playRetroConfirmSound();
     const source = randomSource(POKEMON_POOL, randomFromBox ? boxIds : null);
@@ -125,7 +128,6 @@ export function MobileGuidedBuilder({
     setTeamOptionsOpen(false);
   };
 
-  // Validação de avanço
   const canAdvance = useMemo(() => {
     if (mode === "opponent") {
       return opponentTeam.length > 0;
@@ -134,32 +136,32 @@ export function MobileGuidedBuilder({
   }, [mode, opponentTeam.length, allyTeam.length]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background p-4 pb-28 overflow-y-auto animate-in fade-in duration-200">
-      {/* Top Header info */}
+    <div className="flex h-full min-h-0 flex-col overflow-y-auto p-4 pb-28 text-v3-cream">
+      {/* Cabeçalho */}
       <div className="mb-4">
-        <div className="flex items-center justify-between">
-          <span className="text-[0.6875rem] font-bold tracking-wider text-muted-foreground uppercase">
+        <div className="flex items-center justify-between gap-2">
+          <span className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.12em] uppercase text-v3-gold">
             PREPARAR ANÁLISE
           </span>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-muted-foreground">
+            <span className="v3-font-mono text-[0.75rem] font-semibold text-v3-cream/85">
               {userName}
             </span>
-            <span className="flex size-7 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-bold">
+            <span className="v3-font-pixel flex size-7 items-center justify-center rounded-none border-2 border-v3-ink bg-v3-cream text-[0.8125rem] font-bold text-v3-ink">
               {userName.charAt(0).toUpperCase()}
             </span>
           </div>
         </div>
-        <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Vamos montar<br />seu próximo time?
-        </h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
+        <h1 className="v3-title-panel mt-1.5 text-[1.125rem] leading-snug text-v3-cream">
+          Vamos montar seu próximo time?
+        </h1>
+        <p className="v3-caption mt-1 text-v3-cream/75">
           Uma decisão por vez.
         </p>
       </div>
 
-      {/* Objetivo: Modo Opponent vs Complement */}
-      <div className="mb-6 flex rounded-2xl bg-muted/60 p-1">
+      {/* Abas de Modo */}
+      <div className="mb-5 grid grid-cols-2 rounded-none border-4 border-v3-ink bg-v3-cream">
         <button
           type="button"
           onClick={() => {
@@ -167,13 +169,13 @@ export function MobileGuidedBuilder({
             onModeChange("opponent");
           }}
           aria-pressed={mode === "opponent"}
-          className={`flex-1 min-h-[44px] cursor-pointer rounded-xl text-xs font-semibold transition-all ${
+          className={`v3-font-pixel min-h-11 cursor-pointer px-2 py-2 text-[0.8125rem] font-bold tracking-[0.04em] uppercase transition-colors ${
             mode === "opponent"
-              ? "bg-card text-foreground shadow-xs"
-              : "text-muted-foreground hover:text-foreground"
+              ? "bg-v3-red text-white"
+              : "bg-v3-cream text-v3-ink hover:bg-v3-cream-2"
           }`}
         >
-          Enfrentar adversário
+          MODO OPONENTE
         </button>
         <button
           type="button"
@@ -182,44 +184,36 @@ export function MobileGuidedBuilder({
             onModeChange("complement");
           }}
           aria-pressed={mode === "complement"}
-          className={`flex-1 min-h-[44px] cursor-pointer rounded-xl text-xs font-semibold transition-all ${
+          className={`v3-font-pixel min-h-11 cursor-pointer border-l-4 border-v3-ink px-2 py-2 text-[0.8125rem] font-bold tracking-[0.04em] uppercase transition-colors ${
             mode === "complement"
-              ? "bg-card text-foreground shadow-xs"
-              : "text-muted-foreground hover:text-foreground"
+              ? "bg-v3-blue text-white"
+              : "bg-v3-cream text-v3-ink hover:bg-v3-cream-2"
           }`}
         >
-          Completar meu time
+          COMPLEMENTAR
         </button>
       </div>
 
       <div className="flex flex-col gap-5">
-        {/* ========================================================
-            ETAPA 1: ESCOLHA SEU TIME
-            ======================================================== */}
-        <section className="flex gap-3.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-card text-xs font-bold text-foreground">
-            1
-          </span>
+        {/* ETAPA 1: SEU TIME */}
+        <V3Panel
+          tone="cream"
+          headerTone="blue"
+          headerTitle="1 · SEU TIME"
+          headerRight={
+            <span className="v3-font-mono text-[0.875rem] font-semibold tabular-nums text-white">
+              {allyTeam.length}/6
+            </span>
+          }
+        >
+          <div className="p-3.5">
+            {openTeam && (
+              <p className="v3-font-pixel mb-2 text-[0.75rem] font-bold uppercase text-v3-blue">
+                Time aberto: {openTeam.name}
+              </p>
+            )}
 
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-foreground">
-                  Escolha seu time
-                </h3>
-                {openTeam && (
-                  <p className="text-[0.625rem] text-primary font-medium">
-                    Time aberto: {openTeam.name}
-                  </p>
-                )}
-              </div>
-              <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-mono font-bold text-foreground tabular-nums">
-                {allyTeam.length}/6
-              </span>
-            </div>
-
-            {/* Compact team visual row */}
-            <div className="my-2.5 flex flex-wrap gap-2">
+            <div className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
               {allyTeam.map((pokemon, idx) => (
                 <button
                   key={`${pokemon.id}-${idx}`}
@@ -228,7 +222,7 @@ export function MobileGuidedBuilder({
                     playRetroSelectSound();
                     setSelectedMember({ pokemon, index: idx, side: "ally" });
                   }}
-                  className="group relative flex size-14 cursor-pointer items-center justify-center rounded-xl border border-border bg-card p-1 shadow-xs transition-transform hover:scale-105 active:scale-95"
+                  className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-none border-2 border-v3-blue bg-white p-1.5 text-v3-ink hover:bg-v3-blue-soft/35"
                   title={`${pokemon.name} (toque para opções)`}
                   aria-label={`${pokemon.name}, posição ${idx + 1}. Toque para opções.`}
                 >
@@ -238,137 +232,124 @@ export function MobileGuidedBuilder({
                     width={48}
                     height={48}
                     unoptimized
-                    className="pixelated size-12 object-contain"
+                    className="pixelated size-11 object-contain"
                   />
+                  <span className="v3-font-pixel mt-0.5 w-full truncate text-center text-[0.75rem] font-bold capitalize">
+                    {pokemon.name}
+                  </span>
                 </button>
               ))}
 
               {Array.from({ length: Math.max(0, 6 - allyTeam.length) }).map((_, i) => (
-                <div
+                <button
                   key={`empty-${i}`}
-                  className="flex size-14 items-center justify-center rounded-xl border border-dashed border-border/50 bg-muted/10 text-muted-foreground/40 text-xs font-mono"
-                  aria-hidden="true"
+                  type="button"
+                  onClick={() => {
+                    playRetroSelectSound();
+                    onOpenSearch({ grid: "ally", mode: "add" });
+                  }}
+                  aria-label={`Adicionar Pokémon no slot ${allyTeam.length + i + 1}`}
+                  className="v3-font-mono flex aspect-square cursor-pointer flex-col items-center justify-center rounded-none border-2 border-dashed border-v3-blue/70 bg-v3-blue-soft/50 text-[0.8125rem] font-semibold text-v3-blue hover:bg-v3-blue-soft"
                 >
-                  {allyTeam.length + i + 1}
-                </div>
+                  <Plus className="size-4" aria-hidden="true" />
+                  <span>#{allyTeam.length + i + 1}</span>
+                </button>
               ))}
             </div>
 
-            {/* Primary Action Button: Adicionar */}
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 type="button"
+                v3Tone="blue"
+                size="sm"
                 disabled={allyTeam.length >= 6}
-                onClick={() => {
-                  playRetroSelectSound();
-                  onOpenSearch({ grid: "ally", mode: "add" });
-                }}
-                className="flex-1 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted active:scale-98 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+                onClick={() => onOpenSearch({ grid: "ally", mode: "add" })}
+                className="min-h-11 flex-1"
               >
-                <Plus className="size-4" />
-                <span>Adicionar Pokémon</span>
-              </button>
+                <Plus className="size-4" aria-hidden="true" />
+                <span>ADICIONAR</span>
+              </Button>
 
-              <button
+              <Button
                 type="button"
-                onClick={() => {
-                  playRetroSelectSound();
-                  setTeamOptionsOpen(true);
-                }}
-                className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-border bg-card text-foreground hover:bg-muted active:scale-95 transition-all shadow-xs"
+                v3Tone="cream"
+                size="sm"
+                onClick={() => setTeamOptionsOpen(true)}
                 title="Opções do time (sortear, salvar, abrir)"
                 aria-label="Opções do time"
+                className="min-h-11 px-3"
               >
-                <SlidersHorizontal className="size-4" />
-              </button>
+                <SlidersHorizontal className="size-4" aria-hidden="true" />
+              </Button>
             </div>
           </div>
-        </section>
+        </V3Panel>
 
-        {/* ========================================================
-            ETAPA 2: QUEM VOCÊ VAI ENFRENTAR? (Apenas no modo Oponente)
-            ======================================================== */}
+        {/* ETAPA 2: EQUIPE INIMIGA */}
         {mode === "opponent" && (
-          <section className="flex gap-3.5">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-card text-xs font-bold text-foreground">
-              2
-            </span>
-
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-bold text-foreground">
-                    Quem você vai enfrentar?
-                  </h3>
-                  <p className="text-[0.6875rem] text-muted-foreground">
-                    Adicione de 1 a 6 adversários para análise.
-                  </p>
-                </div>
-                <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-mono font-bold text-foreground tabular-nums">
-                  {opponentTeam.length}/6
-                </span>
-              </div>
-
-              {/* Adversary cards list */}
-              <div className="my-2.5 flex flex-col gap-2">
+          <V3Panel
+            tone="cream"
+            headerTone="red"
+            headerTitle="2 · EQUIPE INIMIGA"
+            headerRight={
+              <span className="v3-font-mono text-[0.875rem] font-semibold tabular-nums text-white">
+                {opponentTeam.length}/6
+              </span>
+            }
+          >
+            <div className="p-3.5">
+              <div className="mb-3 flex flex-col gap-2">
                 {opponentTeam.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-red-500/40 bg-red-500/5 p-4 text-center">
-                    <p className="text-xs font-semibold text-red-600 dark:text-red-400">
+                  <div className="rounded-none border-2 border-dashed border-v3-red bg-v3-red-soft/60 p-4 text-center">
+                    <p className="v3-font-pixel text-[0.875rem] font-bold uppercase text-v3-red">
                       Nenhum adversário escolhido
                     </p>
-                    <p className="text-[0.6875rem] text-muted-foreground mt-0.5">
-                      Adicione o primeiro oponente para calcular as vantagens.
+                    <p className="v3-caption mt-1 text-v3-ink-2">
+                      Adicione de 1 a 6 oponentes para calcular vantagens.
                     </p>
                   </div>
                 ) : (
                   opponentTeam.map((foe, index) => (
                     <div
                       key={`${foe.id}-${index}`}
-                      className="flex items-center justify-between rounded-2xl border border-border bg-card p-3 shadow-xs"
+                      className="flex items-center justify-between gap-2 rounded-none border-2 border-v3-red bg-white p-2.5 text-v3-ink"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="flex size-12 shrink-0 items-center justify-center">
-                          <Image
-                            src={foe.sprite}
-                            alt=""
-                            width={48}
-                            height={48}
-                            unoptimized
-                            className="pixelated size-12 object-contain"
-                          />
-                        </div>
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <Image
+                          src={foe.sprite}
+                          alt=""
+                          width={48}
+                          height={48}
+                          unoptimized
+                          className="pixelated size-12 shrink-0 object-contain"
+                        />
                         <div className="min-w-0">
-                          <h4 className="truncate text-sm font-bold capitalize text-foreground">
+                          <h3 className="v3-font-pixel truncate text-[0.9375rem] font-bold capitalize text-v3-ink">
                             {foe.name}
-                          </h4>
-                          <div className="flex items-center gap-1 mt-0.5">
+                          </h3>
+                          <div className="mt-1 flex flex-wrap items-center gap-1">
                             {foe.types.map((type) => (
-                              <span
-                                key={type}
-                                className="rounded px-1.5 py-0.2 text-[0.5625rem] font-medium capitalize bg-muted text-muted-foreground"
-                              >
-                                {TYPE_COLORS[type.toLowerCase()]?.label ?? type}
-                              </span>
+                              <TypeChip key={type} type={type} />
                             ))}
                           </div>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex shrink-0 items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => {
                             playRetroSelectSound();
                             onOpenSearch({ grid: "opponent", mode: "replace", index });
                           }}
-                          className="min-h-[36px] rounded-lg border border-border bg-muted/40 px-2.5 py-1 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
+                          className="v3-font-pixel min-h-9 cursor-pointer rounded-none border-2 border-v3-ink bg-v3-cream px-2.5 py-1 text-[0.75rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
                         >
                           Trocar
                         </button>
                         <button
                           type="button"
                           onClick={() => removeMember(index, "opponent")}
-                          className="flex size-9 items-center justify-center rounded-lg border border-red-500/30 text-red-600 hover:bg-red-500/10 cursor-pointer"
+                          className="flex size-9 cursor-pointer items-center justify-center rounded-none border-2 border-v3-red bg-white text-v3-red hover:bg-v3-red-soft"
                           aria-label={`Remover ${foe.name}`}
                         >
                           <Trash2 className="size-4" />
@@ -379,81 +360,75 @@ export function MobileGuidedBuilder({
                 )}
               </div>
 
-              {/* Action Button: Adicionar outro adversário */}
               {opponentTeam.length < 6 && (
-                <button
+                <Button
                   type="button"
-                  onClick={() => {
-                    playRetroSelectSound();
-                    onOpenSearch({ grid: "opponent", mode: "add" });
-                  }}
-                  className="flex w-full min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted active:scale-98 transition-all shadow-xs"
+                  v3Tone="red"
+                  size="sm"
+                  onClick={() => onOpenSearch({ grid: "opponent", mode: "add" })}
+                  className="min-h-11 w-full"
                 >
-                  <Plus className="size-4" />
+                  <Plus className="size-4" aria-hidden="true" />
                   <span>
-                    {opponentTeam.length === 0 ? "Adicionar primeiro adversário" : "Adicionar outro adversário"}
+                    {opponentTeam.length === 0
+                      ? "ADICIONAR PRIMEIRO ADVERSÁRIO"
+                      : "ADICIONAR OUTRO ADVERSÁRIO"}
                   </span>
-                </button>
+                </Button>
               )}
             </div>
-          </section>
+          </V3Panel>
         )}
 
-        {/* ========================================================
-            ETAPA 3: ENCONTRE SEU PRÓXIMO POKÉMON
-            ======================================================== */}
-        <section className="flex gap-3.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-card text-xs font-bold text-foreground">
-            {mode === "opponent" ? "3" : "2"}
-          </span>
+        {/* ETAPA 3: AVANÇAR */}
+        <div className="rounded-none border-4 border-v3-ink bg-v3-night-2 p-4 text-v3-cream v3-bevel-night">
+          <p className="v3-font-pixel text-[0.875rem] font-bold uppercase text-v3-gold">
+            {mode === "opponent" ? "3 · RECOMENDAÇÃO" : "2 · RECOMENDAÇÃO"}
+          </p>
+          <p className="v3-caption mt-1 text-v3-cream/85">
+            {canAdvance
+              ? mode === "opponent"
+                ? `Pronto para calcular as melhores opções contra ${opponentTeam.length} oponente(s).`
+                : `Pronto para analisar opções para completar seu time de ${allyTeam.length} Pokémon.`
+              : mode === "opponent"
+                ? "Adicione pelo menos 1 Pokémon adversário para continuar."
+                : "Adicione pelo menos 1 Pokémon ao seu time para continuar."}
+          </p>
 
-          <div className="min-w-0 flex-1">
-            <h3 className="text-base font-bold text-foreground">
-              Encontre seu próximo Pokémon
-            </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {canAdvance
-                ? mode === "opponent"
-                  ? `Pronto para calcular as melhores opções contra ${opponentTeam.length} oponente(s).`
-                  : `Pronto para analisar as opções para completar seu time de ${allyTeam.length} Pokémon.`
-                : mode === "opponent"
-                  ? "Adicione pelo menos 1 Pokémon adversário para continuar."
-                  : "Adicione pelo menos 1 Pokémon ao seu time para continuar."}
-            </p>
-
-            {/* Big Primary Action: Ver recomendações */}
-            <button
-              type="button"
-              disabled={!canAdvance}
-              onClick={() => {
-                playRetroConfirmSound();
-                onAdvanceToDecision();
-              }}
-              className="mt-3 flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-red-600 px-4 py-3 text-sm font-bold text-white shadow-lg transition-all hover:bg-red-700 active:scale-98 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <span>Ver recomendações</span>
-              <ArrowRight className="size-4" />
-            </button>
-          </div>
-        </section>
+          <Button
+            type="button"
+            v3Tone="gold"
+            size="lg"
+            disabled={!canAdvance}
+            onClick={() => {
+              playRetroConfirmSound();
+              onAdvanceToDecision();
+            }}
+            className="mt-3 min-h-12 w-full"
+          >
+            <span>VER RECOMENDAÇÕES</span>
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Button>
+        </div>
       </div>
 
-      {/* Member Management Sheet / Modal */}
+      {/* Sheet de ações do membro */}
       {selectedMember && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`Ações para ${selectedMember.pokemon.name}`}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-xs animate-in fade-in"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-v3-ink/80 p-0"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedMember(null);
           }}
         >
           <div
-            className="flex max-h-[85vh] w-full flex-col rounded-t-3xl border-t border-border bg-card p-5 shadow-2xl animate-in slide-in-from-bottom"
+            data-slot="v3-panel"
+            className="flex max-h-[85vh] w-full flex-col rounded-none border-t-4 border-v3-ink bg-v3-cream p-5 text-v3-ink"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-border pb-3">
+            <div className="flex items-center justify-between border-b-2 border-v3-cream-2 pb-3">
               <div className="flex items-center gap-3">
                 <Image
                   src={selectedMember.pokemon.sprite}
@@ -464,11 +439,12 @@ export function MobileGuidedBuilder({
                   className="pixelated size-12 object-contain"
                 />
                 <div>
-                  <h3 className="text-base font-bold capitalize text-foreground">
+                  <h3 className="v3-font-pixel text-[1.125rem] font-bold capitalize text-v3-ink">
                     {selectedMember.pokemon.name}
                   </h3>
-                  <span className="text-xs text-muted-foreground font-mono">
-                    Posição {selectedMember.index + 1} de {selectedMember.side === "ally" ? allyTeam.length : opponentTeam.length}
+                  <span className="v3-font-mono text-[0.75rem] text-v3-ink-2">
+                    Posição {selectedMember.index + 1} de{" "}
+                    {selectedMember.side === "ally" ? allyTeam.length : opponentTeam.length}
                   </span>
                 </div>
               </div>
@@ -476,14 +452,14 @@ export function MobileGuidedBuilder({
               <button
                 type="button"
                 onClick={() => setSelectedMember(null)}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-muted text-foreground hover:bg-muted/80"
+                aria-label="Fechar opções"
+                className="flex size-9 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-white text-v3-ink"
               >
                 <X className="size-4" />
               </button>
             </div>
 
             <div className="flex flex-col gap-2.5 py-4">
-              {/* Substituir */}
               <button
                 type="button"
                 onClick={() => {
@@ -496,24 +472,22 @@ export function MobileGuidedBuilder({
                   setSelectedMember(null);
                   onOpenSearch(target);
                 }}
-                className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-xs font-semibold text-foreground hover:bg-muted"
+                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-ink bg-white px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
               >
                 <span>Substituir este Pokémon</span>
-                <ChevronRight className="size-4 text-muted-foreground" />
+                <ChevronRight className="size-4" />
               </button>
 
-              {/* Mover para a esquerda */}
               <button
                 type="button"
                 disabled={selectedMember.index === 0}
                 onClick={() => moveMember(selectedMember.index, "prev", selectedMember.side)}
-                className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
+                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-ink bg-white px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <span>Mover para a esquerda (posição anterior)</span>
-                <ArrowLeft className="size-4 text-muted-foreground" />
+                <span>Mover para a esquerda</span>
+                <ArrowLeft className="size-4" />
               </button>
 
-              {/* Mover para a direita */}
               <button
                 type="button"
                 disabled={
@@ -521,17 +495,16 @@ export function MobileGuidedBuilder({
                   (selectedMember.side === "ally" ? allyTeam.length : opponentTeam.length) - 1
                 }
                 onClick={() => moveMember(selectedMember.index, "next", selectedMember.side)}
-                className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
+                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-ink bg-white px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <span>Mover para a direita (próxima posição)</span>
-                <ArrowRight className="size-4 text-muted-foreground" />
+                <span>Mover para a direita</span>
+                <ArrowRight className="size-4" />
               </button>
 
-              {/* Remover */}
               <button
                 type="button"
                 onClick={() => removeMember(selectedMember.index, selectedMember.side)}
-                className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-3 text-xs font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-red bg-v3-red-soft px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-red"
               >
                 <span>Remover do time</span>
                 <Trash2 className="size-4" />
@@ -541,39 +514,40 @@ export function MobileGuidedBuilder({
         </div>
       )}
 
-      {/* Team Options Drawer */}
+      {/* Drawer de Opções do Time */}
       {teamOptionsOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Opções do Time"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-xs animate-in fade-in"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-v3-ink/80 p-0"
           onClick={(e) => {
             if (e.target === e.currentTarget) setTeamOptionsOpen(false);
           }}
         >
           <div
-            className="flex max-h-[85vh] w-full flex-col rounded-t-3xl border-t border-border bg-card p-5 shadow-2xl animate-in slide-in-from-bottom"
+            data-slot="v3-panel"
+            className="flex max-h-[85vh] w-full flex-col rounded-none border-t-4 border-v3-ink bg-v3-cream p-5 text-v3-ink"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-border pb-3">
+            <div className="flex items-center justify-between border-b-2 border-v3-cream-2 pb-3">
               <div>
-                <span className="text-[0.625rem] font-semibold text-muted-foreground uppercase">
+                <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-blue">
                   GERENCIAMENTO
                 </span>
-                <h3 className="text-lg font-bold text-foreground">Opções do Time</h3>
+                <h3 className="v3-title-panel text-[1rem] text-v3-ink">Opções do Time</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setTeamOptionsOpen(false)}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-muted text-foreground hover:bg-muted/80"
+                aria-label="Fechar opções do time"
+                className="flex size-9 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-white text-v3-ink"
               >
                 <X className="size-4" />
               </button>
             </div>
 
-            <div className="flex flex-col gap-3 py-4">
-              {/* Salvar time */}
+            <div className="flex flex-col gap-3 overflow-y-auto py-4">
               <button
                 type="button"
                 onClick={() => {
@@ -581,16 +555,15 @@ export function MobileGuidedBuilder({
                   setTeamOptionsOpen(false);
                   onSaveCurrentTeam();
                 }}
-                className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-xs font-semibold text-foreground hover:bg-muted"
+                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-ink bg-white px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
               >
-                <div className="flex items-center gap-2.5">
-                  <Bookmark className="size-4 text-primary" />
+                <span className="flex items-center gap-2.5">
+                  <Bookmark className="size-4 text-v3-blue" />
                   <span>Salvar time atual</span>
-                </div>
-                <ChevronRight className="size-4 text-muted-foreground" />
+                </span>
+                <ChevronRight className="size-4" />
               </button>
 
-              {/* Meus times salvos */}
               <button
                 type="button"
                 onClick={() => {
@@ -598,69 +571,69 @@ export function MobileGuidedBuilder({
                   setTeamOptionsOpen(false);
                   onOpenSavedTeams();
                 }}
-                className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-xs font-semibold text-foreground hover:bg-muted"
+                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-ink bg-white px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
               >
-                <div className="flex items-center gap-2.5">
-                  <FolderOpen className="size-4 text-amber-500" />
+                <span className="flex items-center gap-2.5">
+                  <FolderOpen className="size-4 text-v3-gold" />
                   <span>Meus times salvos</span>
-                </div>
-                <ChevronRight className="size-4 text-muted-foreground" />
+                </span>
+                <ChevronRight className="size-4" />
               </button>
 
-              {/* Sorteio Aleatório Section */}
-              <div className="flex flex-col gap-2 rounded-2xl border border-border bg-muted/20 p-3">
+              <div className="flex flex-col gap-2.5 rounded-none border-2 border-v3-ink bg-white p-3.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-foreground">Sorteio Aleatório</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[0.625rem] text-muted-foreground">Qtd:</span>
+                  <span className="v3-font-pixel text-[0.875rem] font-bold uppercase text-v3-ink">
+                    Sorteio Aleatório
+                  </span>
+                  <label className="v3-font-mono flex items-center gap-2 text-[0.8125rem] text-v3-ink-2">
+                    <span>Qtd:</span>
                     <select
                       value={randomCount}
                       onChange={(e) => setRandomCount(Number(e.target.value))}
-                      className="rounded border border-border bg-background px-2 py-1 text-xs font-mono font-bold text-foreground"
+                      className="rounded-none border-2 border-v3-ink bg-v3-cream px-2 py-1 font-bold text-v3-ink"
                     >
-                      <option value={1}>1</option>
-                      <option value={2}>2</option>
-                      <option value={3}>3</option>
-                      <option value={4}>4</option>
-                      <option value={5}>5</option>
-                      <option value={6}>6</option>
+                      {[1, 2, 3, 4, 5, 6].map((n) => (
+                        <option key={n} value={n}>
+                          {n}
+                        </option>
+                      ))}
                     </select>
-                  </div>
+                  </label>
                 </div>
 
-                {/* Sorteio da Box toggle */}
-                <label className="flex items-center justify-between gap-2 pt-1">
-                  <div className="flex items-center gap-2">
-                    <Archive className="size-3.5 text-muted-foreground" />
-                    <span className="text-xs text-muted-foreground">Sortear apenas da minha Box</span>
-                  </div>
+                <label className="flex cursor-pointer items-center justify-between gap-2 pt-1">
+                  <span className="v3-caption flex items-center gap-2 text-v3-ink">
+                    <Archive className="size-4 text-v3-blue" />
+                    <span>Sortear apenas da minha Box</span>
+                  </span>
                   <input
                     type="checkbox"
                     checked={randomFromBox}
                     onChange={toggleRandomFromBox}
-                    className="size-4 cursor-pointer accent-primary"
+                    className="size-4 cursor-pointer accent-v3-blue"
                   />
                 </label>
 
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <button
+                <div className="mt-1 grid grid-cols-2 gap-2">
+                  <Button
                     type="button"
+                    v3Tone="cream"
+                    size="sm"
                     onClick={() => handleRandomize(false)}
-                    className="min-h-[38px] rounded-xl border border-border bg-background px-2 py-1 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
                   >
-                    Completar vagas
-                  </button>
-                  <button
+                    Completar
+                  </Button>
+                  <Button
                     type="button"
+                    v3Tone="blue"
+                    size="sm"
                     onClick={() => handleRandomize(true)}
-                    className="min-h-[38px] rounded-xl border border-border bg-background px-2 py-1 text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
                   >
-                    Substituir tudo
-                  </button>
+                    Substituir
+                  </Button>
                 </div>
               </div>
 
-              {/* Limpar time */}
               <button
                 type="button"
                 disabled={allyTeam.length === 0}
@@ -669,12 +642,12 @@ export function MobileGuidedBuilder({
                   onAllyTeamChange([]);
                   setTeamOptionsOpen(false);
                 }}
-                className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-3 text-xs font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-red bg-v3-red-soft px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-red disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <div className="flex items-center gap-2.5">
+                <span className="flex items-center gap-2.5">
                   <Trash2 className="size-4" />
                   <span>Limpar todo o time</span>
-                </div>
+                </span>
               </button>
             </div>
           </div>

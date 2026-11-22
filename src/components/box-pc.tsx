@@ -1,6 +1,6 @@
 'use client';
 
-import { useModalFocus } from "@/hooks/use-modal-focus";
+import { useModalFocus } from '@/hooks/use-modal-focus';
 import {
   useEffect,
   useLayoutEffect,
@@ -11,20 +11,17 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import Image from '@/components/accessible-image';
-import { Power, Search } from 'lucide-react';
-import {
-  getPokemonById,
-  type Pokemon,
-} from '@/features/pokemon/pool';
+import { ChevronLeft, ChevronRight, Power, Search } from 'lucide-react';
+import { getPokemonById, type Pokemon } from '@/features/pokemon/pool';
 import { TYPE_COLORS } from '@/features/pokemon/types';
 import { RegionFilter } from '@/components/region-filter';
-import {
-  playRetroHopSound,
-  playRetroSelectSound,
-} from '@/features/audio/sound-effects';
+import { TypeChip } from '@/components/ui/8bit/type-chip';
+import { Button } from '@/components/ui/8bit/button';
+import { playRetroHopSound, playRetroSelectSound } from '@/features/audio/sound-effects';
 import { usePokemonFilter, DEFAULT_POKEMON_PAGE_SIZE } from '@/features/pokemon/use-pokemon-filter';
 
 const PAGE = DEFAULT_POKEMON_PAGE_SIZE;
+const BOX_SLOTS_PER_PAGE = 30;
 const DRAG_THRESHOLD = 6;
 
 type DropZone = 'box' | 'search';
@@ -47,6 +44,7 @@ type BoxPcProps = {
 
 export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
   const modalRef = useModalFocus<HTMLDivElement>(isOpen, onClose);
+  const [boxPage, setBoxPage] = useState(0);
   const {
     query,
     setQuery,
@@ -79,6 +77,10 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
     }
     return list;
   }, [boxIds]);
+
+  const totalBoxes = Math.max(1, Math.ceil(owned.length / BOX_SLOTS_PER_PAGE));
+  const safeBoxPage = Math.min(boxPage, totalBoxes - 1);
+  const boxOffset = safeBoxPage * BOX_SLOTS_PER_PAGE;
 
   const ownedSet = useMemo(() => new Set(boxIds), [boxIds]);
 
@@ -209,248 +211,345 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-black/65 p-2 backdrop-blur-[2px] animate-in fade-in sm:items-center sm:p-6">
-      <div className="flex h-full max-h-[860px] w-full max-w-5xl flex-col sm:h-[88vh] sm:max-h-[900px]">
-        <div
-          ref={modalRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="box-pc-title"
-          className="flex min-h-0 flex-1 flex-col border-4 border-[#4a5c74] bg-[#2a3548] p-2 shadow-[inset_0_2px_0_#6a7e98,8px_8px_0_#0c1018] sm:p-3"
-        >
-          <div className="mb-2 flex shrink-0 items-center justify-between gap-3 px-1">
-            <div className="flex min-w-0 items-center gap-2">
-              <span
-                className="size-2 shrink-0 bg-[#3dff6e] shadow-[0_0_8px_#3dff6e]"
-                aria-hidden
-              />
-              <p className="truncate text-[0.5rem] text-[#d5deea] retro sm:text-[0.625rem]">
-                POKÉ PC
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <p className="text-[0.4375rem] text-[#8b97a8] retro sm:text-[0.5rem]">
-                BOX
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  playRetroSelectSound();
-                  onClose();
-                }}
-                className="flex size-8 shrink-0 cursor-pointer items-center justify-center border-2 border-[#8b97a8] bg-[#1a2230] text-[#d5deea] hover:bg-[#121820] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3dff6e]"
-                aria-label="Desligar PC"
-              >
-                <Power className="size-4" />
-              </button>
-            </div>
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-v3-ink/85 p-2 sm:items-center sm:p-5"
+      onClick={onClose}
+    >
+      <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="box-pc-title"
+        data-slot="v3-panel"
+        onClick={(e) => e.stopPropagation()}
+        className="flex h-[92vh] max-h-[820px] w-full max-w-5xl flex-col overflow-hidden rounded-none border-4 border-v3-blue bg-v3-night text-v3-cream"
+      >
+        {/* Header escuro */}
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b-4 border-v3-ink bg-v3-night-2 px-4 py-3 sm:px-5">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="size-3.5 shrink-0 border-2 border-v3-ink bg-v3-green"
+            />
+            <h2
+              id="box-pc-title"
+              className="v3-title-panel text-[1.125rem] text-v3-cream sm:text-[1.25rem]"
+            >
+              POKÉ PC
+            </h2>
+            <span className="v3-font-pixel rounded-none border-2 border-v3-ink bg-v3-gold px-2.5 py-0.5 text-[0.8125rem] font-bold uppercase text-v3-ink">
+              BOX {boxIds.length}
+            </span>
           </div>
 
-          <div className="scanlines relative flex min-h-0 flex-1 flex-col overflow-hidden border-[6px] border-[#070b12] bg-[#0b1d36] shadow-[inset_0_0_36px_rgba(0,0,0,0.65)]">
-            <div
-              className="pointer-events-none absolute inset-0 z-[11] shadow-[inset_0_0_56px_rgba(0,0,0,0.38)]"
-              aria-hidden
-            />
-            <header className="flex shrink-0 items-center justify-between gap-3 border-b-4 border-[#7eb6ea] px-3 py-2.5 sm:px-4">
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="size-2.5 shrink-0 bg-[#f0c14a]" aria-hidden />
-                <h2
-                  id="box-pc-title"
-                  className="truncate text-[0.6875rem] text-[#e8f4ff] retro sm:text-sm"
-                >
-                  PC
-                </h2>
-                <span className="border border-[#e8f4ff] px-1.5 text-[0.5rem] text-[#e8f4ff] retro">
-                  {boxIds.length}
+          <Button
+            type="button"
+            v3Tone="cream"
+            size="sm"
+            onClick={onClose}
+            aria-label="Desligar PC"
+          >
+            <Power className="size-4" aria-hidden="true" />
+            <span>FECHAR</span>
+          </Button>
+        </header>
+
+        {/* Corpo 2 colunas: BOX (5x6) + PESQUISAR (3 colunas) */}
+        <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.25fr)]">
+          {/* Coluna Esquerda: BOX (01..30 paginada) */}
+          <section
+            data-drop="box"
+            className={`flex min-h-0 flex-col border-b-4 border-v3-ink bg-v3-night p-4 md:border-r-4 md:border-b-0 ${
+              dragOver === 'box' ? 'ring-2 ring-v3-gold ring-inset' : ''
+            }`}
+          >
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h3 className="v3-title-panel text-[1.0625rem] text-v3-cream">BOX</h3>
+                {totalBoxes > 1 && (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playRetroSelectSound();
+                        setBoxPage((p) => (p <= 0 ? totalBoxes - 1 : p - 1));
+                      }}
+                      aria-label="Box anterior"
+                      className="inline-flex size-7 cursor-pointer items-center justify-center rounded-none border-2 border-v3-cream/40 bg-v3-night-2 text-v3-cream hover:border-v3-gold"
+                    >
+                      <ChevronLeft className="size-3.5" />
+                    </button>
+                    <span className="v3-font-mono px-1 text-[0.75rem] tabular-nums text-v3-gold">
+                      {safeBoxPage + 1}/{totalBoxes}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playRetroSelectSound();
+                        setBoxPage((p) => (p >= totalBoxes - 1 ? 0 : p + 1));
+                      }}
+                      aria-label="Próxima box"
+                      className="inline-flex size-7 cursor-pointer items-center justify-center rounded-none border-2 border-v3-cream/40 bg-v3-night-2 text-v3-cream hover:border-v3-gold"
+                    >
+                      <ChevronRight className="size-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+              <p className="v3-caption text-[0.75rem] text-v3-cream/75">
+                Arraste para tirar
+              </p>
+            </div>
+
+            {owned.length === 0 && (
+              <div className="mb-3 flex items-center justify-between gap-3 rounded-none border-2 border-v3-ink bg-v3-cream px-3.5 py-2.5 text-v3-ink">
+                <p className="v3-caption text-[0.8125rem]">
+                  A box está vazia. Arraste um Pokémon da pesquisa para guardar.
+                </p>
+                <span aria-hidden="true" className="text-[0.875rem] text-v3-ink">
+                  ▶
                 </span>
               </div>
-            </header>
+            )}
 
-            <div className="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:grid-cols-2 md:grid-rows-1">
-              <section
-                data-drop="box"
-                className={`flex min-h-0 min-w-0 flex-col border-b-4 border-[#7eb6ea] bg-card text-foreground md:border-b-0 md:border-r-4 ${
-                  dragOver === 'box' ? 'ring-2 ring-[#7eb6ea] ring-inset' : ''
-                }`}
-              >
-                <div className="flex shrink-0 items-baseline justify-between gap-2 border-b border-foreground/20 px-3 py-2">
-                  <h3 className="text-[0.625rem] retro">Box</h3>
-                  <p className="text-[0.5rem] text-muted-foreground retro">
-                    Arraste para tirar
-                  </p>
-                </div>
-                <div className="min-h-0 flex-1 overflow-y-auto bg-[linear-gradient(rgba(126,182,234,0.18)_1px,transparent_1px),linear-gradient(90deg,rgba(126,182,234,0.18)_1px,transparent_1px)] bg-size-[20px_20px] p-2">
-                  {owned.length === 0 ? (
-                    <p className="px-2 py-8 text-center text-[0.625rem] leading-relaxed text-muted-foreground retro">
-                      A box está vazia. Arraste um Pokémon da pesquisa para
-                      guardar.
-                    </p>
-                  ) : (
-                    <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
-                      {owned.map((pokemon) => (
-                        <PokemonSlot
-                          key={pokemon.id}
-                          pokemon={pokemon}
-                          actionLabel={`Tirar ${pokemon.name} da box`}
-                          lifting={
-                            drag?.id === pokemon.id && drag.from === 'box'
-                          }
-                          onClick={() => void toggle(pokemon.id)}
-                          onPointerDown={(event) =>
-                            pressSlot(event, pokemon, 'box')
-                          }
-                          ignoreDragClick={ignoreDragClick}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </section>
+            <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
+              <div className="grid grid-cols-5 gap-2">
+                {Array.from({ length: BOX_SLOTS_PER_PAGE }, (_, index) => {
+                  const slotNumber = boxOffset + index + 1;
+                  const pokemon = owned[boxOffset + index] ?? null;
 
-              <section
-                data-drop="search"
-                className={`flex min-h-0 min-w-0 flex-col bg-card text-foreground ${
-                  dragOver === 'search'
-                    ? 'ring-2 ring-[#7eb6ea] ring-inset'
-                    : ''
-                }`}
-              >
-                <div className="flex shrink-0 items-baseline justify-between gap-2 border-b border-foreground/20 px-3 py-2">
-                  <h3 className="text-[0.625rem] retro">Pesquisar</h3>
-                  <p className="text-[0.5rem] text-muted-foreground retro">
-                    Arraste para guardar
-                  </p>
-                </div>
-                <div
-                  ref={listRef}
-                  onScroll={loadMore}
-                  className="min-h-0 flex-1 overflow-y-auto"
-                >
-                  <div className="px-3 pt-2 pb-2">
-                    <div className="relative">
-                      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                      <input
-                        type="text"
-                        value={query}
-                        onChange={(event) => setQuery(event.target.value)}
-                        placeholder="Nome, número ou tipo"
-                        autoFocus
-                        className="w-full border-2 border-foreground bg-background py-2 pr-16 pl-8 text-[0.625rem] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-foreground retro"
-                      />
-                      {query ? (
-                        <button
-                          type="button"
-                          onClick={() => setQuery('')}
-                          className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-[0.5rem] text-muted-foreground retro hover:text-foreground"
-                        >
-                          Limpar
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-2 px-3">
-                    <div className="flex flex-wrap items-center gap-1.5 text-[0.5rem] sm:text-[0.5625rem] retro">
-                      <span className="shrink-0 text-muted-foreground">
-                        Tipo
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playRetroSelectSound();
-                          setSelectedType(null);
-                        }}
-                        className={`shrink-0 cursor-pointer border-2 px-2 py-1 uppercase ${
-                          selectedType === null
-                            ? 'border-foreground bg-foreground font-bold text-background'
-                            : 'border-border bg-background text-muted-foreground hover:text-foreground'
-                        }`}
+                  if (!pokemon) {
+                    return (
+                      <div
+                        key={`box-empty-${slotNumber}`}
+                        className="flex aspect-square items-center justify-center rounded-none border-2 border-dashed border-v3-cream/20 bg-v3-night-2/50"
                       >
-                        Todos
-                      </button>
-                      {Object.entries(TYPE_COLORS).map(([typeKey, cfg]) => (
-                        <button
-                          key={typeKey}
-                          type="button"
-                          onClick={() => {
-                            playRetroSelectSound();
-                            setSelectedType(
-                              selectedType === typeKey ? null : typeKey,
-                            );
-                          }}
-                          className={`shrink-0 cursor-pointer border-2 px-2 py-1 uppercase ${
-                            selectedType === typeKey
-                              ? `${cfg.bg} ${cfg.text} ${cfg.border} font-bold`
-                              : 'border-border bg-background text-muted-foreground hover:text-foreground'
-                          }`}
-                        >
-                          {cfg.label}
-                        </button>
-                      ))}
-                    </div>
-                    <RegionFilter selected={regions} onChange={setRegions} />
-                  </div>
-                  <div className="p-2">
-                    {filtered.length === 0 ? (
-                      <p className="px-2 py-8 text-center text-[0.625rem] text-muted-foreground retro">
-                        Nenhum Pokémon encontrado.
-                      </p>
-                    ) : (
-                      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-                        {shown.map((pokemon) => {
-                          const stored = ownedSet.has(pokemon.id);
-                          return (
-                            <PokemonSlot
-                              key={pokemon.id}
-                              pokemon={pokemon}
-                              stored={stored}
-                              actionLabel={
-                                stored
-                                  ? `Tirar ${pokemon.name} da box`
-                                  : `Guardar ${pokemon.name} na box`
-                              }
-                              lifting={
-                                drag?.id === pokemon.id &&
-                                drag.from === 'search'
-                              }
-                              onClick={() => void toggle(pokemon.id)}
-                              onPointerDown={(event) =>
-                                pressSlot(event, pokemon, 'search')
-                              }
-                              ignoreDragClick={ignoreDragClick}
-                            />
-                          );
-                        })}
+                        <span className="v3-font-mono text-[0.75rem] tabular-nums text-v3-cream/45">
+                          {String(slotNumber).padStart(2, '0')}
+                        </span>
                       </div>
-                    )}
-                  </div>
-                </div>
-              </section>
-            </div>
-          </div>
+                    );
+                  }
 
-          <div
-            className="mt-2 flex shrink-0 justify-center gap-1 px-1"
-            aria-hidden
+                  const lifting = drag?.id === pokemon.id && drag.from === 'box';
+
+                  return (
+                    <button
+                      key={pokemon.id}
+                      type="button"
+                      onPointerDown={(event) => pressSlot(event, pokemon, 'box')}
+                      onClick={() => {
+                        if (ignoreDragClick()) return;
+                        toggle(pokemon.id);
+                      }}
+                      title={`Tirar ${pokemon.name} da box`}
+                      aria-label={`Tirar ${pokemon.name} da box`}
+                      className={`relative flex aspect-square cursor-grab touch-none flex-col items-center justify-center rounded-none border-2 border-v3-ink bg-v3-cream p-1 text-v3-ink select-none hover:bg-v3-cream-2 active:cursor-grabbing ${
+                        lifting ? 'opacity-40' : ''
+                      }`}
+                    >
+                      <span className="v3-font-mono absolute top-0.5 left-1 text-[0.75rem] leading-none text-v3-ink-2">
+                        {String(slotNumber).padStart(2, '0')}
+                      </span>
+                      <Image
+                        src={pokemon.sprite}
+                        alt=""
+                        width={48}
+                        height={48}
+                        unoptimized
+                        loading="lazy"
+                        draggable={false}
+                        className="pointer-events-none pixelated size-10 object-contain sm:size-12"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* Coluna Direita: PESQUISAR */}
+          <section
+            data-drop="search"
+            className={`flex min-h-0 flex-col bg-v3-night-2 p-4 ${
+              dragOver === 'search' ? 'ring-2 ring-v3-gold ring-inset' : ''
+            }`}
           >
-            {Array.from({ length: 8 }, (_, index) => (
-              <span key={index} className="size-1.5 bg-[#141b28]" />
-            ))}
-          </div>
+            <div className="mb-3 flex items-baseline justify-between gap-2">
+              <h3 className="v3-title-panel text-[1.0625rem] text-v3-cream">
+                PESQUISAR
+              </h3>
+              <p className="v3-caption text-[0.75rem] text-v3-cream/75">
+                Arraste para guardar
+              </p>
+            </div>
+
+            <div
+              ref={listRef}
+              onScroll={loadMore}
+              className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1"
+            >
+              {/* Campo BUSCAR */}
+              <div>
+                <label className="v3-font-pixel mb-1 block text-[0.75rem] font-bold tracking-[0.1em] uppercase text-v3-gold">
+                  BUSCAR
+                </label>
+                <div className="relative flex items-center">
+                  <Search
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-3 size-4 text-v3-cream/60"
+                  />
+                  <input
+                    type="text"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Nome, número ou tipo"
+                    autoFocus
+                    className="v3-font-mono h-10 w-full rounded-none border-2 border-v3-cream/50 bg-v3-night pr-16 pl-9 text-[0.875rem] text-v3-cream placeholder:text-v3-cream/50 outline-none focus-visible:border-v3-gold"
+                  />
+                  {query ? (
+                    <button
+                      type="button"
+                      onClick={() => setQuery('')}
+                      className="v3-font-pixel absolute right-2.5 cursor-pointer text-[0.75rem] font-bold uppercase text-v3-cream/75 hover:text-v3-gold"
+                    >
+                      LIMPAR
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Filtros de TIPO */}
+              <div>
+                <p className="v3-font-pixel mb-1.5 text-[0.75rem] font-bold tracking-[0.08em] uppercase text-v3-cream/80">
+                  TIPO
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playRetroSelectSound();
+                      setSelectedType(null);
+                    }}
+                    className={`v3-font-pixel cursor-pointer rounded-none border-2 px-2.5 py-1 text-[0.75rem] font-bold uppercase transition-colors ${
+                      selectedType === null
+                        ? 'border-v3-ink bg-v3-gold text-v3-ink'
+                        : 'border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream'
+                    }`}
+                  >
+                    TODOS
+                  </button>
+                  {Object.entries(TYPE_COLORS).map(([typeKey, cfg]) => (
+                    <button
+                      key={typeKey}
+                      type="button"
+                      onClick={() => {
+                        playRetroSelectSound();
+                        setSelectedType(
+                          selectedType === typeKey ? null : typeKey,
+                        );
+                      }}
+                      className={`v3-font-pixel cursor-pointer rounded-none border-2 px-2 py-1 text-[0.75rem] font-bold uppercase transition-colors ${
+                        selectedType === typeKey
+                          ? `${cfg.bg} ${cfg.text} border-v3-ink`
+                          : 'border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream'
+                      }`}
+                    >
+                      {cfg.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Filtros de REGIÃO */}
+              <RegionFilter
+                selected={regions}
+                onChange={setRegions}
+                surface="night"
+              />
+
+              {/* Grade 3 colunas de resultados */}
+              {filtered.length === 0 ? (
+                <p className="v3-body py-10 text-center text-v3-cream/75">
+                  Nenhum Pokémon encontrado.
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {shown.map((pokemon) => {
+                    const stored = ownedSet.has(pokemon.id);
+                    const lifting =
+                      drag?.id === pokemon.id && drag.from === 'search';
+
+                    return (
+                      <button
+                        key={pokemon.id}
+                        type="button"
+                        onPointerDown={(event) =>
+                          pressSlot(event, pokemon, 'search')
+                        }
+                        onClick={() => {
+                          if (ignoreDragClick()) return;
+                          toggle(pokemon.id);
+                        }}
+                        aria-label={
+                          stored
+                            ? `Tirar ${pokemon.name} da box`
+                            : `Guardar ${pokemon.name} na box`
+                        }
+                        className={`relative flex cursor-grab touch-none flex-col items-center gap-1.5 rounded-none border-2 p-2.5 text-v3-ink select-none transition-colors active:cursor-grabbing ${
+                          stored
+                            ? 'border-v3-blue bg-v3-blue-soft/95 hover:bg-v3-blue-soft'
+                            : 'border-v3-ink bg-v3-cream hover:bg-white'
+                        } ${lifting ? 'opacity-40' : ''}`}
+                      >
+                        <div className="flex w-full items-center justify-between gap-1">
+                          <span className="v3-font-mono text-[0.75rem] font-semibold text-v3-ink-2">
+                            #{String(pokemon.id).padStart(3, '0')}
+                          </span>
+                          {stored && (
+                            <span className="v3-font-pixel rounded-none border border-v3-ink bg-v3-blue px-1.5 py-0.5 text-[0.75rem] font-bold uppercase text-white">
+                              NA BOX
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex size-14 items-center justify-center">
+                          <Image
+                            src={pokemon.sprite}
+                            alt=""
+                            width={56}
+                            height={56}
+                            unoptimized
+                            loading="lazy"
+                            draggable={false}
+                            className="pointer-events-none pixelated size-14 object-contain"
+                          />
+                        </div>
+
+                        <span className="v3-font-pixel w-full truncate text-center text-[0.9375rem] font-bold capitalize text-v3-ink">
+                          {pokemon.name}
+                        </span>
+
+                        <div className="flex flex-wrap justify-center gap-1">
+                          {pokemon.types.map((type) => (
+                            <TypeChip key={type} type={type} />
+                          ))}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
         </div>
-        <div
-          className="mx-auto hidden h-3 w-20 shrink-0 border-x-4 border-[#4a5c74] bg-[#2a3548] sm:block"
-          aria-hidden
-        />
-        <div
-          className="mx-auto hidden h-3 w-40 shrink-0 border-x-4 border-b-4 border-[#4a5c74] bg-[#2a3548] sm:block"
-          aria-hidden
-        />
       </div>
+
       {drag
         ? createPortal(
             <div
               ref={ghostRef}
-              className="pointer-events-none fixed z-[80] flex w-24 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 border-2 border-foreground bg-background p-1.5 text-foreground shadow-[4px_4px_0_#0c1018]"
+              className="pointer-events-none fixed z-[80] flex w-24 -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-none border-4 border-v3-ink bg-v3-cream p-1.5 text-v3-ink"
               style={{ left: drag.x, top: drag.y }}
             >
               <Image
@@ -462,7 +561,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                 draggable={false}
                 className="pointer-events-none pixelated size-12 object-contain"
               />
-              <span className="w-full truncate text-center text-[0.5rem] capitalize retro">
+              <span className="v3-font-pixel w-full truncate text-center text-[0.75rem] font-bold capitalize">
                 {drag.name}
               </span>
             </div>,
@@ -470,79 +569,5 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
           )
         : null}
     </div>
-  );
-}
-
-function PokemonSlot({
-  pokemon,
-  stored = false,
-  lifting = false,
-  actionLabel,
-  onClick,
-  onPointerDown,
-  ignoreDragClick,
-}: {
-  pokemon: Pokemon;
-  stored?: boolean;
-  lifting?: boolean;
-  actionLabel: string;
-  onClick: () => void;
-  onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => void;
-  ignoreDragClick: () => boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onPointerDown={onPointerDown}
-      onClick={() => {
-        if (ignoreDragClick()) return;
-        onClick();
-      }}
-      aria-label={actionLabel}
-      className={`relative flex cursor-grab touch-none flex-col items-center gap-1 border-2 bg-background p-1.5 text-foreground select-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-foreground active:cursor-grabbing ${
-        stored ? 'border-foreground' : 'border-foreground/35'
-      } ${lifting ? 'opacity-40' : ''}`}
-    >
-      {stored ? (
-        <span className="absolute top-1 right-1 bg-foreground px-1 text-[0.4375rem] text-background retro">
-          Na box
-        </span>
-      ) : null}
-      <span className="w-full text-left text-[0.4375rem] text-muted-foreground retro">
-        #{String(pokemon.id).padStart(3, '0')}
-      </span>
-      <span className="flex size-12 items-center justify-center sm:size-14">
-        <Image
-          src={pokemon.sprite}
-          alt=""
-          width={56}
-          height={56}
-          unoptimized
-          loading="lazy"
-          draggable={false}
-          className="pointer-events-none pixelated size-full object-contain"
-        />
-      </span>
-      <span className="w-full truncate text-center text-[0.5rem] capitalize retro sm:text-[0.5625rem]">
-        {pokemon.name}
-      </span>
-      <span className="flex w-full flex-wrap justify-center gap-1">
-        {pokemon.types.map((type) => {
-          const info = TYPE_COLORS[type] ?? {
-            bg: 'bg-zinc-600',
-            text: 'text-white',
-            label: type,
-          };
-          return (
-            <span
-              key={type}
-              className={`inline-block px-1 pt-1 pb-1.5 text-[0.4375rem] leading-none uppercase retro sm:text-[0.5rem] ${info.bg} ${info.text}`}
-            >
-              {info.label}
-            </span>
-          );
-        })}
-      </span>
-    </button>
   );
 }

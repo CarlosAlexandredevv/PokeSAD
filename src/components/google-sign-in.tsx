@@ -10,11 +10,14 @@ export function GoogleSignIn() {
   const [busy, setBusy] = useState(false);
 
   return (
-    <div className="flex flex-col items-center gap-4 w-full">
+    <div className="flex w-full flex-col items-center gap-3">
       <Button
         type="button"
+        v3Tone="gold"
+        size="lg"
+        cursor
         disabled={busy}
-        className="h-auto min-h-11 w-full max-w-xs whitespace-normal py-5 text-xs flex items-center justify-center gap-3 cursor-pointer"
+        className="w-full py-3.5 text-[0.9375rem] sm:text-[1rem]"
         onClick={() => {
           setBusy(true);
           setError(null);
@@ -31,17 +34,24 @@ export function GoogleSignIn() {
             });
         }}
       >
-        <Image
-          src="/google-8bit.svg"
-          alt="Google logo"
-          width={24}
-          height={24}
-          aria-hidden
-          className="size-6 pixelated"
-        />
-        {busy ? "Entrando..." : "Entrar com Google"}
+        <span className="inline-flex size-6 shrink-0 items-center justify-center border-2 border-v3-ink bg-v3-ink p-0.5">
+          <Image
+            src="/google-8bit.svg"
+            alt=""
+            width={16}
+            height={16}
+            aria-hidden
+            className="pixelated size-4"
+          />
+        </span>
+        <span>{busy ? "ENTRANDO..." : "ENTRAR COM GOOGLE"}</span>
       </Button>
-      {error ? <p className="text-xs text-destructive text-center">{error}</p> : null}
+
+      {error ? (
+        <p role="alert" className="v3-caption text-center font-semibold text-v3-red">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Mono, Pixelify_Sans, Press_Start_2P } from "next/font/google";
 import { RetroToastProvider } from "@/components/ui/retro-toast";
 import { ThemeProvider } from "@/components/theme-provider";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -9,14 +9,22 @@ import { ACCESSIBILITY_INIT_SCRIPT } from "@/lib/accessibility";
 import { VLibrasWidget } from "@/components/vlibras-widget";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const pressStart2P = Press_Start_2P({
+  weight: "400",
   subsets: ["latin"],
+  variable: "--font-press-start",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const pixelifySans = Pixelify_Sans({
+  weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
+  variable: "--font-pixelify",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+  variable: "--font-ibm-mono",
 });
 
 export const metadata: Metadata = {
@@ -34,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-dvh overflow-hidden antialiased`}
+      className={`${pressStart2P.variable} ${pixelifySans.variable} ${ibmPlexMono.variable} dark h-dvh overflow-hidden antialiased`}
       suppressHydrationWarning
     >
       <head>
