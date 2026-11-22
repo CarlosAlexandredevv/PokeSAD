@@ -6,6 +6,23 @@ import { Button as ShadcnButton } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { playRetroSelectSound } from "@/features/audio/sound-effects";
 
+export type V3ButtonTone = "cream" | "gold" | "blue" | "red" | "green" | "night";
+
+const V3_TONE_CLASSES: Record<V3ButtonTone, string> = {
+  cream:
+    "bg-v3-cream text-v3-ink v3-bevel-cream hover:bg-v3-cream-2",
+  gold:
+    "bg-v3-gold text-v3-ink v3-bevel-gold hover:brightness-105",
+  blue:
+    "bg-v3-blue text-white v3-bevel-blue hover:brightness-110",
+  red:
+    "bg-v3-red text-white v3-bevel-red hover:brightness-110",
+  green:
+    "bg-v3-green text-white v3-bevel-green hover:brightness-110",
+  night:
+    "bg-v3-night-2 text-v3-cream v3-bevel-night hover:bg-v3-night",
+};
+
 export const buttonVariants = cva("", {
   variants: {
     font: {
@@ -38,6 +55,10 @@ export interface BitButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   ref?: Ref<HTMLButtonElement>;
+  /** Ativa o estilo estrutural 8-bit v3 (moldura 4px, bisel interno e Pixelify Sans). */
+  v3Tone?: V3ButtonTone;
+  /** Exibe o cursor ▶ antes do conteúdo no modo v3. */
+  cursor?: boolean;
 }
 
 interface ButtonDecorationsProps {
@@ -100,15 +121,40 @@ function Button({
   font,
   size,
   variant,
+  v3Tone,
+  cursor = false,
   onClick,
   ...props
 }: BitButtonProps) {
-  const decorations = <ButtonDecorations size={size} variant={variant} />;
-
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     playRetroSelectSound();
     onClick?.(e);
   };
+
+  if (v3Tone) {
+    return (
+      <button
+        type="button"
+        data-slot="v3-button"
+        data-tone={v3Tone}
+        onClick={handleClick}
+        className={cn(
+          "v3-font-pixel inline-flex cursor-pointer items-center justify-center gap-2 rounded-none border-4 border-v3-ink px-4 py-2 text-[0.9375rem] font-bold tracking-[0.08em] uppercase transition-transform active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50",
+          size === "sm" && "px-3 py-1.5 text-[0.8125rem]",
+          size === "lg" && "px-5 py-3 text-[1rem]",
+          size === "icon" && "size-10 p-0",
+          V3_TONE_CLASSES[v3Tone],
+          className,
+        )}
+        {...props}
+      >
+        {cursor && <span aria-hidden="true">▶</span>}
+        {children}
+      </button>
+    );
+  }
+
+  const decorations = <ButtonDecorations size={size} variant={variant} />;
 
   return (
     <ShadcnButton
@@ -130,4 +176,3 @@ function Button({
 }
 
 export { Button };
-
