@@ -136,7 +136,7 @@ export function MobileGuidedBuilder({
   }, [mode, opponentTeam.length, allyTeam.length]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto p-4 pb-6 text-v3-cream">
+    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto p-[min(1rem,3.5vw)] pb-6 text-v3-cream">
       {/* Cabeçalho */}
       <div className="mb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -206,9 +206,9 @@ export function MobileGuidedBuilder({
             </span>
           }
         >
-          <div className="p-3.5">
+          <div className="p-[min(0.875rem,3vw)]">
             {openTeam && (
-              <p className="v3-font-pixel mb-2 text-[0.75rem] font-bold uppercase text-v3-blue">
+              <p className="v3-font-pixel mb-2 text-[0.75rem] font-bold uppercase text-v3-blue [overflow-wrap:anywhere]">
                 Time aberto: {openTeam.name}
               </p>
             )}
@@ -232,7 +232,7 @@ export function MobileGuidedBuilder({
                     width={48}
                     height={48}
                     unoptimized
-                    className="pixelated size-11 object-contain"
+                    className="pixelated size-[48px] object-contain"
                   />
                   <span className="v3-font-pixel mt-0.5 w-full text-center text-[0.75rem] leading-tight font-bold capitalize [overflow-wrap:anywhere]">
                     {pokemon.name}
@@ -297,7 +297,7 @@ export function MobileGuidedBuilder({
               </span>
             }
           >
-            <div className="p-3.5">
+            <div className="p-[min(0.875rem,3vw)]">
               <div className="mb-3 flex flex-col gap-2">
                 {opponentTeam.length === 0 ? (
                   <div className="rounded-none border-2 border-dashed border-v3-red bg-v3-red-soft/60 p-4 text-center">
@@ -314,16 +314,16 @@ export function MobileGuidedBuilder({
                       key={`${foe.id}-${index}`}
                       className="flex flex-wrap items-center justify-between gap-2 rounded-none border-2 border-v3-red bg-white p-2.5 text-v3-ink"
                     >
-                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <div className="flex min-w-[min(100%,11rem)] flex-1 flex-wrap items-center gap-2">
                         <Image
                           src={foe.sprite}
                           alt=""
                           width={48}
                           height={48}
                           unoptimized
-                          className="pixelated size-12 shrink-0 object-contain"
+                          className="pixelated size-[48px] shrink-0 object-contain"
                         />
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <h3 className="v3-font-pixel text-[0.9375rem] leading-tight font-bold capitalize text-v3-ink [overflow-wrap:anywhere]">
                             {foe.name}
                           </h3>
@@ -425,21 +425,21 @@ export function MobileGuidedBuilder({
         >
           <div
             data-slot="v3-panel"
-            className="flex max-h-[85vh] w-full flex-col rounded-none border-t-4 border-v3-ink bg-v3-cream p-5 text-v3-ink"
+            className="flex max-h-[85dvh] w-full flex-col rounded-none border-t-4 border-v3-ink bg-v3-cream p-[min(1.25rem,4vw)] text-v3-ink"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b-2 border-v3-cream-2 pb-3">
-              <div className="flex items-center gap-3">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-2 border-v3-cream-2 pb-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <Image
                   src={selectedMember.pokemon.sprite}
                   alt=""
                   width={48}
                   height={48}
                   unoptimized
-                  className="pixelated size-12 object-contain"
+                  className="pixelated size-[48px] shrink-0 object-contain"
                 />
-                <div>
-                  <h3 className="v3-font-pixel text-[1.125rem] font-bold capitalize text-v3-ink">
+                <div className="min-w-0">
+                  <h3 className="v3-font-pixel text-[1.125rem] font-bold capitalize text-v3-ink [overflow-wrap:anywhere]">
                     {selectedMember.pokemon.name}
                   </h3>
                   <span className="v3-font-mono text-[0.75rem] text-v3-ink-2">
@@ -453,13 +453,13 @@ export function MobileGuidedBuilder({
                 type="button"
                 onClick={() => setSelectedMember(null)}
                 aria-label="Fechar opções"
-                className="flex size-9 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-white text-v3-ink"
+                className="flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-white text-v3-ink"
               >
-                <X className="size-4" />
+                <X className="size-[18px]" />
               </button>
             </div>
 
-            <div className="flex flex-col gap-2.5 py-4">
+            <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto py-4">
               <button
                 type="button"
                 onClick={() => {
@@ -472,20 +472,20 @@ export function MobileGuidedBuilder({
                   setSelectedMember(null);
                   onOpenSearch(target);
                 }}
-                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-ink bg-white px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
+                className="v3-font-pixel flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-none border-2 border-v3-ink bg-white px-3.5 py-2.5 text-left text-[0.875rem] leading-snug font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
               >
-                <span>Substituir este Pokémon</span>
-                <ChevronRight className="size-4" />
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">Substituir este Pokémon</span>
+                <ChevronRight className="size-[18px] shrink-0" />
               </button>
 
               <button
                 type="button"
                 disabled={selectedMember.index === 0}
                 onClick={() => moveMember(selectedMember.index, "prev", selectedMember.side)}
-                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-ink bg-white px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40"
+                className="v3-font-pixel flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-none border-2 border-v3-ink bg-white px-3.5 py-2.5 text-left text-[0.875rem] leading-snug font-bold uppercase text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <span>Mover para a esquerda</span>
-                <ArrowLeft className="size-4" />
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">Mover para a esquerda</span>
+                <ArrowLeft className="size-[18px] shrink-0" />
               </button>
 
               <button
@@ -495,19 +495,19 @@ export function MobileGuidedBuilder({
                   (selectedMember.side === "ally" ? allyTeam.length : opponentTeam.length) - 1
                 }
                 onClick={() => moveMember(selectedMember.index, "next", selectedMember.side)}
-                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-ink bg-white px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40"
+                className="v3-font-pixel flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-none border-2 border-v3-ink bg-white px-3.5 py-2.5 text-left text-[0.875rem] leading-snug font-bold uppercase text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <span>Mover para a direita</span>
-                <ArrowRight className="size-4" />
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">Mover para a direita</span>
+                <ArrowRight className="size-[18px] shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => removeMember(selectedMember.index, selectedMember.side)}
-                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-red bg-v3-red-soft px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-red"
+                className="v3-font-pixel flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-none border-2 border-v3-red bg-v3-red-soft px-3.5 py-2.5 text-left text-[0.875rem] leading-snug font-bold uppercase text-v3-red"
               >
-                <span>Remover do time</span>
-                <Trash2 className="size-4" />
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">Remover do time</span>
+                <Trash2 className="size-[18px] shrink-0" />
               </button>
             </div>
           </div>
@@ -527,27 +527,27 @@ export function MobileGuidedBuilder({
         >
           <div
             data-slot="v3-panel"
-            className="flex max-h-[85vh] w-full flex-col rounded-none border-t-4 border-v3-ink bg-v3-cream p-5 text-v3-ink"
+            className="flex max-h-[85dvh] w-full flex-col rounded-none border-t-4 border-v3-ink bg-v3-cream p-[min(1.25rem,4vw)] text-v3-ink"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b-2 border-v3-cream-2 pb-3">
-              <div>
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-2 border-v3-cream-2 pb-3">
+              <div className="min-w-0 flex-1">
                 <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-blue">
                   GERENCIAMENTO
                 </span>
-                <h3 className="v3-title-panel text-[1rem] text-v3-ink">Opções do Time</h3>
+                <h3 className="v3-title-panel text-[min(1rem,5.2vw)] text-v3-ink">Opções do Time</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setTeamOptionsOpen(false)}
                 aria-label="Fechar opções do time"
-                className="flex size-9 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-white text-v3-ink"
+                className="flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-white text-v3-ink"
               >
-                <X className="size-4" />
+                <X className="size-[18px]" />
               </button>
             </div>
 
-            <div className="flex flex-col gap-3 overflow-y-auto py-4">
+            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto py-4">
               <button
                 type="button"
                 onClick={() => {
@@ -555,13 +555,13 @@ export function MobileGuidedBuilder({
                   setTeamOptionsOpen(false);
                   onSaveCurrentTeam();
                 }}
-                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-ink bg-white px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
+                className="v3-font-pixel flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-none border-2 border-v3-ink bg-white px-3.5 py-2.5 text-left text-[0.875rem] leading-snug font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
               >
-                <span className="flex items-center gap-2.5">
-                  <Bookmark className="size-4 text-v3-blue" />
-                  <span>Salvar time atual</span>
+                <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <Bookmark className="size-[18px] shrink-0 text-v3-blue" />
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">Salvar time atual</span>
                 </span>
-                <ChevronRight className="size-4" />
+                <ChevronRight className="size-[18px] shrink-0" />
               </button>
 
               <button
@@ -571,16 +571,16 @@ export function MobileGuidedBuilder({
                   setTeamOptionsOpen(false);
                   onOpenSavedTeams();
                 }}
-                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-ink bg-white px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
+                className="v3-font-pixel flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-none border-2 border-v3-ink bg-white px-3.5 py-2.5 text-left text-[0.875rem] leading-snug font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
               >
-                <span className="flex items-center gap-2.5">
-                  <FolderOpen className="size-4 text-v3-gold" />
-                  <span>Meus times salvos</span>
+                <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <FolderOpen className="size-[18px] shrink-0 text-v3-gold" />
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">Meus times salvos</span>
                 </span>
-                <ChevronRight className="size-4" />
+                <ChevronRight className="size-[18px] shrink-0" />
               </button>
 
-              <div className="flex flex-col gap-2.5 rounded-none border-2 border-v3-ink bg-white p-3.5">
+              <div className="flex shrink-0 flex-col gap-2.5 rounded-none border-2 border-v3-ink bg-white p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="v3-font-pixel text-[0.875rem] font-bold uppercase text-v3-ink">
                     Sorteio Aleatório
@@ -642,11 +642,11 @@ export function MobileGuidedBuilder({
                   onAllyTeamChange([]);
                   setTeamOptionsOpen(false);
                 }}
-                className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-between rounded-none border-2 border-v3-red bg-v3-red-soft px-4 py-3 text-[0.875rem] font-bold uppercase text-v3-red disabled:cursor-not-allowed disabled:opacity-40"
+                className="v3-font-pixel flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-none border-2 border-v3-red bg-v3-red-soft px-3.5 py-2.5 text-left text-[0.875rem] leading-snug font-bold uppercase text-v3-red disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <span className="flex items-center gap-2.5">
-                  <Trash2 className="size-4" />
-                  <span>Limpar todo o time</span>
+                <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <Trash2 className="size-[18px] shrink-0" />
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">Limpar todo o time</span>
                 </span>
               </button>
             </div>

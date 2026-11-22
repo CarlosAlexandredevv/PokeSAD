@@ -55,7 +55,7 @@ export function MobileSearchScreen({
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden text-v3-cream">
       {/* Header fixo */}
-      <div className="z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-4 border-v3-ink bg-v3-night px-4 py-3">
+      <div className="z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-4 border-v3-ink bg-v3-night p-[min(0.875rem,3vw)]">
         <Button type="button" v3Tone="cream" size="sm" onClick={onBack}>
           <ArrowLeft className="size-4" aria-hidden="true" />
           <span>VOLTAR</span>

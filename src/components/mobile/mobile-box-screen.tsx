@@ -55,7 +55,7 @@ export function MobileBoxScreen({
       className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto text-v3-cream"
     >
       {/* Header e filtros (rola junto para não travar a tela em 200%) */}
-      <div className="flex shrink-0 flex-col gap-2.5 border-b-4 border-v3-ink bg-v3-night-2 p-4">
+      <div className="flex shrink-0 flex-col gap-2.5 border-b-4 border-v3-ink bg-v3-night-2 p-[min(1rem,3.5vw)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="size-3.5 shrink-0 border-2 border-v3-ink bg-v3-green" aria-hidden="true" />
@@ -133,7 +133,7 @@ export function MobileBoxScreen({
       </div>
 
       {/* Grade da Box */}
-      <div className="flex-1 p-4 pb-6">
+      <div className="flex-1 p-[min(1rem,3.5vw)] pb-6">
         {shown.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-none border-4 border-v3-ink bg-v3-cream p-6 text-center text-v3-ink">
             {viewScope === "box" && boxIds.length === 0 ? (

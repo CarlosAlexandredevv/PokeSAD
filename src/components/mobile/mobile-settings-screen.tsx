@@ -97,7 +97,7 @@ export function MobileSettingsScreen({
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto p-4 pb-6 text-v3-cream">
+    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto p-[min(1rem,3.5vw)] pb-6 text-v3-cream">
       <div className="mb-4">
         <span className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.12em] uppercase text-v3-gold">
           CONFIGURAÇÕES DO SISTEMA
@@ -113,16 +113,16 @@ export function MobileSettingsScreen({
       <div className="flex flex-col gap-4">
         {/* 1. Perfil do Treinador */}
         {trainer && (
-          <V3Panel tone="cream" className="p-4">
+          <V3Panel tone="cream" className="p-[min(1rem,3vw)]">
             <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-blue">
               SEU PERFIL
             </span>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex min-w-0 flex-wrap items-center gap-3">
-                <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-none border-2 border-dashed border-v3-ink-2/50 bg-v3-cream-2/50">
+              <div className="flex min-w-[min(100%,11rem)] flex-1 flex-wrap items-center gap-3">
+                <div className="flex size-[56px] shrink-0 items-center justify-center overflow-hidden rounded-none border-2 border-dashed border-v3-ink-2/50 bg-v3-cream-2/50">
                   <TrainerSprite trainer={trainer} scale={0.7} />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <h3 className="v3-font-pixel text-[1rem] font-bold text-v3-ink [overflow-wrap:anywhere]">
                     {userName}
                   </h3>
@@ -146,7 +146,7 @@ export function MobileSettingsScreen({
         )}
 
         {/* 2. Acessibilidade */}
-        <V3Panel tone="cream" className="flex flex-col gap-3 p-4">
+        <V3Panel tone="cream" className="flex flex-col gap-3 p-[min(1rem,3vw)]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-blue">
               ACESSIBILIDADE
@@ -164,8 +164,8 @@ export function MobileSettingsScreen({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-v3-cream-2 pb-3">
-            <div className="min-w-0 flex-1">
-              <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
+            <div className="min-w-[min(100%,10rem)] flex-1">
+              <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink [overflow-wrap:anywhere]">
                 Alto Contraste
               </p>
               <p className="v3-caption text-[0.75rem] text-v3-ink-2">
@@ -188,8 +188,8 @@ export function MobileSettingsScreen({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-v3-cream-2 pb-3">
-            <div className="min-w-0 flex-1">
-              <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
+            <div className="min-w-[min(100%,10rem)] flex-1">
+              <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink [overflow-wrap:anywhere]">
                 Tamanho do Texto
               </p>
               <p className="v3-caption text-[0.75rem] text-v3-ink-2">
@@ -222,8 +222,8 @@ export function MobileSettingsScreen({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="min-w-0 flex-1">
-              <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
+            <div className="min-w-[min(100%,10rem)] flex-1">
+              <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink [overflow-wrap:anywhere]">
                 Reduzir Estímulos
               </p>
               <p className="v3-caption text-[0.75rem] text-v3-ink-2">
@@ -247,14 +247,14 @@ export function MobileSettingsScreen({
         </V3Panel>
 
         {/* 3. Áudio */}
-        <V3Panel tone="cream" className="flex flex-col gap-3 p-4">
+        <V3Panel tone="cream" className="flex flex-col gap-3 p-[min(1rem,3vw)]">
           <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-blue">
             ÁUDIO &amp; MÚSICA
           </span>
 
           <div className="flex flex-col gap-2 border-b-2 border-v3-cream-2 pb-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
+              <span className="v3-font-pixel min-w-[min(100%,9rem)] flex-1 text-[0.9375rem] font-bold text-v3-ink">
                 Efeitos Sonoros
               </span>
               <button
@@ -291,7 +291,7 @@ export function MobileSettingsScreen({
 
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
+              <span className="v3-font-pixel min-w-[min(100%,9rem)] flex-1 text-[0.9375rem] font-bold text-v3-ink">
                 Música Retrô (BGM)
               </span>
               <button
@@ -328,7 +328,7 @@ export function MobileSettingsScreen({
         </V3Panel>
 
         {/* 4. VLibras */}
-        <V3Panel tone="cream" className="flex flex-wrap items-center gap-3 p-4">
+        <V3Panel tone="cream" className="flex flex-wrap items-center gap-3 p-[min(1rem,3vw)]">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-none border-2 border-v3-ink bg-v3-blue text-white">
             <Accessibility className="size-5" aria-hidden="true" />
           </div>

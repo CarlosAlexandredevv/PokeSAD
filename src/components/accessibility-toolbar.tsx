@@ -43,29 +43,29 @@ export function AccessibilityToolbar() {
       id="accessibility-panel"
       hidden={toolbarCollapsed}
       aria-label="Barra de acessibilidade"
-      className="accessibility-toolbar flex w-full max-w-full shrink-0 flex-wrap items-center justify-between gap-2 border-b-4 border-v3-ink bg-v3-night-2 px-3 py-1.5 text-[0.8125rem] text-v3-cream sm:px-6 select-none"
+      className="accessibility-toolbar flex w-full max-w-full shrink-0 flex-wrap items-center justify-between gap-2 border-b-4 border-v3-ink bg-v3-night-2 px-3 py-1.5 text-[min(0.8125rem,3.8vw)] text-v3-cream sm:px-6 sm:text-[0.8125rem] select-none"
     >
-      <button
-        type="button"
-        data-accessibility-collapse
-        aria-label="Recolher barra de acessibilidade"
-        aria-controls="accessibility-panel"
-        aria-expanded="true"
-        onClick={() => setToolbarCollapsed(true)}
-        className="inline-flex min-h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-cream text-v3-ink hover:bg-v3-cream-2"
-        title="Recolher barra de acessibilidade"
-      >
-        <ChevronUp aria-hidden="true" className="size-4" />
-      </button>
-
       <div className="flex min-w-0 items-center gap-2">
+        <button
+          type="button"
+          data-accessibility-collapse
+          aria-label="Recolher barra de acessibilidade"
+          aria-controls="accessibility-panel"
+          aria-expanded="true"
+          onClick={() => setToolbarCollapsed(true)}
+          className="inline-flex min-h-[36px] min-w-[36px] shrink-0 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-cream text-v3-ink hover:bg-v3-cream-2"
+          title="Recolher barra de acessibilidade"
+        >
+          <ChevronUp aria-hidden="true" className="size-[16px]" />
+        </button>
+
         <span className="size-2 shrink-0 bg-v3-gold hidden sm:inline-block" aria-hidden="true" />
-        <span className="v3-font-pixel min-w-0 text-[0.8125rem] font-bold tracking-[0.08em] uppercase text-v3-gold [overflow-wrap:anywhere]">
+        <span className="v3-font-pixel min-w-0 text-[min(0.8125rem,3.8vw)] font-bold tracking-[0.08em] uppercase text-v3-gold sm:text-[0.8125rem] [overflow-wrap:anywhere]">
           ACESSIBILIDADE
         </span>
       </div>
 
-      <div className="flex max-w-full flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+      <div className="flex max-w-full flex-wrap items-center justify-end gap-[6px] sm:gap-2">
         {/* 1. Alto Contraste */}
         <button
           type="button"
@@ -81,13 +81,13 @@ export function AccessibilityToolbar() {
               : "Ativar alto contraste (fundo preto e texto branco)"
           }
           onClick={() => update({ highContrast: !highContrast })}
-          className={`v3-font-pixel inline-flex min-h-9 max-w-full cursor-pointer items-center gap-1.5 rounded-none border-2 px-2.5 py-1 text-[0.75rem] font-bold uppercase tracking-[0.06em] transition-colors ${
+          className={`v3-font-pixel inline-flex min-h-[36px] max-w-full cursor-pointer items-center gap-[6px] rounded-none border-2 px-[8px] py-[4px] text-[min(0.75rem,3.4vw)] font-bold uppercase tracking-[0.04em] transition-colors sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[0.75rem] sm:tracking-[0.06em] ${
             highContrast
               ? "border-white bg-white text-black"
               : "border-v3-ink bg-v3-cream text-v3-ink hover:bg-v3-cream-2"
           }`}
         >
-          <GovBrContrastIcon className="size-3.5 shrink-0" />
+          <GovBrContrastIcon className="size-[14px] shrink-0" />
           <span className="hidden sm:inline">ALTO CONTRASTE</span>
           <span className="sm:hidden">CONTRASTE</span>
         </button>
@@ -103,7 +103,7 @@ export function AccessibilityToolbar() {
             aria-label="Diminuir tamanho do texto"
             disabled={textScale <= 100}
             onClick={() => update({ textScale: Math.max(100, textScale - 25) })}
-            className="v3-font-pixel min-h-9 cursor-pointer border-r-2 border-v3-ink px-2.5 py-1 text-[0.8125rem] font-bold hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="v3-font-pixel min-h-[36px] cursor-pointer border-r-2 border-v3-ink px-[8px] py-[4px] text-[min(0.8125rem,3.6vw)] font-bold hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40 sm:px-2.5 sm:py-1 sm:text-[0.8125rem]"
             title="Diminuir tamanho do texto (passos de 25%)"
           >
             A−
@@ -111,7 +111,7 @@ export function AccessibilityToolbar() {
           <output
             aria-live="polite"
             aria-label={`Tamanho do texto: ${textScale}%`}
-            className="v3-font-mono min-w-[3.25rem] px-1.5 text-center text-[0.8125rem] font-semibold tabular-nums text-v3-ink"
+            className="v3-font-mono min-w-[44px] px-[6px] text-center text-[min(0.8125rem,3.6vw)] font-semibold tabular-nums text-v3-ink sm:min-w-[3.25rem] sm:px-1.5 sm:text-[0.8125rem]"
           >
             {textScale}%
           </output>
@@ -120,7 +120,7 @@ export function AccessibilityToolbar() {
             aria-label="Aumentar tamanho do texto"
             disabled={textScale >= 200}
             onClick={() => update({ textScale: Math.min(200, textScale + 25) })}
-            className="v3-font-pixel min-h-9 cursor-pointer border-l-2 border-v3-ink px-2.5 py-1 text-[0.8125rem] font-bold hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="v3-font-pixel min-h-[36px] cursor-pointer border-l-2 border-v3-ink px-[8px] py-[4px] text-[min(0.8125rem,3.6vw)] font-bold hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40 sm:px-2.5 sm:py-1 sm:text-[0.8125rem]"
             title="Aumentar tamanho do texto (até 200%)"
           >
             A+
@@ -142,13 +142,13 @@ export function AccessibilityToolbar() {
           aria-describedby="motion-description"
           title="Desativa animações, transições e substitui GIFs animados por sprites estáticos"
           onClick={() => update({ reduceMotion: !reduceMotion })}
-          className={`v3-font-pixel inline-flex min-h-9 max-w-full cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-2.5 py-1 text-[0.75rem] font-bold uppercase tracking-[0.06em] transition-colors ${
+          className={`v3-font-pixel inline-flex min-h-[36px] max-w-full cursor-pointer items-center gap-[6px] rounded-none border-2 border-v3-ink px-[8px] py-[4px] text-[min(0.75rem,3.4vw)] font-bold uppercase tracking-[0.04em] transition-colors sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[0.75rem] sm:tracking-[0.06em] ${
             motionReduced
               ? "bg-v3-green text-white"
               : "bg-v3-cream text-v3-ink hover:bg-v3-cream-2"
           }`}
         >
-          <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
+          <Sparkles className="size-[14px] shrink-0" aria-hidden="true" />
           <span className="hidden sm:inline">
             {motionReduced ? "ESTÍMULOS: OFF" : "REDUZIR ESTÍMULOS"}
           </span>
@@ -164,9 +164,9 @@ export function AccessibilityToolbar() {
             aria-label="Restaurar padrões originais de acessibilidade"
             title="Restaurar escala para 100%, animações ativas e alto contraste desativado"
             onClick={reset}
-            className="v3-font-pixel inline-flex min-h-9 max-w-full cursor-pointer items-center gap-1 rounded-none border-2 border-v3-ink bg-v3-gold px-2.5 py-1 text-[0.75rem] font-bold uppercase tracking-[0.06em] text-v3-ink hover:brightness-105"
+            className="v3-font-pixel inline-flex min-h-[36px] max-w-full cursor-pointer items-center justify-center gap-[4px] rounded-none border-2 border-v3-ink bg-v3-gold px-[8px] py-[4px] text-[min(0.75rem,3.4vw)] font-bold uppercase tracking-[0.04em] text-v3-ink hover:brightness-105 sm:gap-1 sm:px-2.5 sm:py-1 sm:text-[0.75rem] sm:tracking-[0.06em]"
           >
-            <RotateCcw className="size-3 shrink-0" aria-hidden="true" />
+            <RotateCcw className="size-[13px] shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">RESTAURAR</span>
           </button>
         )}

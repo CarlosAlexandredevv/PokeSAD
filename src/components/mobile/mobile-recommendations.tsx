@@ -106,11 +106,11 @@ export function MobileRecommendations({
   const isTeamFull = allyTeam.length >= 6;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden text-v3-cream">
-      {/* Header fixo */}
-      <div className="z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-4 border-v3-ink bg-v3-night px-4 py-3">
+    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto text-v3-cream">
+      {/* Barra de ações (rola junto com o conteúdo para preservar altura útil em 200%) */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-4 border-v3-ink bg-v3-night p-[min(0.875rem,3vw)]">
         <Button type="button" v3Tone="cream" size="sm" onClick={onBack}>
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <ArrowLeft className="size-[16px] shrink-0" aria-hidden="true" />
           <span>EDITAR</span>
         </Button>
 
@@ -122,7 +122,7 @@ export function MobileRecommendations({
             onClick={() => setShowWeightsDrawer(true)}
             aria-label="Ajustar critérios e pesos"
           >
-            <SlidersHorizontal className="size-4" aria-hidden="true" />
+            <SlidersHorizontal className="size-[16px] shrink-0" aria-hidden="true" />
             <span>PESOS</span>
           </Button>
 
@@ -133,13 +133,13 @@ export function MobileRecommendations({
             onClick={onShare}
             aria-label="Compartilhar análise"
           >
-            <Share2 className="size-4" aria-hidden="true" />
+            <Share2 className="size-[16px] shrink-0" aria-hidden="true" />
           </Button>
         </div>
       </div>
 
       {/* Conteúdo */}
-      <div className="min-h-0 flex-1 overflow-x-clip overflow-y-auto p-4 pb-6">
+      <div className="flex-1 p-[min(1rem,3.5vw)] pb-6">
         <div className="mb-4">
           <span className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.12em] uppercase text-v3-gold">
             PASSO 2 · DECISÃO
@@ -180,12 +180,12 @@ export function MobileRecommendations({
               <article
                 data-slot="ranking-card"
                 data-rank={1}
-                className="flex flex-col gap-3 rounded-none border-4 border-v3-gold bg-v3-cream p-4 text-v3-ink ring-4 ring-v3-ink"
+                className="flex flex-col gap-3 rounded-none border-4 border-v3-gold bg-v3-cream p-[min(1rem,3vw)] text-v3-ink ring-4 ring-v3-ink"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
                     data-slot="rank-badge"
-                    className="v3-font-pixel rounded-none border-2 border-v3-ink bg-v3-gold px-2.5 py-0.5 text-[0.875rem] font-bold uppercase text-v3-ink"
+                    className="v3-font-pixel rounded-none border-2 border-v3-ink bg-v3-gold px-2.5 py-0.5 text-[0.875rem] font-bold uppercase text-v3-ink [overflow-wrap:anywhere]"
                   >
                     #1 MELHOR ESCOLHA
                   </span>
@@ -195,16 +195,16 @@ export function MobileRecommendations({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <div className="flex min-w-[min(100%,11rem)] flex-1 flex-wrap items-center gap-2.5">
                     <Image
                       src={bestChoice.pokemon.sprite}
                       alt={bestChoice.pokemon.name}
                       width={64}
                       height={64}
                       unoptimized
-                      className="pixelated size-16 shrink-0 object-contain"
+                      className="pixelated size-[56px] shrink-0 object-contain"
                     />
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-[min(100%,7rem)] flex-1">
                       <h2 className="v3-name text-[1.375rem] capitalize text-v3-ink">
                         {bestChoice.pokemon.name}
                       </h2>
@@ -237,16 +237,16 @@ export function MobileRecommendations({
 
                 <CandidateImpactDetails impact={bestChoice.impact} />
 
-                <div className="rounded-none border-2 border-v3-ink bg-white p-3">
-                  <p className="v3-font-pixel mb-1.5 flex items-center gap-1.5 text-[0.8125rem] font-bold uppercase text-v3-green">
-                    <Check className="size-4 shrink-0" aria-hidden="true" />
-                    <span>JUSTIFICATIVAS</span>
+                <div className="rounded-none border-2 border-v3-ink bg-white p-[min(0.75rem,2.5vw)]">
+                  <p className="v3-font-pixel mb-1.5 flex flex-wrap items-center gap-1.5 text-[0.8125rem] font-bold uppercase text-v3-green [overflow-wrap:anywhere]">
+                    <Check className="size-[16px] shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">JUSTIFICATIVAS</span>
                   </p>
                   <ul className="flex flex-col gap-1">
                     {bestChoice.reasons.map((reason, index) => (
-                      <li key={index} className="v3-body flex items-start gap-2 text-[0.875rem] leading-snug text-v3-ink">
-                        <span aria-hidden="true" className="text-v3-green">▸</span>
-                        <span>{reason}</span>
+                      <li key={index} className="v3-body flex items-start gap-2 text-[0.875rem] leading-snug text-v3-ink [overflow-wrap:anywhere]">
+                        <span aria-hidden="true" className="shrink-0 text-v3-green">▸</span>
+                        <span className="min-w-0">{reason}</span>
                       </li>
                     ))}
                   </ul>
@@ -291,7 +291,7 @@ export function MobileRecommendations({
                       key={candidate.pokemon.id}
                       data-slot="ranking-card"
                       data-rank={rankIndex + 2}
-                      className="flex flex-col rounded-none border-4 border-v3-ink bg-v3-cream p-3.5 text-v3-ink v3-bevel-cream"
+                      className="flex flex-col rounded-none border-4 border-v3-ink bg-v3-cream p-[min(0.875rem,3vw)] text-v3-ink v3-bevel-cream"
                     >
                       <div className="flex flex-wrap items-center gap-2.5">
                         <span
@@ -307,7 +307,7 @@ export function MobileRecommendations({
                           width={48}
                           height={48}
                           unoptimized
-                          className="pixelated size-12 shrink-0 object-contain"
+                          className="pixelated size-[48px] shrink-0 object-contain"
                         />
 
                         <div className="min-w-[min(100%,8rem)] flex-1">
@@ -398,31 +398,31 @@ export function MobileRecommendations({
         >
           <div
             data-slot="v3-panel"
-            className="flex max-h-[85vh] w-full flex-col rounded-none border-t-4 border-v3-ink bg-v3-cream p-5 text-v3-ink"
+            className="flex max-h-[85dvh] w-full flex-col rounded-none border-t-4 border-v3-ink bg-v3-cream p-[min(1.25rem,4vw)] text-v3-ink"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b-2 border-v3-cream-2 pb-3">
-              <div>
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-2 border-v3-cream-2 pb-3">
+              <div className="min-w-0 flex-1">
                 <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-blue">
                   CALIBRAGEM DO MOTOR SAD
                 </span>
-                <h3 className="v3-title-panel text-[1rem] text-v3-ink">
+                <h3 className="v3-title-panel text-[min(1rem,5.2vw)] text-v3-ink">
                   Critérios da Análise
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowWeightsDrawer(false)}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-white text-v3-ink"
+                className="flex size-[40px] shrink-0 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-white text-v3-ink"
                 aria-label="Fechar critérios"
               >
-                <X className="size-4" />
+                <X className="size-[18px]" />
               </button>
             </div>
 
-            <div className="flex flex-1 flex-col gap-3 overflow-y-auto py-4">
-              <label className="flex flex-col gap-1.5 rounded-none border-2 border-v3-ink bg-white p-3">
-                <div className="flex items-center justify-between">
+            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto py-4">
+              <label className="flex shrink-0 flex-col gap-1.5 rounded-none border-2 border-v3-ink bg-white p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="v3-font-pixel text-[0.875rem] font-bold uppercase text-v3-red">
                     Ataque
                   </span>
@@ -441,8 +441,8 @@ export function MobileRecommendations({
                 />
               </label>
 
-              <label className="flex flex-col gap-1.5 rounded-none border-2 border-v3-ink bg-white p-3">
-                <div className="flex items-center justify-between">
+              <label className="flex shrink-0 flex-col gap-1.5 rounded-none border-2 border-v3-ink bg-white p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="v3-font-pixel text-[0.875rem] font-bold uppercase text-v3-blue">
                     Defesa
                   </span>
@@ -461,8 +461,8 @@ export function MobileRecommendations({
                 />
               </label>
 
-              <label className="flex flex-col gap-1.5 rounded-none border-2 border-v3-ink bg-white p-3">
-                <div className="flex items-center justify-between">
+              <label className="flex shrink-0 flex-col gap-1.5 rounded-none border-2 border-v3-ink bg-white p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="v3-font-pixel text-[0.875rem] font-bold uppercase text-v3-green">
                     Atributos Base (BST)
                   </span>
@@ -481,10 +481,10 @@ export function MobileRecommendations({
                 />
               </label>
 
-              <label className="flex cursor-pointer items-center justify-between rounded-none border-2 border-v3-ink bg-white p-3">
-                <div className="flex items-center gap-2">
-                  <Archive className="size-4 text-v3-blue" />
-                  <div>
+              <label className="flex shrink-0 cursor-pointer flex-wrap items-center justify-between gap-2 rounded-none border-2 border-v3-ink bg-white p-3">
+                <div className="flex min-w-[min(100%,10rem)] flex-1 items-center gap-2">
+                  <Archive className="size-[18px] shrink-0 text-v3-blue" />
+                  <div className="min-w-0">
                     <span className="v3-font-pixel block text-[0.875rem] font-bold uppercase text-v3-ink">
                       Só da minha Box
                     </span>
@@ -497,11 +497,11 @@ export function MobileRecommendations({
                   type="checkbox"
                   checked={useBox}
                   onChange={toggleUseBox}
-                  className="size-5 cursor-pointer accent-v3-blue"
+                  className="size-5 shrink-0 cursor-pointer accent-v3-blue"
                 />
               </label>
 
-              <div className="rounded-none border-2 border-v3-ink bg-white p-3">
+              <div className="shrink-0 rounded-none border-2 border-v3-ink bg-white p-3">
                 <RegionFilter selected={regions} onChange={onRegionsChange} surface="cream" />
               </div>
             </div>
@@ -511,7 +511,7 @@ export function MobileRecommendations({
               v3Tone="gold"
               size="lg"
               onClick={() => setShowWeightsDrawer(false)}
-              className="w-full"
+              className="w-full shrink-0"
             >
               APLICAR E VER RESULTADO
             </Button>
