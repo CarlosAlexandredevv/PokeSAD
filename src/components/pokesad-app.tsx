@@ -2,24 +2,24 @@
 
 import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
 import { useModalFocus } from "@/hooks/use-modal-focus";
-import Image from "@/components/accessible-image";
-import { DancingPokemon } from "@/components/dancing-pokemon";
+import { DANCING_POKEMON, DancingPokemon } from "@/components/dancing-pokemon";
 import { GoogleSignIn } from "@/components/google-sign-in";
 import { TrainerPicker } from "@/components/trainer-picker";
 import { TeamBuilderArena } from "@/components/team-builder-arena";
 import { BoxPc } from "@/components/box-pc";
 import { RecommendationView } from "@/components/recommendation-view";
 import { MobilePokeSadApp } from "@/components/mobile/mobile-pokesad-app";
+import { V3TopBar } from "@/components/v3-top-bar";
+import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { getBox } from "@/actions/box/get";
 import { toggleBoxPokemon } from "@/actions/box/toggle";
 import { ArenaSkeleton } from "@/components/loading-skeletons";
-import { Card, CardHeader, CardDescription, CardContent } from "@/components/ui/8bit/card";
-import { Badge } from "@/components/ui/8bit/badge";
 import { authClient } from "@/lib/auth-client";
 import { getTrainer, type TrainerId } from "@/features/trainers/trainers";
 import { type Pokemon, getPokemonById } from "@/features/pokemon/pool";
 import type { RegionId } from "@/features/pokemon/generations";
 import { parseShare, serializeShare, type ShareSliders } from "@/features/share/link";
+import { playRetroHopSound } from "@/features/audio/sound-effects";
 import { useToast } from "@/components/ui/retro-toast";
 import type { OpenTeam, SavedTeam } from "@/features/teams/types";
 
@@ -50,13 +50,86 @@ function analysisQuery(setup: BattleSetup, sliders: ShareSliders, regions: reado
   });
 }
 
-export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
+function PixelPokeball({
+  topColor,
+  className,
+}: {
+  topColor: string;
+  className?: string;
+}) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 16 16"
+      width="64"
+      height="64"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="5" y="1" width="6" height="1" fill="#0a0a1c" />
+      <rect x="3" y="2" width="2" height="1" fill="#0a0a1c" />
+      <rect x="11" y="2" width="2" height="1" fill="#0a0a1c" />
+      <rect x="2" y="3" width="1" height="2" fill="#0a0a1c" />
+      <rect x="13" y="3" width="1" height="2" fill="#0a0a1c" />
+      <rect x="1" y="5" width="1" height="6" fill="#0a0a1c" />
+      <rect x="14" y="5" width="1" height="6" fill="#0a0a1c" />
+      <rect x="2" y="11" width="1" height="2" fill="#0a0a1c" />
+      <rect x="13" y="11" width="1" height="2" fill="#0a0a1c" />
+      <rect x="3" y="13" width="2" height="1" fill="#0a0a1c" />
+      <rect x="11" y="13" width="2" height="1" fill="#0a0a1c" />
+      <rect x="5" y="14" width="6" height="1" fill="#0a0a1c" />
+
+      <rect x="5" y="2" width="6" height="1" fill={topColor} />
+      <rect x="3" y="3" width="10" height="4" fill={topColor} />
+      <rect x="2" y="5" width="12" height="2" fill={topColor} />
+
+      <rect x="2" y="7" width="12" height="2" fill="#0a0a1c" />
+      <rect x="6" y="6" width="4" height="4" fill="#0a0a1c" />
+      <rect x="7" y="7" width="2" height="2" fill="#f4f1e6" />
+
+      <rect x="2" y="9" width="12" height="2" fill="#f4f1e6" />
+      <rect x="3" y="11" width="10" height="2" fill="#e4dfcb" />
+      <rect x="5" y="13" width="6" height="1" fill="#e4dfcb" />
+    </svg>
+  );
+}
+
+const LOGIN_STEPS = [
+  {
+    number: "1",
+    badgeClass: "bg-v3-blue text-white",
+    title: "Monte seu time",
+    description: "Escolha até 6 Pokémon ou puxe da sua box.",
+  },
+  {
+    number: "2",
+    badgeClass: "bg-v3-red text-white",
+    title: "Escolha a equipe inimiga",
+    description: "Defina quem você vai enfrentar.",
+  },
+  {
+    number: "3",
+    badgeClass: "bg-v3-gold text-v3-ink",
+    title: "Receba a recomendação",
+    description: "O sistema ranqueia quem encaixa melhor.",
+  },
+] as const;
+
+export function PokeSadApp({
+  shareQuery,
+  configSlot,
+}: {
+  shareQuery: string;
+  configSlot?: React.ReactNode;
+}) {
   const { data: session, isPending, refetch } = authClient.useSession();
   const toast = useToast();
   const [shared] = useState(() => parseShare(shareQuery, knownPokemon));
   const [activeStep, setActiveStep] = useState<"arena" | "decision">(
     shared.present ? "decision" : "arena",
   );
+  const [mascotIndex, setMascotIndex] = useState(0);
   const [openTeam, setOpenTeam] = useState<OpenTeam | null>(null);
   const [appliedAllyKey, setAppliedAllyKey] = useState(0);
   const [boxIds, setBoxIds] = useState<number[]>([]);
@@ -90,6 +163,12 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
   const warned = useRef(false);
   const trainerId = session?.user.trainer;
   const trainer = trainerId ? getTrainer(trainerId) : undefined;
+  const currentMascot = DANCING_POKEMON[mascotIndex % DANCING_POKEMON.length];
+
+  function cycleMascot() {
+    playRetroHopSound();
+    setMascotIndex((prev) => (prev + 1) % DANCING_POKEMON.length);
+  }
 
   useEffect(() => {
     if (!trainer || warned.current || shared.warnings.length === 0) return;
@@ -169,60 +248,148 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
     setAppliedAllyKey((key) => key + 1);
   }
 
-  if (isPending) {
-    return <ArenaSkeleton />;
+  function handleStepChange(step: "arena" | "decision") {
+    if (step === "arena") {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    setActiveStep(step);
   }
 
-  // Not logged in -> Show Retro Login Screen
+  if (isPending) {
+    return (
+      <div className="flex min-h-full w-full flex-col">
+        <V3TopBar configSlot={configSlot} />
+        <div className="flex-1 px-3 py-4 sm:px-6">
+          <ArenaSkeleton />
+        </div>
+      </div>
+    );
+  }
+
+  // Tela de Login (Página 2 do Design System 8-bit v3)
   if (!session) {
     return (
-      <div className="relative z-10 flex min-h-full w-full min-w-0 flex-col items-center justify-start gap-2 p-2 py-4">
-        <div className="mb-2 shrink-0 sm:mb-3">
-          <DancingPokemon />
+      <div className="relative flex min-h-full w-full min-w-0 flex-col">
+        <V3TopBar configSlot={configSlot} />
+
+        {/* Pokébolas decorativas da cena */}
+        <div
+          aria-hidden="true"
+          className="decorative-background pointer-events-none fixed top-20 left-6 hidden select-none opacity-90 sm:block lg:left-16"
+        >
+          <PixelPokeball topColor="#d3202b" className="pixelated size-16" />
+        </div>
+        <div
+          aria-hidden="true"
+          className="decorative-background pointer-events-none fixed top-56 right-6 hidden select-none opacity-90 sm:block lg:right-20"
+        >
+          <PixelPokeball topColor="#1f4fe0" className="pixelated size-14" />
+        </div>
+        <div
+          aria-hidden="true"
+          className="decorative-background pointer-events-none fixed right-8 bottom-24 hidden select-none opacity-90 sm:block lg:right-40"
+        >
+          <PixelPokeball topColor="#ffcb2f" className="pixelated size-14" />
         </div>
 
-        <Card className="login-card w-full max-w-md shrink-0 shadow-2xl backdrop-blur-[2px]">
-          <CardHeader className="flex flex-col items-center gap-2.5 text-center pt-6 pb-2 sm:pt-8 sm:pb-3 px-4">
-            <div className="flex w-full min-w-0 flex-wrap items-center justify-center gap-2">
-              <Image
-                src="/pokeball-pixel.svg"
-                alt="PokeSAD Icon"
-                width={20}
-                height={20}
-                className="pixelated size-4 sm:size-5"
-              />
-              <Badge variant="outline" className="text-[0.5625rem] sm:text-[0.625rem] tracking-widest uppercase py-0.5">
-                PETPROJECT • SAD
-              </Badge>
-            </div>
-            <h1 className="w-full [overflow-wrap:anywhere] text-lg sm:text-2xl tracking-wider text-foreground">
-              PokeSAD
-            </h1>
-            <CardDescription className="text-[0.6875rem] sm:text-xs text-muted-foreground leading-relaxed max-w-xs">
-              Sistema de Apoio à Decisão para montagem e recomendação de times Pokémon.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center gap-5 pt-3 pb-6 sm:pt-4 sm:pb-8 px-4">
-            <GoogleSignIn />
-          </CardContent>
-        </Card>
+        <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-6 px-4 py-6 sm:px-6 sm:py-8">
+          {/* Cabeçalho da marca */}
+          <div className="flex flex-col items-center gap-3 text-center">
+            <span className="v3-font-pixel inline-block rounded-none border-2 border-v3-ink bg-v3-cream px-3 py-1 text-[0.75rem] font-bold tracking-[0.14em] uppercase text-v3-ink">
+              PETPROJECT · SAD
+            </span>
 
-        <p className="text-center text-[0.5625rem] sm:text-[0.625rem] text-muted-foreground/70 retro mt-5 tracking-wide">
-          PRESS START • TODAS AS GERAÇÕES
-        </p>
+            <h1 className="v3-title-screen text-[2rem] leading-none tracking-[0.06em] sm:text-[3rem]">
+              <span className="text-v3-cream [text-shadow:4px_4px_0_#d3202b]">
+                POKE
+              </span>
+              <span className="text-v3-gold [text-shadow:4px_4px_0_#d3202b]">
+                SAD
+              </span>
+            </h1>
+
+            <p className="v3-body max-w-md text-center text-[0.9375rem] text-v3-cream/90 sm:text-[1rem]">
+              Sistema de Apoio à Decisão para montagem e recomendação de times Pokémon.
+            </p>
+          </div>
+
+          {/* Mascote interativo */}
+          <DancingPokemon index={mascotIndex} onCycle={cycleMascot} />
+
+          {/* Cartão central Creme */}
+          <V3Panel
+            tone="cream"
+            className="login-card flex w-full max-w-lg flex-col items-center gap-4 p-6 text-center sm:p-7"
+          >
+            <p className="v3-font-pixel text-[0.875rem] font-bold tracking-[0.12em] uppercase text-v3-blue">
+              PLAYER 1 · INICIAR SESSÃO
+            </p>
+
+            <GoogleSignIn />
+
+            <p className="v3-caption max-w-sm text-v3-ink-2">
+              Usamos sua conta Google só para identificar você e guardar seus times e sua box.
+            </p>
+
+            <button
+              type="button"
+              onClick={cycleMascot}
+              className="v3-caption cursor-pointer text-v3-ink-2 underline underline-offset-4 hover:text-v3-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-v3-ink"
+            >
+              Toque no {currentMascot.name} para trocar de mascote
+            </button>
+          </V3Panel>
+
+          {/* 3 passos do fluxo */}
+          <div className="grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
+            {LOGIN_STEPS.map((step) => (
+              <div
+                key={step.number}
+                className="flex items-start gap-3 rounded-none border-2 border-v3-cream/15 bg-v3-night-2/90 p-4 v3-bevel-night"
+              >
+                <span
+                  className={`v3-font-pixel flex size-7 shrink-0 items-center justify-center rounded-none border-2 border-v3-ink text-[0.875rem] font-bold ${step.badgeClass}`}
+                >
+                  {step.number}
+                </span>
+                <div className="min-w-0">
+                  <h2 className="v3-font-pixel text-[0.9375rem] leading-tight font-bold text-v3-cream">
+                    {step.title}
+                  </h2>
+                  <p className="v3-caption mt-1 text-[0.8125rem] text-v3-cream/80">
+                    {step.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Rodapé */}
+          <footer className="flex flex-col items-center gap-1 pt-1 text-center">
+            <p className="v3-font-pixel text-[0.875rem] font-bold tracking-[0.16em] uppercase text-v3-cream/85">
+              PRESS START
+            </p>
+            <p className="v3-caption text-[0.75rem] tracking-[0.12em] uppercase text-v3-cream/65">
+              TODAS AS GERAÇÕES
+            </p>
+          </footer>
+        </div>
       </div>
     );
   }
 
   if (!trainer) {
     return (
-      <div className="relative z-10 flex h-full min-h-0 w-full min-w-0 justify-center overflow-x-clip overflow-y-auto p-1 sm:p-4">
-        <TrainerPicker onChosen={() => void refetch()} />
+      <div className="relative z-10 flex h-full min-h-0 w-full min-w-0 flex-col">
+        <V3TopBar configSlot={configSlot} />
+        <div className="flex min-h-0 flex-1 justify-center overflow-x-clip overflow-y-auto p-1 sm:p-4">
+          <TrainerPicker onChosen={() => void refetch()} />
+        </div>
       </div>
     );
   }
 
-  // Step 2: Recommendation & Decision Analysis View
+  // Modais compartilhados
   const boxModal = (
     <BoxPc
       isOpen={boxOpen}
@@ -234,17 +401,17 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
 
   const trainerModal = trainerModalOpen ? (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2 sm:p-4 backdrop-blur-xs animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-v3-ink/80 p-2 sm:p-4"
       onClick={(event) => {
         if (event.target === event.currentTarget) setTrainerModalOpen(false);
       }}
     >
       <div
         ref={trainerDialogRef}
-      role="dialog"
+        role="dialog"
         aria-modal="true"
         aria-label="Trocar treinador"
-        className="flex h-full max-h-[92vh] min-h-0 w-full max-w-lg flex-col overflow-hidden border-4 border-foreground bg-card shadow-2xl"
+        className="flex h-full max-h-[90vh] min-h-0 w-full max-w-5xl flex-col overflow-hidden rounded-none border-4 border-v3-ink bg-v3-cream"
         onClick={(event) => event.stopPropagation()}
       >
         <TrainerPicker
@@ -261,60 +428,67 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
 
   if (activeStep === "decision") {
     return (
-      <div className="relative z-10 h-full min-h-0 w-full min-w-0 overflow-x-clip overflow-y-auto">
-        {/* Desktop Decision View */}
-        <div className="hidden lg:block h-full">
-          <RecommendationView
-            allyTeam={battleSetup.team}
-            opponentTeam={battleSetup.opponent}
-            initialMode={battleSetup.mode}
-            onBack={() => {
-              window.history.replaceState(null, "", window.location.pathname);
-              setActiveStep("arena");
-            }}
-            boxIds={visibleBoxIds}
-            onOpenBox={() => setBoxOpen(true)}
-            sliders={sliders}
-            onSlidersChange={setSliders}
-            regions={regions}
-            onRegionsChange={setRegions}
-            onShare={() => void shareAnalysis()}
-            onAddPokemonToAlly={(chosen) => {
-              setBattleSetup((prev) => {
-                if (prev.team.length >= 6 || prev.team.some((p) => p.id === chosen.id)) {
-                  return prev;
-                }
-                return {
-                  ...prev,
-                  team: [...prev.team, chosen],
-                };
-              });
-            }}
-          />
-        </div>
+      <div className="relative z-10 flex h-full min-h-0 w-full min-w-0 flex-col">
+        <V3TopBar
+          authenticated
+          activeStep="decision"
+          onStepChange={handleStepChange}
+          configSlot={configSlot}
+          className="hidden lg:flex"
+        />
 
-        {/* Mobile Experience */}
-        <div className="block lg:hidden h-full">
-          <MobilePokeSadApp
-            userName={session.user.name}
-            trainer={trainer}
-            battleSetup={battleSetup}
-            setBattleSetup={setBattleSetup}
-            boxIds={visibleBoxIds}
-            onToggleBox={toggleOwned}
-            openTeam={openTeam}
-            setOpenTeam={setOpenTeam}
-            onApplyTeam={applySavedTeam}
-            sliders={sliders}
-            setSliders={setSliders}
-            regions={regions}
-            setRegions={setRegions}
-            onShare={() => void shareAnalysis()}
-            onOpenTrainerPicker={() => setTrainerModalOpen(true)}
-            onSignOut={() => void authClient.signOut()}
-            activeStep={activeStep}
-            setActiveStep={setActiveStep}
-          />
+        <div className="min-h-0 flex-1 overflow-x-clip overflow-y-auto px-3 py-2 sm:px-6 sm:py-3">
+          {/* Desktop Decision View */}
+          <div className="hidden h-full lg:block">
+            <RecommendationView
+              allyTeam={battleSetup.team}
+              opponentTeam={battleSetup.opponent}
+              initialMode={battleSetup.mode}
+              onBack={() => handleStepChange("arena")}
+              boxIds={visibleBoxIds}
+              onOpenBox={() => setBoxOpen(true)}
+              sliders={sliders}
+              onSlidersChange={setSliders}
+              regions={regions}
+              onRegionsChange={setRegions}
+              onShare={() => void shareAnalysis()}
+              onAddPokemonToAlly={(chosen) => {
+                setBattleSetup((prev) => {
+                  if (prev.team.length >= 6 || prev.team.some((p) => p.id === chosen.id)) {
+                    return prev;
+                  }
+                  return {
+                    ...prev,
+                    team: [...prev.team, chosen],
+                  };
+                });
+              }}
+            />
+          </div>
+
+          {/* Mobile Experience */}
+          <div className="block h-full lg:hidden">
+            <MobilePokeSadApp
+              userName={session.user.name}
+              trainer={trainer}
+              battleSetup={battleSetup}
+              setBattleSetup={setBattleSetup}
+              boxIds={visibleBoxIds}
+              onToggleBox={toggleOwned}
+              openTeam={openTeam}
+              setOpenTeam={setOpenTeam}
+              onApplyTeam={applySavedTeam}
+              sliders={sliders}
+              setSliders={setSliders}
+              regions={regions}
+              setRegions={setRegions}
+              onShare={() => void shareAnalysis()}
+              onOpenTrainerPicker={() => setTrainerModalOpen(true)}
+              onSignOut={() => void authClient.signOut()}
+              activeStep={activeStep}
+              setActiveStep={setActiveStep}
+            />
+          </div>
         </div>
 
         {boxModal}
@@ -326,8 +500,16 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
   // Step 1: Split Battle Team Builder Arena
   return (
     <div className="relative z-10 flex min-h-0 w-full min-w-0 flex-col lg:h-full">
+      <V3TopBar
+        authenticated
+        activeStep="arena"
+        onStepChange={handleStepChange}
+        configSlot={configSlot}
+        className="hidden lg:flex"
+      />
+
       {/* Desktop Arena */}
-      <div className="hidden lg:flex flex-col h-full w-full">
+      <div className="hidden min-h-0 w-full flex-1 flex-col px-3 py-2 sm:px-6 sm:py-3 lg:flex">
         <TeamBuilderArena
           userName={session.user.name}
           trainer={trainer}
@@ -351,7 +533,7 @@ export function PokeSadApp({ shareQuery }: { shareQuery: string }) {
       </div>
 
       {/* Mobile Experience */}
-      <div className="block lg:hidden h-full w-full">
+      <div className="block h-full w-full lg:hidden">
         <MobilePokeSadApp
           userName={session.user.name}
           trainer={trainer}
