@@ -40,6 +40,36 @@ function ImpactPill({
 }
 
 /**
+ * Selo compacto de variação de pontuação do time em uma troca (ex.: ▲ +4,2 PTS).
+ * Toda cor semântica vem acompanhada de símbolo e rótulo textual.
+ */
+export function ScoreDeltaBadge({
+  delta,
+  className,
+}: {
+  delta: number;
+  className?: string;
+}) {
+  const formatted = Math.abs(delta).toFixed(1).replace(".", ",");
+  const tone: ImpactBadgeTone = delta > 0 ? "green" : delta < 0 ? "red" : "neutral";
+  const label =
+    delta > 0 ? `▲ +${formatted} PTS` : delta < 0 ? `▼ -${formatted} PTS` : "= 0,0 PTS";
+
+  return (
+    <span
+      data-slot="score-delta-badge"
+      className={cn(
+        "v3-font-mono inline-flex items-center gap-1 rounded-none border-2 px-1.5 py-0.5 text-[0.75rem] leading-tight font-bold uppercase tabular-nums",
+        TONE_CLASSES[tone],
+        className,
+      )}
+    >
+      {label}
+    </span>
+  );
+}
+
+/**
  * Selos compactos de impacto do candidato (visíveis em cards recolhidos e expandidos).
  * Toda cor semântica vem acompanhada de símbolo e rótulo textual.
  */
@@ -82,21 +112,38 @@ export function CandidateImpactBadges({
     );
   }
 
+  const hasLost = impact.lostCoverage.length > 0;
+
   const coverageTone: ImpactBadgeTone =
-    impact.newlyCovered.length > 0 || impact.totalUncoveredBefore === 0
+    impact.totalUncoveredBefore === 0 && !hasLost
       ? "green"
-      : "neutral";
+      : impact.newlyCovered.length > 0
+        ? impact.coveredAfter >= impact.coveredBefore
+          ? "green"
+          : "neutral"
+        : hasLost
+          ? "red"
+          : "neutral";
 
   const coverageLabel =
-    impact.totalUncoveredBefore === 0
+    impact.totalUncoveredBefore === 0 && !hasLost
       ? "✓ 18/18 COBERTOS"
       : impact.newlyCovered.length > 0
         ? `▲ +${impact.newlyCovered.length} ${pluralize(impact.newlyCovered.length, "COBERTO", "COBERTOS")} (${impact.coveredBefore}→${impact.coveredAfter}/18)`
-        : `= 0 NOVOS (${impact.coveredBefore}/18)`;
+        : hasLost
+          ? `▼ -${impact.lostCoverage.length} ${pluralize(impact.lostCoverage.length, "COBERTURA", "COBERTURAS")} (${impact.coveredBefore}→${impact.coveredAfter}/18)`
+          : `= 0 NOVOS (${impact.coveredBefore}/18)`;
 
   return (
     <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
       <ImpactPill tone={coverageTone}>{coverageLabel}</ImpactPill>
+
+      {impact.newlyCovered.length > 0 && hasLost && (
+        <ImpactPill tone="red">
+          ▼ -{impact.lostCoverage.length}{" "}
+          {pluralize(impact.lostCoverage.length, "PERDIDO", "PERDIDOS")}
+        </ImpactPill>
+      )}
 
       {impact.resolvedWeaknesses.length > 0 ? (
         <ImpactPill tone="green">
@@ -161,8 +208,10 @@ export function CandidateImpactDetails({
   }
 
   const showAdded = impact.allySize > 0 && impact.addedWeaknesses.length > 0;
+  const showLost = impact.lostCoverage.length > 0;
   const hasAnyDetail =
     impact.newlyCovered.length > 0 ||
+    showLost ||
     impact.resolvedWeaknesses.length > 0 ||
     impact.resistedWeaknesses.length > 0 ||
     showAdded;
@@ -177,6 +226,17 @@ export function CandidateImpactDetails({
             ▲ NOVOS COBERTOS:
           </span>
           {impact.newlyCovered.map((type) => (
+            <TypeChip key={type} type={type} />
+          ))}
+        </div>
+      )}
+
+      {showLost && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.06em] uppercase text-v3-red">
+            ▼ PERDE COBERTURA:
+          </span>
+          {impact.lostCoverage.map((type) => (
             <TypeChip key={type} type={type} />
           ))}
         </div>
