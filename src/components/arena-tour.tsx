@@ -20,7 +20,7 @@ type ArenaTourProps = {
   onDismiss: () => void;
 };
 
-const SPOTLIGHT_SHADOW = "0 0 0 3px #facc15, 0 0 0 9999px rgba(0, 0, 0, 0.72)";
+const SPOTLIGHT_SHADOW = "0 0 0 4px #ffcb2f, 0 0 0 9999px rgba(10, 10, 28, 0.78)";
 
 function findVisibleTourTarget(id: ArenaTourStepId): HTMLElement | null {
   const nodes = document.querySelectorAll<HTMLElement>(`[data-tour="${id}"]`);
@@ -63,8 +63,8 @@ export function ArenaTour({ open, stepIndex, onStepIndexChange, onDismiss }: Are
     const viewport = { width: window.innerWidth, height: window.innerHeight };
     const card = cardRef.current;
     const tooltip = {
-      width: card?.offsetWidth ?? Math.min(352, Math.max(160, viewport.width - 16)),
-      height: card?.offsetHeight ?? 180,
+      width: card?.offsetWidth ?? Math.min(368, Math.max(160, viewport.width - 16)),
+      height: card?.offsetHeight ?? 200,
     };
     const target = findVisibleTourTarget(step.id);
     if (!target) {
@@ -198,7 +198,7 @@ export function ArenaTour({ open, stepIndex, onStepIndexChange, onDismiss }: Are
           }}
         />
       ) : (
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/70" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-v3-ink/80" />
       )}
       <div
         ref={cardRef}
@@ -206,16 +206,17 @@ export function ArenaTour({ open, stepIndex, onStepIndexChange, onDismiss }: Are
         aria-modal="true"
         aria-labelledby="arena-tour-title"
         aria-describedby="arena-tour-body"
+        data-slot="v3-panel"
         tabIndex={-1}
-        className="absolute z-10 flex max-h-[calc(100dvh-1rem)] w-[min(22rem,calc(100vw-1rem))] flex-col gap-2 overflow-y-auto border-4 border-foreground bg-card p-3 text-foreground shadow-2xl outline-none"
+        className="absolute z-10 flex max-h-[calc(100dvh-1rem)] w-[min(23rem,calc(100vw-1rem))] flex-col gap-2.5 overflow-y-auto rounded-none border-4 border-v3-ink bg-v3-cream p-4 text-v3-ink v3-bevel-cream outline-none"
         style={{ top: tooltipPos.top, left: tooltipPos.left }}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[8px] retro tracking-widest text-muted-foreground">
+            <p className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.1em] uppercase text-v3-blue">
               TUTORIAL {index + 1}/{ARENA_TOUR_STEPS.length}
             </p>
-            <h2 id="arena-tour-title" className="mt-1 text-[11px] retro leading-relaxed text-foreground">
+            <h2 id="arena-tour-title" className="v3-font-pixel mt-1 text-[1.125rem] leading-snug font-bold text-v3-ink">
               {step.title}
             </h2>
           </div>
@@ -223,19 +224,19 @@ export function ArenaTour({ open, stepIndex, onStepIndexChange, onDismiss }: Are
             type="button"
             onClick={onDismiss}
             aria-label="Fechar tutorial"
-            className="shrink-0 cursor-pointer border-2 border-foreground/40 bg-background p-1 text-foreground hover:bg-muted"
+            className="shrink-0 cursor-pointer rounded-none border-2 border-v3-ink bg-white p-1.5 text-v3-ink hover:bg-v3-cream-2"
           >
-            <X className="size-3.5" />
+            <X className="size-4" />
           </button>
         </div>
-        <p id="arena-tour-body" className="text-xs leading-relaxed text-foreground">
+        <p id="arena-tour-body" className="v3-body text-[0.875rem] leading-relaxed text-v3-ink-2">
           {step.body}
         </p>
-        <div className="mt-1 flex items-center justify-between gap-2">
+        <div className="mt-1 flex items-center justify-between gap-2 border-t-2 border-v3-cream-2 pt-2.5">
           <button
             type="button"
             onClick={onDismiss}
-            className="cursor-pointer border-2 border-foreground/40 bg-background px-2 py-1.5 text-[10px] retro text-foreground hover:bg-muted"
+            className="v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink bg-white px-2.5 py-1.5 text-[0.75rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
           >
             Pular
           </button>
@@ -244,7 +245,7 @@ export function ArenaTour({ open, stepIndex, onStepIndexChange, onDismiss }: Are
               type="button"
               onClick={() => onStepIndexChange(clampTourIndex(index - 1))}
               disabled={index === 0}
-              className="cursor-pointer border-2 border-foreground/40 bg-background px-2 py-1.5 text-[10px] retro text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+              className="v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink bg-white px-2.5 py-1.5 text-[0.75rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Voltar
             </button>
@@ -254,7 +255,7 @@ export function ArenaTour({ open, stepIndex, onStepIndexChange, onDismiss }: Are
                 if (last) onDismiss();
                 else onStepIndexChange(clampTourIndex(index + 1));
               }}
-              className="cursor-pointer border-2 border-foreground bg-primary px-2.5 py-1.5 text-[10px] retro text-primary-foreground hover:bg-primary/90"
+              className="v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink bg-v3-gold px-3 py-1.5 text-[0.75rem] font-bold uppercase text-v3-ink hover:brightness-105"
             >
               {last ? "Concluir" : "Próximo"}
             </button>

@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import Image from "@/components/accessible-image";
 import { Search, X, Archive, Plus, Trash2 } from "lucide-react";
 import { POKEMON_POOL, type Pokemon } from "@/features/pokemon/pool";
-import { TYPE_COLORS } from "@/features/pokemon/types";
+import { TypeChip } from "@/components/ui/8bit/type-chip";
+import { Button } from "@/components/ui/8bit/button";
 import { MobilePokemonFilters } from "@/components/mobile/mobile-pokemon-filters";
 import { usePokemonFilter, DEFAULT_POKEMON_PAGE_SIZE } from "@/features/pokemon/use-pokemon-filter";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
@@ -48,42 +49,36 @@ export function MobileBoxScreen({
     pageSize: DEFAULT_POKEMON_PAGE_SIZE,
   });
 
-
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background animate-in fade-in duration-200">
-      {/* Header */}
-      <div className="sticky top-0 z-20 flex shrink-0 flex-col gap-2 border-b border-border bg-card/95 p-4 backdrop-blur-md">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Archive className="size-4" />
-            </div>
+    <div className="flex h-full min-h-0 flex-col text-v3-cream">
+      {/* Header fixo */}
+      <div className="sticky top-0 z-20 flex shrink-0 flex-col gap-2.5 border-b-4 border-v3-ink bg-v3-night-2 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="size-3.5 shrink-0 border-2 border-v3-ink bg-v3-green" aria-hidden="true" />
             <div>
-              <span className="text-[0.625rem] font-semibold tracking-wider text-muted-foreground uppercase">
+              <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-gold">
                 PC DE BILL
               </span>
-              <h2 className="text-lg font-bold tracking-tight text-foreground">
-                Seus Pokémon
-              </h2>
+              <h2 className="v3-title-panel text-[1rem] text-v3-cream">POKÉ PC</h2>
             </div>
           </div>
-          <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary tabular-nums">
-            {boxIds.length} na Box
+          <span className="v3-font-pixel rounded-none border-2 border-v3-ink bg-v3-gold px-2.5 py-1 text-[0.75rem] font-bold uppercase text-v3-ink">
+            BOX {boxIds.length}
           </span>
         </div>
 
-        {/* Scope Selector: Na Box vs Adicionar da Pokédex */}
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted/60 p-1">
+        <div className="grid grid-cols-2 rounded-none border-2 border-v3-ink bg-v3-cream">
           <button
             type="button"
             onClick={() => {
               playRetroSelectSound();
               setViewScope("box");
             }}
-            className={`min-h-[40px] rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`v3-font-pixel min-h-10 cursor-pointer text-[0.8125rem] font-bold uppercase ${
               viewScope === "box"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-v3-blue text-white"
+                : "bg-v3-cream text-v3-ink"
             }`}
           >
             Guardados ({boxIds.length})
@@ -94,59 +89,64 @@ export function MobileBoxScreen({
               playRetroSelectSound();
               setViewScope("all");
             }}
-            className={`min-h-[40px] rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`v3-font-pixel min-h-10 cursor-pointer border-l-2 border-v3-ink text-[0.8125rem] font-bold uppercase ${
               viewScope === "all"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-v3-blue text-white"
+                : "bg-v3-cream text-v3-ink"
             }`}
           >
-            Adicionar da Pokédex
+            Pokédex
           </button>
         </div>
 
-        {/* Search Input */}
         <div className="relative flex items-center">
-          <Search className="absolute left-3.5 size-4 text-muted-foreground pointer-events-none" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 size-4 text-v3-cream/60" aria-hidden="true" />
           <input
             type="search"
             aria-label="Buscar Pokémon na Box ou na Pokédex"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={viewScope === "box" ? "Buscar nos Pokémon da Box..." : "Buscar na Pokédex para guardar..."}
-            className="h-11 w-full rounded-xl border border-border bg-background pl-10 pr-10 text-xs font-medium text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            placeholder={viewScope === "box" ? "Buscar na Box..." : "Buscar na Pokédex..."}
+            className="v3-font-mono h-11 w-full rounded-none border-2 border-v3-cream/40 bg-v3-night pr-10 pl-9 text-[0.875rem] text-v3-cream placeholder:text-v3-cream/55 outline-none focus-visible:border-v3-gold"
           />
           {query.length > 0 && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="absolute right-3 flex size-6 cursor-pointer items-center justify-center rounded-full bg-muted text-muted-foreground hover:text-foreground"
+              className="absolute right-3 cursor-pointer text-v3-cream/75 hover:text-v3-gold"
               aria-label="Limpar busca"
             >
-              <X className="size-3.5" />
+              <X className="size-4" />
             </button>
           )}
         </div>
 
-        <MobilePokemonFilters regions={regions} onRegionsChange={setRegions} selectedType={selectedType} onTypeChange={setSelectedType} />
+        <MobilePokemonFilters
+          regions={regions}
+          onRegionsChange={setRegions}
+          selectedType={selectedType}
+          onTypeChange={setSelectedType}
+        />
       </div>
 
-      {/* Box Grid */}
-      <div
-        onScroll={loadMore}
-        className="min-h-0 flex-1 overflow-y-auto p-4 pb-28"
-      >
+      {/* Grade da Box */}
+      <div onScroll={loadMore} className="min-h-0 flex-1 overflow-y-auto p-4 pb-28">
         {shown.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
+          <div className="flex flex-col items-center justify-center rounded-none border-4 border-v3-ink bg-v3-cream p-6 text-center text-v3-ink">
             {viewScope === "box" && boxIds.length === 0 ? (
               <>
-                <Archive className="size-8 text-muted-foreground/50 mb-2" />
-                <p className="text-sm font-semibold text-foreground">Sua Box está vazia</p>
-                <p className="text-xs text-muted-foreground mt-1 max-w-xs">
-                  Toque em &quot;Adicionar da Pokédex&quot; acima para guardar seus Pokémon favoritos aqui.
+                <Archive className="mb-2 size-8 text-v3-blue" />
+                <p className="v3-font-pixel text-[1rem] font-bold uppercase">
+                  Sua Box está vazia
+                </p>
+                <p className="v3-caption mt-1 max-w-xs text-v3-ink-2">
+                  Toque em &quot;Pokédex&quot; acima para guardar seus Pokémon favoritos.
                 </p>
               </>
             ) : (
-              <p className="text-sm font-semibold">Nenhum Pokémon encontrado com esses filtros.</p>
+              <p className="v3-body text-v3-ink-2">
+                Nenhum Pokémon encontrado com esses filtros.
+              </p>
             )}
           </div>
         ) : (
@@ -158,19 +158,19 @@ export function MobileBoxScreen({
               return (
                 <div
                   key={pokemon.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-3 transition-all ${
+                  className={`flex flex-col justify-between rounded-none border-2 p-2.5 text-v3-ink ${
                     inBox
-                      ? "border-primary/40 bg-card shadow-xs"
-                      : "border-border bg-card/60"
+                      ? "border-v3-blue bg-v3-blue-soft/95"
+                      : "border-v3-ink bg-v3-cream"
                   }`}
                 >
-                  <div className="flex items-start justify-between">
-                    <span className="text-[0.625rem] font-mono tabular-nums text-muted-foreground">
+                  <div className="flex items-start justify-between gap-1">
+                    <span className="v3-font-mono text-[0.75rem] font-semibold tabular-nums text-v3-ink-2">
                       #{String(pokemon.id).padStart(3, "0")}
                     </span>
                     {inTeam && (
-                      <span className="rounded bg-blue-500/10 px-1.5 py-0.5 text-[0.5625rem] font-bold text-blue-600 dark:text-blue-400">
-                        No Time
+                      <span className="v3-font-pixel rounded-none border border-v3-ink bg-v3-ink px-1.5 py-0.5 text-[0.75rem] font-bold uppercase text-v3-cream">
+                        NO TIME
                       </span>
                     )}
                   </div>
@@ -182,62 +182,53 @@ export function MobileBoxScreen({
                       width={64}
                       height={64}
                       unoptimized
-                      className="pixelated size-16 object-contain"
+                      className="pixelated size-14 object-contain"
                     />
-                    <span className="mt-1 font-bold text-sm capitalize text-foreground">
+                    <span className="v3-font-pixel mt-1 w-full truncate text-center text-[0.9375rem] font-bold capitalize text-v3-ink">
                       {pokemon.name}
                     </span>
-                    <div className="mt-1 flex items-center gap-1">
+                    <div className="mt-1 flex flex-wrap justify-center gap-1">
                       {pokemon.types.map((type) => (
-                        <span
-                          key={type}
-                          className="rounded px-1.5 py-0.2 text-[0.5625rem] font-medium capitalize bg-muted text-muted-foreground"
-                        >
-                          {TYPE_COLORS[type.toLowerCase()]?.label ?? type}
-                        </span>
+                        <TypeChip key={type} type={type} />
                       ))}
                     </div>
                   </div>
 
-                  {/* Actions for this Pokemon */}
-                  <div className="mt-2 flex flex-col gap-1.5 pt-2 border-t border-border/50">
-                    <button
+                  <div className="mt-2 flex flex-col gap-1.5 border-t-2 border-v3-ink/15 pt-2">
+                    <Button
                       type="button"
-                      onClick={() => {
-                        playRetroSelectSound();
-                        onToggleBox(pokemon.id);
-                      }}
-                      className={`inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
-                        inBox
-                          ? "border border-red-500/30 text-red-600 hover:bg-red-500/10 dark:text-red-400"
-                          : "bg-primary text-primary-foreground hover:bg-primary/90"
-                      }`}
+                      v3Tone={inBox ? "red" : "blue"}
+                      size="sm"
+                      onClick={() => onToggleBox(pokemon.id)}
+                      className="w-full"
                     >
                       {inBox ? (
                         <>
-                          <Trash2 className="size-3.5" />
-                          <span>Tirar da Box</span>
+                          <Trash2 className="size-3.5" aria-hidden="true" />
+                          <span>Tirar</span>
                         </>
                       ) : (
                         <>
-                          <Plus className="size-3.5" />
-                          <span>Guardar na Box</span>
+                          <Plus className="size-3.5" aria-hidden="true" />
+                          <span>Guardar</span>
                         </>
                       )}
-                    </button>
+                    </Button>
 
                     {onAddToTeam && !inTeam && (
-                      <button
+                      <Button
                         type="button"
+                        v3Tone="cream"
+                        size="sm"
                         onClick={() => {
                           playRetroConfirmSound();
                           onAddToTeam(pokemon);
                         }}
-                        className="inline-flex min-h-[32px] w-full items-center justify-center gap-1 rounded-lg border border-border bg-muted/40 text-[0.6875rem] font-medium text-foreground hover:bg-muted active:scale-95 transition-all cursor-pointer"
+                        className="w-full"
                       >
-                        <Plus className="size-3" />
-                        <span>Pôr no meu time</span>
-                      </button>
+                        <Plus className="size-3.5" aria-hidden="true" />
+                        <span>Pôr no time</span>
+                      </Button>
                     )}
                   </div>
                 </div>

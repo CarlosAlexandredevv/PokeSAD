@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import {
-  Sun,
-  Moon,
   Sparkles,
   RotateCcw,
   Volume2,
@@ -11,10 +9,11 @@ import {
   LogOut,
   Accessibility,
 } from "lucide-react";
-import { useTheme } from "@/components/theme-provider";
 import { useAccessibility } from "@/components/accessibility-provider";
 import { GovBrContrastIcon } from "@/components/accessibility-toolbar";
 import { TrainerSprite } from "@/components/trainer-sprite";
+import { Button } from "@/components/ui/8bit/button";
+import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import type { TrainerDefinition } from "@/features/trainers/trainers";
 import { retroBgm } from "@/features/audio/retro-bgm-engine";
 import {
@@ -42,7 +41,6 @@ export function MobileSettingsScreen({
   onOpenTrainerPicker,
   onSignOut,
 }: MobileSettingsScreenProps) {
-  const { theme, toggleTheme } = useTheme();
   const {
     highContrast,
     reduceMotion,
@@ -99,152 +97,123 @@ export function MobileSettingsScreen({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background p-4 pb-28 overflow-y-auto animate-in fade-in duration-200">
+    <div className="flex h-full min-h-0 flex-col overflow-y-auto p-4 pb-28 text-v3-cream">
       <div className="mb-4">
-        <span className="text-[0.625rem] font-semibold tracking-wider text-muted-foreground uppercase">
+        <span className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.12em] uppercase text-v3-gold">
           CONFIGURAÇÕES DO SISTEMA
         </span>
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">
-          Ajustes & Acessibilidade
+        <h2 className="v3-title-panel mt-1 text-[1.125rem] text-v3-cream">
+          Ajustes &amp; Acessibilidade
         </h2>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Personalize sua experiência visual, sonora e de suporte à decisão.
+        <p className="v3-caption mt-1 text-v3-cream/80">
+          Personalize sua experiência sonora e de acessibilidade.
         </p>
       </div>
 
       <div className="flex flex-col gap-4">
-        {/* 1. Treinador Selecionado */}
+        {/* 1. Perfil do Treinador */}
         {trainer && (
-          <section className="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 shadow-xs">
-            <span className="text-[0.625rem] font-bold tracking-wider text-muted-foreground uppercase">
+          <V3Panel tone="cream" className="p-4">
+            <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-blue">
               SEU PERFIL
             </span>
-            <div className="flex items-center justify-between gap-3">
+            <div className="mt-2 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-background shadow-xs">
-                  <TrainerSprite trainer={trainer} scale={0.75} />
+                <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-none border-2 border-dashed border-v3-ink-2/50 bg-v3-cream-2/50">
+                  <TrainerSprite trainer={trainer} scale={0.7} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-foreground">
+                  <h3 className="v3-font-pixel text-[1rem] font-bold text-v3-ink">
                     {userName}
                   </h3>
-                  <p className="text-xs text-muted-foreground font-medium">
+                  <p className="v3-caption text-[0.8125rem] text-v3-ink-2">
                     Treinador {trainer.name}
                   </p>
                 </div>
               </div>
               {onOpenTrainerPicker && (
-                <button
+                <Button
                   type="button"
-                  onClick={() => {
-                    playRetroSelectSound();
-                    onOpenTrainerPicker();
-                  }}
-                  className="min-h-[44px] cursor-pointer rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted active:scale-95 transition-all"
+                  v3Tone="gold"
+                  size="sm"
+                  onClick={onOpenTrainerPicker}
                 >
-                  Trocar
-                </button>
+                  TROCAR
+                </Button>
               )}
             </div>
-          </section>
+          </V3Panel>
         )}
 
-        {/* 2. Tema & Aparência */}
-        <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <span className="text-[0.625rem] font-bold tracking-wider text-muted-foreground uppercase">
-            TEMA VISUAL
-          </span>
+        {/* 2. Acessibilidade */}
+        <V3Panel tone="cream" className="flex flex-col gap-3 p-4">
           <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="text-sm font-semibold text-foreground">Tema do Sistema</p>
-              <p className="text-xs text-muted-foreground">Alternar entre claro e escuro</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                playRetroSelectSound();
-                toggleTheme();
-              }}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-muted/60 px-3.5 py-2 text-xs font-semibold text-foreground cursor-pointer hover:bg-muted active:scale-95 transition-all"
-            >
-              {theme === "dark" ? (
-                <>
-                  <Moon className="size-4 text-primary" />
-                  <span>Modo Escuro</span>
-                </>
-              ) : (
-                <>
-                  <Sun className="size-4 text-amber-500" />
-                  <span>Modo Claro</span>
-                </>
-              )}
-            </button>
-          </div>
-        </section>
-
-        {/* 3. Acessibilidade */}
-        <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[0.625rem] font-bold tracking-wider text-muted-foreground uppercase">
-              RECURSOS DE ACESSIBILIDADE
+            <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-blue">
+              ACESSIBILIDADE
             </span>
             {isCustomized && (
               <button
                 type="button"
                 onClick={reset}
-                className="inline-flex items-center gap-1 text-[0.625rem] font-bold text-muted-foreground hover:text-foreground cursor-pointer"
+                className="v3-font-pixel inline-flex cursor-pointer items-center gap-1 text-[0.75rem] font-bold uppercase text-v3-ink hover:underline"
               >
-                <RotateCcw className="size-3" />
-                <span>Restaurar padrões</span>
+                <RotateCcw className="size-3.5" aria-hidden="true" />
+                <span>Restaurar</span>
               </button>
             )}
           </div>
 
-          {/* Alto Contraste */}
-          <div className="flex items-center justify-between gap-2 py-1 border-b border-border/50">
+          <div className="flex items-center justify-between gap-2 border-b-2 border-v3-cream-2 pb-3">
             <div>
-              <p className="text-sm font-semibold text-foreground">Alto Contraste</p>
-              <p className="text-xs text-muted-foreground">Fundo preto puro e bordas nítidas</p>
+              <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
+                Alto Contraste
+              </p>
+              <p className="v3-caption text-[0.75rem] text-v3-ink-2">
+                Fundo preto puro e bordas nítidas
+              </p>
             </div>
             <button
               type="button"
               aria-pressed={highContrast}
               onClick={() => update({ highContrast: !highContrast })}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer transition-all ${
+              className={`v3-font-pixel inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.75rem] font-bold uppercase ${
                 highContrast
-                  ? "border-white bg-white text-black font-bold shadow-xs"
-                  : "border-border bg-muted/50 text-foreground hover:bg-muted"
+                  ? "bg-white text-black"
+                  : "bg-v3-cream-2 text-v3-ink"
               }`}
             >
               <GovBrContrastIcon className="size-3.5" />
-              <span>{highContrast ? "Ativo" : "Desativado"}</span>
+              <span>{highContrast ? "Ativo" : "Off"}</span>
             </button>
           </div>
 
-          {/* Tamanho da Fonte */}
-          <div className="flex items-center justify-between gap-2 py-1 border-b border-border/50">
+          <div className="flex items-center justify-between gap-2 border-b-2 border-v3-cream-2 pb-3">
             <div>
-              <p className="text-sm font-semibold text-foreground">Tamanho do Texto</p>
-              <p className="text-xs text-muted-foreground">Ampliação até 200%</p>
+              <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
+                Tamanho do Texto
+              </p>
+              <p className="v3-caption text-[0.75rem] text-v3-ink-2">
+                Ampliação até 200%
+              </p>
             </div>
-            <div className="inline-flex items-center rounded-xl border border-border bg-background p-1">
+            <div className="inline-flex items-center rounded-none border-2 border-v3-ink bg-white">
               <button
                 type="button"
                 disabled={textScale <= 100}
                 onClick={() => update({ textScale: Math.max(100, textScale - 25) })}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-sm font-bold text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
+                className="v3-font-pixel flex size-9 cursor-pointer items-center justify-center border-r-2 border-v3-ink text-[0.875rem] font-bold text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-35"
                 aria-label="Diminuir texto"
               >
                 A−
               </button>
-              <span className="w-12 text-center text-xs font-bold tabular-nums text-foreground">
+              <span className="v3-font-mono w-12 text-center text-[0.8125rem] font-bold tabular-nums text-v3-ink">
                 {textScale}%
               </span>
               <button
                 type="button"
                 disabled={textScale >= 200}
                 onClick={() => update({ textScale: Math.min(200, textScale + 25) })}
-                className="flex size-9 cursor-pointer items-center justify-center rounded-lg text-sm font-bold text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed"
+                className="v3-font-pixel flex size-9 cursor-pointer items-center justify-center border-l-2 border-v3-ink text-[0.875rem] font-bold text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-35"
                 aria-label="Aumentar texto"
               >
                 A+
@@ -252,45 +221,47 @@ export function MobileSettingsScreen({
             </div>
           </div>
 
-          {/* Redução de Estímulos */}
-          <div className="flex items-center justify-between gap-2 py-1">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="text-sm font-semibold text-foreground">Reduzir Estímulos</p>
-              <p className="text-xs text-muted-foreground">Desativa animações e usa imagens estáticas</p>
+              <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
+                Reduzir Estímulos
+              </p>
+              <p className="v3-caption text-[0.75rem] text-v3-ink-2">
+                Sprites estáticos sem animação
+              </p>
             </div>
             <button
               type="button"
               aria-pressed={motionReduced}
               onClick={() => update({ reduceMotion: !reduceMotion })}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer transition-all ${
+              className={`v3-font-pixel inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.75rem] font-bold uppercase ${
                 motionReduced
-                  ? "border-emerald-600 bg-emerald-600/20 text-emerald-700 dark:text-emerald-400 font-bold"
-                  : "border-border bg-muted/50 text-foreground hover:bg-muted"
+                  ? "bg-v3-green text-white"
+                  : "bg-v3-cream-2 text-v3-ink"
               }`}
             >
-              <Sparkles className="size-3.5" />
-              <span>{motionReduced ? "Ativo" : "Desativado"}</span>
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              <span>{motionReduced ? "Ativo" : "Off"}</span>
             </button>
           </div>
-        </section>
+        </V3Panel>
 
-        {/* 4. Áudio & Efeitos Sonoros */}
-        <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <span className="text-[0.625rem] font-bold tracking-wider text-muted-foreground uppercase">
-            ÁUDIO & MÚSICA
+        {/* 3. Áudio */}
+        <V3Panel tone="cream" className="flex flex-col gap-3 p-4">
+          <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-blue">
+            ÁUDIO &amp; MÚSICA
           </span>
 
-          {/* SFX */}
-          <div className="flex flex-col gap-2 pb-2 border-b border-border/50">
+          <div className="flex flex-col gap-2 border-b-2 border-v3-cream-2 pb-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-foreground">Efeitos Sonoros</span>
+              <span className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
+                Efeitos Sonoros
+              </span>
               <button
                 type="button"
                 onClick={toggleSfx}
-                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${
-                  sfxEnabled
-                    ? "border-emerald-600 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400"
-                    : "border-border bg-muted/40 text-muted-foreground"
+                className={`v3-font-pixel inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.75rem] font-bold uppercase ${
+                  sfxEnabled ? "bg-v3-green text-white" : "bg-v3-cream-2 text-v3-ink"
                 }`}
               >
                 {sfxEnabled ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
@@ -299,34 +270,35 @@ export function MobileSettingsScreen({
             </div>
             {sfxEnabled && (
               <div className="flex items-center gap-2 pt-1">
-                <span className="text-[0.6875rem] font-medium text-muted-foreground w-8">Vol</span>
+                <span className="v3-font-pixel w-8 text-[0.75rem] font-bold text-v3-ink-2">
+                  VOL
+                </span>
                 <input
                   type="range"
                   min={0}
                   max={100}
                   value={sfxLevel}
                   onChange={(e) => handleSfxVolume(Number(e.target.value))}
-                  className="h-2 flex-1 cursor-pointer accent-primary"
+                  className="h-2 flex-1 cursor-pointer accent-v3-blue"
                   aria-label="Volume dos efeitos sonoros"
                 />
-                <span className="text-xs font-mono tabular-nums text-muted-foreground w-8 text-right">
+                <span className="v3-font-mono w-10 text-right text-[0.75rem] font-semibold tabular-nums text-v3-ink">
                   {sfxLevel}%
                 </span>
               </div>
             )}
           </div>
 
-          {/* BGM */}
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-foreground">Música Retrô (BGM)</span>
+              <span className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
+                Música Retrô (BGM)
+              </span>
               <button
                 type="button"
                 onClick={toggleBgm}
-                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-all ${
-                  bgmEnabled
-                    ? "border-yellow-600 bg-yellow-600/10 text-yellow-700 dark:text-yellow-400"
-                    : "border-border bg-muted/40 text-muted-foreground"
+                className={`v3-font-pixel inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.75rem] font-bold uppercase ${
+                  bgmEnabled ? "bg-v3-gold text-v3-ink" : "bg-v3-cream-2 text-v3-ink"
                 }`}
               >
                 {bgmEnabled ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
@@ -335,51 +307,53 @@ export function MobileSettingsScreen({
             </div>
             {bgmEnabled && (
               <div className="flex items-center gap-2 pt-1">
-                <span className="text-[0.6875rem] font-medium text-muted-foreground w-8">Vol</span>
+                <span className="v3-font-pixel w-8 text-[0.75rem] font-bold text-v3-ink-2">
+                  VOL
+                </span>
                 <input
                   type="range"
                   min={0}
                   max={100}
                   value={bgmLevel}
                   onChange={(e) => handleBgmVolume(Number(e.target.value))}
-                  className="h-2 flex-1 cursor-pointer accent-primary"
+                  className="h-2 flex-1 cursor-pointer accent-v3-blue"
                   aria-label="Volume da música de fundo"
                 />
-                <span className="text-xs font-mono tabular-nums text-muted-foreground w-8 text-right">
+                <span className="v3-font-mono w-10 text-right text-[0.75rem] font-semibold tabular-nums text-v3-ink">
                   {bgmLevel}%
                 </span>
               </div>
             )}
           </div>
-        </section>
+        </V3Panel>
 
-        {/* 5. VLibras Information Banner */}
-        <section className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400">
-              <Accessibility className="size-5" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-foreground">Tradução em Libras</p>
-              <p className="text-xs text-muted-foreground">
-                Botão flutuante oficial do VLibras ativo na lateral direita da tela.
-              </p>
-            </div>
+        {/* 4. VLibras */}
+        <V3Panel tone="cream" className="flex items-center gap-3 p-4">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-none border-2 border-v3-ink bg-v3-blue text-white">
+            <Accessibility className="size-5" aria-hidden="true" />
           </div>
-        </section>
+          <div>
+            <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
+              Tradução em Libras
+            </p>
+            <p className="v3-caption text-[0.75rem] text-v3-ink-2">
+              Botão flutuante oficial do VLibras ativo na lateral direita da tela.
+            </p>
+          </div>
+        </V3Panel>
 
-        {/* 6. Logout Button */}
+        {/* 5. Logout */}
         {onSignOut && (
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-500/5 text-xs font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400 cursor-pointer transition-all active:scale-98"
-            >
-              <LogOut className="size-4" />
-              <span>Sair da conta</span>
-            </button>
-          </div>
+          <Button
+            type="button"
+            v3Tone="red"
+            size="lg"
+            onClick={onSignOut}
+            className="w-full"
+          >
+            <LogOut className="size-4" aria-hidden="true" />
+            <span>ENCERRAR SESSÃO</span>
+          </Button>
         )}
       </div>
     </div>
