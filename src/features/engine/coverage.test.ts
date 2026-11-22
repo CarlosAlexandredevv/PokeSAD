@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { teamCoverage, teamImpact, teamWeaknesses } from "./coverage.ts";
+import { teamCoverage, teamImpact, teamSwapImpact, teamWeaknesses } from "./coverage.ts";
 import { ALL_TYPES } from "./typeChart.ts";
 import type { Pokemon } from "../pokemon/pool.ts";
 
@@ -114,4 +114,88 @@ test("teamImpact distingue fraqueza atenuada (resisted) de resolvida e detecta n
   );
   assert.equal(impact.weaknessesBefore, before.size);
   assert.equal(impact.weaknessesAfter, after.length);
+});
+
+const pikachu: Pokemon = {
+  id: 25,
+  name: "Pikachu",
+  types: ["electric"],
+  bst: 320,
+  sprite: "",
+};
+
+const snorlax: Pokemon = {
+  id: 143,
+  name: "Snorlax",
+  types: ["normal"],
+  bst: 540,
+  sprite: "",
+};
+
+const alakazam: Pokemon = {
+  id: 65,
+  name: "Alakazam",
+  types: ["psychic"],
+  bst: 500,
+  sprite: "",
+};
+
+const machamp: Pokemon = {
+  id: 68,
+  name: "Machamp",
+  types: ["fighting"],
+  bst: 505,
+  sprite: "",
+};
+
+const gengar: Pokemon = {
+  id: 94,
+  name: "Gengar",
+  types: ["ghost", "poison"],
+  bst: 500,
+  sprite: "",
+};
+
+test("teamImpact sempre retorna lostCoverage vazio", () => {
+  const impact = teamImpact([charizard], blastoise);
+  assert.deepEqual(impact.lostCoverage, []);
+});
+
+test("teamSwapImpact calcula cobertura ganha, cobertura perdida e fraquezas em troca 6 vs 6", () => {
+  const allyTeam = [charizard, blastoise, pikachu, snorlax, alakazam, machamp];
+  const nextTeam = [charizard, blastoise, gengar, snorlax, alakazam, machamp];
+
+  const impact = teamSwapImpact(allyTeam, pikachu, gengar);
+
+  assert.equal(impact.coveredBefore, 13);
+  assert.equal(impact.coveredAfter, 14);
+  assert.deepEqual(impact.lostCoverage, ["water", "flying"]);
+  assert.deepEqual(impact.newlyCovered, ["psychic", "ghost", "fairy"]);
+
+  const beforeWeaknesses = teamWeaknesses(allyTeam);
+  const afterWeaknesses = teamWeaknesses(nextTeam);
+  const beforeWeaknessSet = new Set(beforeWeaknesses);
+  const afterWeaknessSet = new Set(afterWeaknesses);
+
+  assert.equal(impact.weaknessesBefore, beforeWeaknesses.length);
+  assert.equal(impact.weaknessesAfter, afterWeaknesses.length);
+  assert.deepEqual(
+    impact.resolvedWeaknesses,
+    beforeWeaknesses.filter((atkType) => !afterWeaknessSet.has(atkType)),
+  );
+  assert.deepEqual(
+    impact.addedWeaknesses,
+    afterWeaknesses.filter((atkType) => !beforeWeaknessSet.has(atkType)),
+  );
+  assert.deepEqual(
+    impact.resistedWeaknesses,
+    beforeWeaknesses.filter((atkType) =>
+      atkType === "fighting" ||
+      atkType === "bug" ||
+      atkType === "grass" ||
+      atkType === "poison" ||
+      atkType === "fairy" ||
+      atkType === "normal",
+    ),
+  );
 });
