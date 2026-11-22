@@ -43,7 +43,7 @@ export function getRecommendations(
   opponentTeam: Pokemon[],
   mode: "complement" | "opponent" = "opponent",
   weights: Weights = DEFAULT_WEIGHTS,
-  limit: number = 5,
+  limit: number = 15,
   regions: readonly RegionId[] = [],
   boxIds: readonly number[] | null = null,
 ): RecommendationResult {

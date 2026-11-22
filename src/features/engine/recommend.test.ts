@@ -48,9 +48,9 @@ test("box vazia não completa o time com o dex", () => {
   );
 });
 
-test("cada linha do ranking pedido traz pelo menos três justificativas", () => {
-  const result = getRecommendations([], [charizard], "opponent", undefined, 5);
-  assert.equal(result.ranking.length, 5);
+test("cada linha do ranking padrão (15) traz pelo menos três justificativas", () => {
+  const result = getRecommendations([], [charizard], "opponent");
+  assert.equal(result.ranking.length, 15);
   for (const row of result.ranking) {
     assert.ok(row.reasons.length >= 3, `${row.pokemon.name} ficou com ${row.reasons.length} justificativas`);
   }

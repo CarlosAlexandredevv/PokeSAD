@@ -89,7 +89,7 @@ export function MobileRecommendations({
       opponentTeam,
       mode,
       normalizedWeights,
-      5,
+      15,
       regions,
       boxFilter,
     );
@@ -267,7 +267,7 @@ export function MobileRecommendations({
               </article>
             )}
 
-            {/* #2 a #5 */}
+            {/* #2 a #15 */}
             {otherChoices.length > 0 && (
               <div className="flex flex-col gap-3">
                 <h3 className="v3-font-pixel text-[0.875rem] font-bold tracking-[0.08em] uppercase text-v3-cream/85">

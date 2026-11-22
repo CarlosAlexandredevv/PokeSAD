@@ -189,7 +189,7 @@ export function RecommendationView({
           opponentTeam,
           mode,
           normalizedWeights,
-          5,
+          15,
           regions,
           useBox ? boxIds : null,
         ),
@@ -520,7 +520,7 @@ export function RecommendationView({
                 TOP RECOMENDAÇÕES
               </h2>
               <span className="v3-caption text-[0.8125rem] text-v3-cream/75">
-                {rankingPending && result ? "Recalculando..." : "5 melhores"}
+                {rankingPending && result ? "Recalculando..." : "15 melhores"}
               </span>
             </div>
 
@@ -691,7 +691,7 @@ export function RecommendationView({
                           </div>
                         </div>
 
-                        {/* Detalhes expandidos (#1 sempre visível; #2-#5 via DETALHES) */}
+                        {/* Detalhes expandidos (#1 sempre visível; #2-#15 via DETALHES) */}
                         {isExpanded && (
                           <>
                             <div className="grid grid-cols-1 gap-x-5 gap-y-2.5 border-t-2 border-v3-cream-2 pt-3 md:grid-cols-3">

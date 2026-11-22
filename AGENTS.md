@@ -75,8 +75,8 @@ scripts/build-pool.ts       gera data/pool.json a partir da PokéAPI
 
 | Modo         | Entrada                                           | Saída                                                                     |
 | ------------ | ------------------------------------------------- | ------------------------------------------------------------------------- |
-| `complement` | Time com 1 a 5 Pokémon (padrão: 3)                | Top 5 candidatos para a próxima vaga e, opcionalmente, time completo de 6 |
-| `opponent`   | 1 a 6 Pokémon do oponente + time opcional (0 a 5) | Top 5 que acertam o oponente com vantagem e resistem aos tipos dele       |
+| `complement` | Time com 1 a 5 Pokémon (padrão: 3)                | Top 15 candidatos para a próxima vaga e, opcionalmente, time completo de 6 |
+| `opponent`   | 1 a 6 Pokémon do oponente + time opcional (0 a 5) | Top 15 que acertam o oponente com vantagem e resistem aos tipos dele       |
 
 ## Regras de negócio
 
@@ -161,7 +161,7 @@ getRecommendations(
   opponent: number[],              // ids do time adversário (modo "opponent")
   mode: "complement" | "opponent",
   weights: EngineWeights,          // { attack: number, defense: number, stats: number, redundancy: number }
-  limit: number                    // padrão 5
+  limit: number                    // padrão 15
 ): RecommendationCandidate[]
 
 // Formato de cada candidato recomendado:
@@ -244,7 +244,7 @@ Essas decisões são premissas do modelo e devem ser apresentadas assim.
 
 ## Critérios de aceite
 
-- Com um time de 3 Pokémon, o modo complementar devolve 5 candidatos sem repetir os do time.
+- Com um time de 3 Pokémon, o modo complementar devolve 15 candidatos sem repetir os do time.
 - Mexer em um slider reordena o ranking sem recarregar a página.
 - Toda recomendação traz score, componentes e pelo menos 3 justificativas.
 - Mesma entrada e mesmos pesos produzem sempre o mesmo resultado.
