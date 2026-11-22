@@ -50,7 +50,7 @@ function formatMultiplier(mult: number): string {
   return `${mult.toString().replace(".", ",")}x`;
 }
 
-function formatTypeList(types: readonly PokemonType[], maxItems: number = 4): string {
+export function formatTypeList(types: readonly PokemonType[], maxItems: number = 4): string {
   const labels = types.slice(0, maxItems).map((type) => getTypeName(type));
   const extra = types.length - labels.length;
   if (extra > 0) {
@@ -237,7 +237,7 @@ export function generateExplanations(
     }
   } else if (impact.mode === "complement") {
     // 1. Cobertura ofensiva real (somente tipos ainda não cobertos pelo time)
-    if (impact.totalUncoveredBefore === 0) {
+    if (impact.totalUncoveredBefore === 0 && impact.lostCoverage.length === 0) {
       reasons.push(
         `O time já cobre os 18 tipos ofensivamente; mantém a cobertura completa.`,
       );
@@ -245,6 +245,10 @@ export function generateExplanations(
       const plural = impact.newlyCovered.length > 1;
       reasons.push(
         `Cobre ${impact.newlyCovered.length} ${plural ? "novos tipos ausentes" : "novo tipo ausente"} no time: ${formatTypeList(impact.newlyCovered)} (${impact.coveredBefore}→${impact.coveredAfter}/18).`,
+      );
+    } else if (impact.lostCoverage.length > 0) {
+      reasons.push(
+        `Cobertura ofensiva cai de ${impact.coveredBefore}/18 para ${impact.coveredAfter}/18 ao abrir mão de ${formatTypeList(impact.lostCoverage)}.`,
       );
     } else {
       reasons.push(
