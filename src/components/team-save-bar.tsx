@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Save, Plus, Copy, Pencil, Check, X, ShieldAlert, MoreVertical, FolderOpen } from "lucide-react";
-import { Button } from "@/components/ui/8bit/button";
-import { Badge } from "@/components/ui/8bit/badge";
+import { Plus, Copy, Pencil, Check, X, ShieldAlert, MoreVertical, FolderOpen } from "lucide-react";
 import { TEAM_NAME_MAX } from "@/features/teams/types";
 import { type TeamEditorStatus, canSave } from "@/features/teams/editor";
 import { playRetroSelectSound } from "@/features/audio/sound-effects";
@@ -43,7 +41,6 @@ export function TeamSaveBar({
   const copyEnabled = canSave(count);
   const newEnabled = count > 0 || openName !== null;
 
-  // Keyboard shortcut Ctrl+S / Cmd+S
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key === "s") {
@@ -57,7 +54,6 @@ export function TeamSaveBar({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [saveEnabled, busy, onSave]);
 
-  // Handle outside click & escape for 3 dots menu
   useEffect(() => {
     if (!menuOpen) return;
 
@@ -95,137 +91,129 @@ export function TeamSaveBar({
   }
 
   return (
-    <div className="flex shrink-0 flex-col gap-1.5 border-b-2 border-foreground/20 bg-muted/20 px-3 py-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {/* Left: Team name & status badge */}
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          {editing ? (
-            <form
-              className="flex min-w-0 flex-1 items-center gap-1"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void commitRename();
+    <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {editing ? (
+          <form
+            className="flex min-w-0 items-center gap-1"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void commitRename();
+            }}
+          >
+            <input
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  setEditing(false);
+                  setRenameError(null);
+                  setDraft(openName ?? "");
+                }
               }}
+              maxLength={TEAM_NAME_MAX}
+              aria-label="Novo nome do time"
+              autoFocus
+              className="v3-font-mono h-8 w-40 rounded-none border-2 border-v3-ink bg-white px-2 text-[0.8125rem] text-v3-ink"
+            />
+            <button
+              type="submit"
+              disabled={busy}
+              aria-label="Confirmar nome"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-green text-white"
             >
-              <input
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    event.preventDefault();
-                    setEditing(false);
-                    setRenameError(null);
-                    setDraft(openName ?? "");
-                  }
-                }}
-                maxLength={TEAM_NAME_MAX}
-                aria-label="Novo nome do time"
-                autoFocus
-                className="h-8 min-w-0 w-full max-w-44 flex-1 border-2 border-foreground bg-background px-2 text-[0.625rem] retro"
-              />
-              <Button type="submit" size="sm" disabled={busy} className="h-7 text-[0.5rem] retro px-2">
-                <Check className="size-3" />
-              </Button>
-              <Button
+              <Check className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label="Cancelar renomeação"
+              onClick={() => setEditing(false)}
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-cream-2 text-v3-ink"
+            >
+              <X className="size-3.5" />
+            </button>
+          </form>
+        ) : (
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="v3-font-pixel truncate text-[0.8125rem] font-bold tracking-[0.06em] uppercase text-v3-ink">
+              {openName ?? "TIME ATUAL"}
+            </span>
+
+            {openName && (
+              <button
                 type="button"
-                size="sm"
-                variant="outline"
-                className="h-7 text-[0.5rem] retro px-2"
-                onClick={() => setEditing(false)}
+                onClick={startRename}
+                disabled={busy}
+                title="Renomear time"
+                aria-label="Renomear time"
+                className="cursor-pointer p-1 text-v3-ink-2 hover:text-v3-ink"
               >
-                <X className="size-3" />
-              </Button>
-            </form>
-          ) : (
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-              <span className="truncate text-[0.625rem] sm:text-[0.6875rem] retro font-bold text-foreground">
-                {openName ?? "TIME ATUAL"}
+                <Pencil className="size-3.5" />
+              </button>
+            )}
+
+            {status === "saved" && (
+              <span
+                data-slot="team-status-badge"
+                data-status="saved"
+                className="v3-font-pixel rounded-none border-2 border-v3-green bg-v3-green px-2 py-0.5 text-[0.75rem] font-bold uppercase text-white"
+              >
+                SALVO
               </span>
+            )}
+            {status === "dirty" && (
+              <span
+                data-slot="team-status-badge"
+                data-status="dirty"
+                className="v3-font-pixel rounded-none border-2 border-v3-ink bg-v3-gold px-2 py-0.5 text-[0.75rem] font-bold uppercase text-v3-ink"
+              >
+                NÃO SALVO
+              </span>
+            )}
+            {status === "unsaved" && (
+              <span
+                data-slot="team-status-badge"
+                data-status="unsaved"
+                className="v3-font-pixel rounded-none border-2 border-v3-gold bg-v3-gold/30 px-2 py-0.5 text-[0.75rem] font-bold uppercase text-v3-ink"
+              >
+                NÃO GRAVADO
+              </span>
+            )}
+          </div>
+        )}
 
-              {openName && (
-                <button
-                  type="button"
-                  onClick={startRename}
-                  disabled={busy}
-                  title="Renomear time"
-                  className="p-0.5 text-muted-foreground hover:text-foreground opacity-70 hover:opacity-100 cursor-pointer"
-                >
-                  <Pencil className="size-3" />
-                </button>
-              )}
-
-              {/* Status Badge */}
-              {status === "saved" && (
-                <Badge
-                  data-slot="team-status-badge"
-                  data-status="saved"
-                  className="bg-emerald-600/90 text-white text-[0.5rem] retro py-0 px-1.5 border-emerald-700"
-                >
-                  SALVO
-                </Badge>
-              )}
-              {status === "dirty" && (
-                <Badge
-                  data-slot="team-status-badge"
-                  data-status="dirty"
-                  className="bg-amber-500/90 text-zinc-950 text-[0.5rem] retro py-0 px-1.5 border-amber-600 animate-pulse"
-                >
-                  NÃO SALVO
-                </Badge>
-              )}
-              {status === "unsaved" && (
-                <Badge
-                  data-slot="team-status-badge"
-                  data-status="unsaved"
-                  className="bg-blue-600/90 text-white text-[0.5rem] retro py-0 px-1.5 border-blue-700"
-                >
-                  NÃO GRAVADO
-                </Badge>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Right: Primary Save Button + 3 Dots Menu (More Options) */}
         <div className="flex shrink-0 items-center gap-1.5">
-          <Button
+          <button
             type="button"
-            size="sm"
-            variant={saveEnabled ? "default" : "outline"}
             disabled={!saveEnabled || busy}
             onClick={onSave}
             title="Salvar alterações (Ctrl+S)"
-            className={`text-[0.5625rem] retro h-7 px-2.5 flex items-center gap-1 cursor-pointer ${
-              saveEnabled ? "bg-primary text-primary-foreground shadow-sm" : "opacity-60"
-            }`}
+            className="v3-font-pixel inline-flex h-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-ink px-3 text-[0.8125rem] font-bold tracking-[0.08em] uppercase text-v3-cream hover:bg-v3-night-2 disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <Save className="size-3" />
-            <span>SALVAR</span>
-          </Button>
+            SALVAR
+          </button>
 
-          {/* 3 Dots Menu Button */}
           <div ref={menuRef} className="relative">
-            <Button
+            <button
               type="button"
-              size="sm"
-              variant="outline"
               aria-label="Mais opções do time"
               title="Mais opções"
               onClick={() => {
                 playRetroSelectSound();
                 setMenuOpen((prev) => !prev);
               }}
-              className={`h-7 px-1.5 text-[0.5625rem] retro flex items-center justify-center cursor-pointer ${
-                menuOpen ? "bg-muted border-foreground" : ""
+              className={`inline-flex size-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink text-v3-ink ${
+                menuOpen ? "bg-v3-gold" : "bg-white hover:bg-v3-cream-2"
               }`}
             >
-              <MoreVertical className="size-3.5" />
-            </Button>
+              <MoreVertical className="size-4" />
+            </button>
 
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-full mt-1 w-52 border-3 border-foreground bg-card p-1.5 shadow-xl z-50 animate-in fade-in zoom-in-95 text-foreground"
+                className="absolute right-0 top-full z-50 mt-1 w-56 rounded-none border-4 border-v3-ink bg-v3-cream p-1.5 text-v3-ink v3-bevel-cream"
               >
                 {onOpenLibrary && (
                   <button
@@ -236,9 +224,9 @@ export function TeamSaveBar({
                       setMenuOpen(false);
                       onOpenLibrary();
                     }}
-                    className="flex items-center gap-2 w-full p-1.5 text-left text-[0.5625rem] retro hover:bg-muted cursor-pointer transition-colors"
+                    className="v3-font-pixel flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-[0.8125rem] font-bold uppercase hover:bg-v3-cream-2"
                   >
-                    <FolderOpen className="size-3 text-muted-foreground" />
+                    <FolderOpen className="size-3.5 text-v3-blue" />
                     <span>Usar Time Existente</span>
                   </button>
                 )}
@@ -251,9 +239,9 @@ export function TeamSaveBar({
                       setMenuOpen(false);
                       startRename();
                     }}
-                    className="flex items-center gap-2 w-full p-1.5 text-left text-[0.5625rem] retro hover:bg-muted cursor-pointer transition-colors"
+                    className="v3-font-pixel flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-[0.8125rem] font-bold uppercase hover:bg-v3-cream-2"
                   >
-                    <Pencil className="size-3 text-muted-foreground" />
+                    <Pencil className="size-3.5 text-v3-ink-2" />
                     <span>Renomear Time</span>
                   </button>
                 )}
@@ -265,13 +253,13 @@ export function TeamSaveBar({
                     setMenuOpen(false);
                     onCopy();
                   }}
-                  className="flex items-center gap-2 w-full p-1.5 text-left text-[0.5625rem] retro hover:bg-muted cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="v3-font-pixel flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-[0.8125rem] font-bold uppercase hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <Copy className="size-3 text-muted-foreground" />
+                  <Copy className="size-3.5 text-v3-ink-2" />
                   <span>Salvar como Cópia</span>
                 </button>
 
-                <div className="h-px bg-foreground/20 my-1" />
+                <div className="my-1 h-0.5 bg-v3-ink/20" />
 
                 <button
                   type="button"
@@ -280,9 +268,9 @@ export function TeamSaveBar({
                     setMenuOpen(false);
                     onNew();
                   }}
-                  className="flex items-center gap-2 w-full p-1.5 text-left text-[0.5625rem] retro text-destructive hover:bg-destructive/10 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="v3-font-pixel flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-[0.8125rem] font-bold uppercase text-v3-red hover:bg-v3-red-soft disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <Plus className="size-3" />
+                  <Plus className="size-3.5" />
                   <span>Limpar / Novo</span>
                 </button>
               </div>
@@ -291,10 +279,12 @@ export function TeamSaveBar({
         </div>
       </div>
 
-      {/* Error messages banner */}
       {(renameError || actionError) && (
-        <div className="flex items-center gap-1 text-[0.5625rem] retro text-destructive bg-destructive/10 p-1 border border-destructive/40">
-          <ShieldAlert className="size-3 shrink-0" />
+        <div
+          role="alert"
+          className="v3-caption flex items-center gap-1.5 border-2 border-v3-red bg-v3-red-soft px-2 py-1 text-[0.75rem] font-semibold text-v3-red"
+        >
+          <ShieldAlert className="size-3.5 shrink-0" />
           <span>{renameError || actionError}</span>
         </div>
       )}

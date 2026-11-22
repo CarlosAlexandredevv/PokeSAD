@@ -22,24 +22,27 @@ export function TeamNameDialog({
   onConfirm,
   onCancel,
 }: TeamNameDialogProps) {
-  const modalRef = useModalFocus<HTMLFormElement>(open, () => { if (!busy) onCancel(); });
+  const modalRef = useModalFocus<HTMLFormElement>(open, () => {
+    if (!busy) onCancel();
+  });
   const [name, setName] = useState("");
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm animate-in fade-in">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-v3-ink/80 p-4">
       <form
         ref={modalRef}
         aria-modal="true"
         role="dialog"
         aria-label={title}
-        className="w-full max-w-sm border-4 border-foreground bg-card p-4"
+        data-slot="v3-panel"
+        className="w-full max-w-sm rounded-none border-4 border-v3-ink bg-v3-cream p-5 text-v3-ink v3-bevel-cream"
         onSubmit={(event) => {
           event.preventDefault();
           onConfirm(name);
         }}
       >
-        <h2 className="mb-3 text-xs retro">{title}</h2>
+        <h2 className="v3-title-panel mb-3 text-[1rem] text-v3-ink">{title}</h2>
         <input
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -47,14 +50,19 @@ export function TeamNameDialog({
           aria-label="Nome do time"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "team-name-error" : undefined}
-          className="h-8 w-full border-2 border-foreground bg-background px-2 text-[0.6875rem] retro"
+          placeholder="Ex: Time Kanto"
+          className="v3-font-mono h-10 w-full rounded-none border-2 border-v3-ink bg-white px-3 text-[0.875rem] text-v3-ink"
         />
-        {error ? <p id="team-name-error" role="alert" className="mt-2 text-[0.625rem] retro text-destructive">{error}</p> : null}
-        <div className="mt-3 flex gap-2">
-          <Button type="submit" size="sm" disabled={busy} className="text-[0.5625rem] retro">
+        {error ? (
+          <p id="team-name-error" role="alert" className="v3-caption mt-2 font-semibold text-v3-red">
+            {error}
+          </p>
+        ) : null}
+        <div className="mt-4 flex gap-2">
+          <Button type="submit" v3Tone="gold" size="sm" disabled={busy}>
             GRAVAR
           </Button>
-          <Button type="button" size="sm" variant="outline" disabled={busy} className="text-[0.5625rem] retro" onClick={onCancel}>
+          <Button type="button" v3Tone="cream" size="sm" disabled={busy} onClick={onCancel}>
             CANCELAR
           </Button>
         </div>

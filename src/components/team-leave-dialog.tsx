@@ -27,38 +27,51 @@ export function TeamLeaveDialog({
   error,
   onChoice,
 }: TeamLeaveDialogProps) {
-  const modalRef = useModalFocus<HTMLElement>(open && choices.length > 0, () => { if (!busy && choices.includes("cancel")) onChoice("cancel"); });
+  const modalRef = useModalFocus<HTMLElement>(open && choices.length > 0, () => {
+    if (!busy && choices.includes("cancel")) onChoice("cancel");
+  });
   if (!open || choices.length === 0) return null;
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm animate-in fade-in">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-v3-ink/80 p-4">
       <section
         ref={modalRef}
         aria-modal="true"
         role="dialog"
         aria-label="Alterações não gravadas"
-        className="w-full max-w-sm border-4 border-foreground bg-card p-4 shadow-2xl"
+        data-slot="v3-panel"
+        className="w-full max-w-md rounded-none border-4 border-v3-ink bg-v3-cream p-5 text-v3-ink v3-bevel-cream"
       >
-        <h2 className="mb-2 text-xs retro font-bold text-foreground">
+        <h2 className="v3-title-panel mb-2 text-[1rem] text-v3-ink">
           ALTERAÇÕES NÃO GRAVADAS
         </h2>
-        <p className="mb-3 text-[0.625rem] retro text-muted-foreground leading-relaxed">
+        <p className="v3-body mb-4 text-[0.875rem] leading-relaxed text-v3-ink-2">
           {intent === "open"
             ? targetTeamName
               ? `Você possui Pokémon não salvos na arena. Deseja salvar o time atual antes de carregar "${targetTeamName}", ou descartar e abrir direto?`
               : "Você possui Pokémon não salvos na arena. O que deseja fazer antes de carregar o time selecionado?"
             : "Você possui Pokémon não salvos na arena. Deseja salvar o time atual antes de começar um novo?"}
         </p>
-        {error ? <p role="alert" className="mb-2 text-[0.625rem] retro text-destructive">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="v3-caption mb-3 font-semibold text-v3-red">
+            {error}
+          </p>
+        ) : null}
         <div className="flex flex-col gap-2">
           {choices.map((choice) => (
             <Button
               key={choice}
               type="button"
               size="sm"
-              variant={choice === "cancel" ? "outline" : choice === "discard-and-continue" ? "secondary" : "default"}
+              v3Tone={
+                choice === "cancel"
+                  ? "cream"
+                  : choice === "discard-and-continue"
+                    ? "red"
+                    : "gold"
+              }
               disabled={busy}
-              className="text-[0.5625rem] retro h-8 w-full justify-center"
+              className="w-full justify-center"
               onClick={() => onChoice(choice)}
             >
               {leaveActionLabel(choice, intent)}

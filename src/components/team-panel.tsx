@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import { Dices } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/8bit/card";
+import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { TeamSlot } from "@/components/team-slot";
 import type { Pokemon } from "@/features/pokemon/pool";
 import { openRandomSlots } from "@/features/pokemon/roll-random-team";
@@ -12,6 +11,7 @@ export type TeamPanelProps = {
   title: string;
   team: Pokemon[];
   maxSlots?: number;
+  columns?: 3 | 6;
   replace: boolean;
   onReplaceChange: (replace: boolean) => void;
   fromBox?: boolean;
@@ -32,6 +32,7 @@ export function TeamPanel({
   title,
   team,
   maxSlots = 6,
+  columns = 6,
   replace,
   onReplaceChange,
   fromBox = false,
@@ -51,50 +52,40 @@ export function TeamPanel({
   const effectiveRandomCount = Math.min(randomCount, openSlots);
   const drawNoun = fromBox ? "Pokémon da box" : "Pokémon";
 
-  const colors = isAlly
-    ? {
-        cardBorder: "border-blue-600",
-        headerBorder: "border-blue-600/30",
-        headerBg: "bg-blue-600/10",
-        dot: "bg-blue-600",
-        text: "text-blue-600 dark:text-blue-400",
-        accent: "accent-blue-600",
-        controlBorder: "border-blue-600/40",
-        hoverBg: "hover:bg-blue-600/20",
-      }
-    : {
-        cardBorder: "border-red-600",
-        headerBorder: "border-red-600/30",
-        headerBg: "bg-red-600/10",
-        dot: "bg-red-600",
-        text: "text-red-600 dark:text-red-400",
-        accent: "accent-red-600",
-        controlBorder: "border-red-600/40",
-        hoverBg: "hover:bg-red-600/20",
-      };
+  const accentBorder = isAlly ? "border-v3-blue" : "border-v3-red";
+  const accentText = isAlly ? "text-v3-blue" : "text-v3-red";
+  const accentHover = isAlly ? "hover:bg-v3-blue-soft" : "hover:bg-v3-red-soft";
+  const accentCheckbox = isAlly ? "accent-v3-blue" : "accent-v3-red";
+
+  const gridClass =
+    columns === 6
+      ? "grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6"
+      : "grid grid-cols-2 gap-2.5 sm:grid-cols-3";
 
   return (
-    <Card data-slot="team-panel" data-tone={tone} className={`flex h-auto w-full flex-col gap-0! overflow-hidden border-4 py-0! lg:h-full lg:min-h-0 ${colors.cardBorder} bg-card shadow-xl`}>
-      <CardHeader data-slot="panel-header" className={`flex shrink-0 flex-col items-stretch gap-2 border-b-2 ${colors.headerBorder} ${colors.headerBg} py-2 sm:py-3`}>
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            data-slot="panel-dot"
-            aria-hidden="true"
-            className={`size-3 shrink-0 ${colors.dot}`}
-          />
-          <CardTitle
-            data-slot="panel-title"
-            className={`truncate text-xs sm:text-base retro ${colors.text}`}
-          >
-            {title}
-          </CardTitle>
-        </div>
-
-        <div data-tour="random" className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+    <V3Panel
+      data-slot="team-panel"
+      data-tone={tone}
+      tone="cream"
+      headerTone={isAlly ? "blue" : "red"}
+      headerTitle={title}
+      headerRight={
+        <span className="v3-font-mono text-[0.9375rem] font-semibold tabular-nums text-white">
+          {team.length}/{maxSlots}
+        </span>
+      }
+      className="flex w-full flex-col overflow-visible"
+    >
+      {/* Barra de controles: Substituir, Da box, Qtd, Aleatório + Ações de salvamento/limpar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b-2 border-v3-cream-2 bg-v3-cream px-4 py-2.5">
+        <div
+          data-tour="random"
+          className="flex flex-wrap items-center gap-3"
+        >
           <label
             data-slot="panel-replace-label"
             title="Marcado troca os Pokémon atuais. Desmarcado só preenche vagas livres."
-            className={`flex cursor-pointer items-center gap-1 retro text-[0.5rem] ${colors.text}`}
+            className="v3-font-mono flex cursor-pointer items-center gap-1.5 text-[0.8125rem] text-v3-ink"
           >
             <input
               type="checkbox"
@@ -105,9 +96,9 @@ export function TeamPanel({
                   ? "Substituir os Pokémon que já estão no seu time"
                   : "Substituir os Pokémon que já estão na equipe inimiga"
               }
-              className={`size-3 ${colors.accent}`}
+              className={`size-4 cursor-pointer ${accentCheckbox}`}
             />
-            <span>SUBSTITUIR</span>
+            <span>Substituir</span>
           </label>
 
           {onFromBoxChange ? (
@@ -117,7 +108,7 @@ export function TeamPanel({
                   ? "Sorteia só os Pokémon marcados na sua box."
                   : "Sorteia na Pokédex inteira. Marque para usar só a sua box."
               }
-              className={`flex cursor-pointer items-center gap-1 retro text-[0.5rem] ${colors.text}`}
+              className="v3-font-mono flex cursor-pointer items-center gap-1.5 text-[0.8125rem] text-v3-ink"
             >
               <input
                 type="checkbox"
@@ -128,30 +119,33 @@ export function TeamPanel({
                     ? "Sortear só Pokémon da sua box"
                     : "Sortear só Pokémon da sua box na equipe inimiga"
                 }
-                className={`size-3 ${colors.accent}`}
+                className={`size-4 cursor-pointer ${accentCheckbox}`}
               />
-              <span>DA BOX</span>
+              <span>Da box</span>
             </label>
           ) : null}
 
-          <select
-            data-slot="panel-random-select"
-            value={openSlots === 0 ? "" : effectiveRandomCount}
-            disabled={openSlots === 0}
-            aria-label={
-              isAlly
-                ? "Quantidade de Pokémon aleatórios do seu time"
-                : "Quantidade de Pokémon aleatórios da equipe inimiga"
-            }
-            onChange={(event) => onRandomCountChange(Number(event.target.value))}
-            className={`h-8 cursor-pointer border ${colors.controlBorder} bg-background px-1 retro text-[0.5625rem] sm:h-6 ${colors.text} disabled:cursor-not-allowed disabled:opacity-40`}
-          >
-            {Array.from({ length: openSlots }, (_, index) => index + 1).map((count) => (
-              <option key={count} value={count}>
-                {count}
-              </option>
-            ))}
-          </select>
+          <label className="v3-font-mono flex items-center gap-1.5 text-[0.8125rem] text-v3-ink-2">
+            <span>Qtd</span>
+            <select
+              data-slot="panel-random-select"
+              value={openSlots === 0 ? "" : effectiveRandomCount}
+              disabled={openSlots === 0}
+              aria-label={
+                isAlly
+                  ? "Quantidade de Pokémon aleatórios do seu time"
+                  : "Quantidade de Pokémon aleatórios da equipe inimiga"
+              }
+              onChange={(event) => onRandomCountChange(Number(event.target.value))}
+              className="v3-font-mono h-8 cursor-pointer rounded-none border-2 border-v3-ink bg-white px-2 text-[0.8125rem] font-semibold text-v3-ink disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              {Array.from({ length: openSlots }, (_, index) => index + 1).map((count) => (
+                <option key={count} value={count}>
+                  {count}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <button
             type="button"
@@ -163,47 +157,41 @@ export function TeamPanel({
                 ? `Substituir ${isAlly ? "o time" : "a equipe"} por ${effectiveRandomCount} ${drawNoun}`
                 : `Completar com até ${effectiveRandomCount} ${drawNoun}`
             }
-            className={`flex h-8 cursor-pointer items-center gap-1 border ${colors.controlBorder} px-1.5 ${colors.hoverBg} ${colors.text} retro text-[0.5625rem] disabled:cursor-not-allowed disabled:opacity-40 sm:h-6`}
+            className={`v3-font-pixel inline-flex h-8 cursor-pointer items-center justify-center rounded-none border-2 ${accentBorder} bg-white px-3 text-[0.8125rem] font-bold tracking-[0.08em] uppercase ${accentText} ${accentHover} disabled:cursor-not-allowed disabled:opacity-45`}
           >
-            <Dices className="size-3" />
-            <span className="hidden sm:inline">ALEATÓRIO</span>
+            ALEATÓRIO
           </button>
-
-          <span className="text-[0.625rem] retro font-bold text-muted-foreground">
-            {team.length}/{maxSlots}
-          </span>
         </div>
-      </CardHeader>
 
-      {headerSubBar}
+        {headerSubBar ? (
+          <div className="min-w-0">{headerSubBar}</div>
+        ) : null}
+      </div>
 
-      <CardContent className="flex flex-col p-2 sm:p-2.5 lg:min-h-0 lg:flex-1">
-        <div className="grid w-full grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:h-full lg:min-h-0 lg:grid-rows-2">
+      {/* Grade de slots */}
+      <div className="p-3 sm:p-4">
+        <div className={gridClass}>
           {Array.from({ length: maxSlots }, (_, index) => {
             const pokemon = team[index] ?? null;
             return (
-              <div
+              <TeamSlot
                 key={pokemon?.id ?? `empty-${tone}-${index}`}
-                className="flex min-w-0 items-center justify-center lg:h-full lg:min-h-0 lg:[container-type:size]"
-              >
-                <TeamSlot
-                  pokemon={pokemon}
-                  index={index}
-                  tone={tone}
-                  canMovePrevious={pokemon !== null && index > 0}
-                  canMoveNext={pokemon !== null && index < team.length - 1}
-                  onPick={() => onPickSlot(index, pokemon ? "replace" : "add")}
-                  onRemove={() => onRemoveSlot(index)}
-                  onMovePrevious={() => onMoveSlotPrevious(index)}
-                  onMoveNext={() => onMoveSlotNext(index)}
-                />
-              </div>
+                pokemon={pokemon}
+                index={index}
+                tone={tone}
+                canMovePrevious={pokemon !== null && index > 0}
+                canMoveNext={pokemon !== null && index < team.length - 1}
+                onPick={() => onPickSlot(index, pokemon ? "replace" : "add")}
+                onRemove={() => onRemoveSlot(index)}
+                onMovePrevious={() => onMoveSlotPrevious(index)}
+                onMoveNext={() => onMoveSlotNext(index)}
+              />
             );
           })}
         </div>
-      </CardContent>
+      </div>
 
       {footer ? <div className="relative z-20 shrink-0">{footer}</div> : null}
-    </Card>
+    </V3Panel>
   );
 }

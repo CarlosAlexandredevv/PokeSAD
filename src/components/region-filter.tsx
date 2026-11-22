@@ -2,16 +2,21 @@
 
 import { REGIONS, type RegionId } from "@/features/pokemon/generations";
 import { playRetroSelectSound } from "@/features/audio/sound-effects";
+import { cn } from "@/lib/utils";
 
 type RegionFilterProps = {
   selected: readonly RegionId[];
   onChange: (next: RegionId[]) => void;
+  surface?: "cream" | "night";
+  className?: string;
 };
 
-const chip =
-  "min-h-8 px-2 py-1 border-2 cursor-pointer whitespace-nowrap shrink-0 uppercase";
-
-export function RegionFilter({ selected, onChange }: RegionFilterProps) {
+export function RegionFilter({
+  selected,
+  onChange,
+  surface = "cream",
+  className,
+}: RegionFilterProps) {
   function toggle(id: RegionId) {
     playRetroSelectSound();
     onChange(
@@ -21,9 +26,24 @@ export function RegionFilter({ selected, onChange }: RegionFilterProps) {
     );
   }
 
+  const inactiveChip =
+    surface === "night"
+      ? "border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
+      : "border-v3-ink bg-white text-v3-ink hover:bg-v3-cream-2";
+
+  const labelTone =
+    surface === "night" ? "text-v3-cream/75" : "text-v3-ink-2";
+
   return (
-    <div className="flex flex-wrap items-center gap-1.5 pb-1 text-[0.5rem] sm:text-[0.5625rem] retro">
-      <span className="shrink-0 text-muted-foreground">Região</span>
+    <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
+      <span
+        className={cn(
+          "v3-font-pixel shrink-0 text-[0.75rem] font-bold tracking-[0.08em] uppercase",
+          labelTone,
+        )}
+      >
+        REGIÃO
+      </span>
       <button
         type="button"
         aria-pressed={selected.length === 0}
@@ -31,13 +51,14 @@ export function RegionFilter({ selected, onChange }: RegionFilterProps) {
           playRetroSelectSound();
           onChange([]);
         }}
-        className={`${chip} ${
+        className={cn(
+          "v3-font-pixel min-h-8 shrink-0 cursor-pointer rounded-none border-2 px-2.5 py-1 text-[0.75rem] font-bold tracking-[0.06em] uppercase whitespace-nowrap transition-colors",
           selected.length === 0
-            ? "bg-foreground text-background border-foreground font-bold"
-            : "bg-background text-muted-foreground border-border hover:text-foreground"
-        }`}
+            ? "border-v3-ink bg-v3-gold text-v3-ink"
+            : inactiveChip,
+        )}
       >
-        Todas
+        TODAS
       </button>
       {REGIONS.map((region) => {
         const active = selected.includes(region.id);
@@ -47,11 +68,12 @@ export function RegionFilter({ selected, onChange }: RegionFilterProps) {
             type="button"
             aria-pressed={active}
             onClick={() => toggle(region.id)}
-            className={`${chip} ${
+            className={cn(
+              "v3-font-pixel min-h-8 shrink-0 cursor-pointer rounded-none border-2 px-2.5 py-1 text-[0.75rem] font-bold tracking-[0.06em] uppercase whitespace-nowrap transition-colors",
               active
-                ? "bg-foreground text-background border-foreground font-bold"
-                : "bg-background text-muted-foreground border-border hover:text-foreground"
-            }`}
+                ? "border-v3-ink bg-v3-gold text-v3-ink"
+                : inactiveChip,
+            )}
           >
             {region.gen} {region.label}
           </button>
