@@ -24,7 +24,7 @@ export function TypeChip({ type, className }: TypeChipProps) {
     <span
       data-slot="type-chip"
       className={cn(
-        "v3-font-pixel inline-flex items-center justify-center rounded-none border-2 border-v3-ink px-2 py-0.5 text-[0.75rem] leading-none font-bold tracking-[0.06em] uppercase",
+        "v3-font-pixel inline-flex max-w-full items-center justify-center rounded-none border-2 border-v3-ink px-2 py-0.5 text-center text-[0.75rem] leading-tight font-bold tracking-[0.06em] uppercase [overflow-wrap:anywhere]",
         cfg.bg,
         cfg.text,
         className,

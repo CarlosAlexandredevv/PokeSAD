@@ -106,15 +106,15 @@ export function MobileRecommendations({
   const isTeamFull = allyTeam.length >= 6;
 
   return (
-    <div className="flex h-full min-h-0 flex-col text-v3-cream">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden text-v3-cream">
       {/* Header fixo */}
-      <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between border-b-4 border-v3-ink bg-v3-night px-4 py-3">
+      <div className="z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-4 border-v3-ink bg-v3-night px-4 py-3">
         <Button type="button" v3Tone="cream" size="sm" onClick={onBack}>
           <ArrowLeft className="size-4" aria-hidden="true" />
           <span>EDITAR</span>
         </Button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             v3Tone="cream"
@@ -139,12 +139,12 @@ export function MobileRecommendations({
       </div>
 
       {/* Conteúdo */}
-      <div className="flex-1 overflow-y-auto p-4 pb-28">
+      <div className="min-h-0 flex-1 overflow-x-clip overflow-y-auto p-4 pb-6">
         <div className="mb-4">
           <span className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.12em] uppercase text-v3-gold">
             PASSO 2 · DECISÃO
           </span>
-          <h1 className="v3-title-panel mt-1 text-[1.125rem] text-v3-cream">
+          <h1 className="v3-title-panel mt-1 text-[min(1.125rem,5.2vw)] text-v3-cream">
             TOP RECOMENDAÇÕES
           </h1>
           <p className="v3-caption mt-1 text-v3-cream/80">
@@ -182,7 +182,7 @@ export function MobileRecommendations({
                 data-rank={1}
                 className="flex flex-col gap-3 rounded-none border-4 border-v3-gold bg-v3-cream p-4 text-v3-ink ring-4 ring-v3-ink"
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
                     data-slot="rank-badge"
                     className="v3-font-pixel rounded-none border-2 border-v3-ink bg-v3-gold px-2.5 py-0.5 text-[0.875rem] font-bold uppercase text-v3-ink"
@@ -194,8 +194,8 @@ export function MobileRecommendations({
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     <Image
                       src={bestChoice.pokemon.sprite}
                       alt={bestChoice.pokemon.name}
@@ -204,8 +204,8 @@ export function MobileRecommendations({
                       unoptimized
                       className="pixelated size-16 shrink-0 object-contain"
                     />
-                    <div className="min-w-0">
-                      <h2 className="v3-name truncate text-[1.375rem] capitalize text-v3-ink">
+                    <div className="min-w-0 flex-1">
+                      <h2 className="v3-name text-[1.375rem] capitalize text-v3-ink">
                         {bestChoice.pokemon.name}
                       </h2>
                       <div className="mt-1 flex flex-wrap gap-1">
@@ -216,7 +216,7 @@ export function MobileRecommendations({
                     </div>
                   </div>
 
-                  <div className="shrink-0 text-right">
+                  <div className="shrink-0 text-left sm:text-right">
                     <span className="v3-data text-[2.25rem] text-v3-ink">
                       {bestChoice.score.toFixed(1)}
                     </span>
@@ -293,7 +293,7 @@ export function MobileRecommendations({
                       data-rank={rankIndex + 2}
                       className="flex flex-col rounded-none border-4 border-v3-ink bg-v3-cream p-3.5 text-v3-ink v3-bevel-cream"
                     >
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2.5">
                         <span
                           data-slot="rank-badge"
                           className="v3-font-pixel inline-flex min-w-[2.25rem] shrink-0 items-center justify-center rounded-none border-2 border-v3-ink bg-v3-night px-2 py-1 text-[0.875rem] font-bold text-v3-cream"
@@ -310,8 +310,8 @@ export function MobileRecommendations({
                           className="pixelated size-12 shrink-0 object-contain"
                         />
 
-                        <div className="min-w-0 flex-1">
-                          <h4 className="v3-font-pixel truncate text-[1rem] font-bold capitalize text-v3-ink">
+                        <div className="min-w-[min(100%,8rem)] flex-1">
+                          <h4 className="v3-font-pixel text-[1rem] leading-tight font-bold capitalize text-v3-ink [overflow-wrap:anywhere]">
                             {candidate.pokemon.name}
                           </h4>
                           <div className="mt-0.5 flex flex-wrap gap-1">
@@ -321,24 +321,26 @@ export function MobileRecommendations({
                           </div>
                         </div>
 
-                        <span className="v3-font-pixel shrink-0 text-[1.25rem] font-bold tabular-nums text-v3-ink">
-                          {candidate.score.toFixed(1)}
-                        </span>
+                        <div className="ml-auto flex shrink-0 items-center gap-2">
+                          <span className="v3-font-pixel shrink-0 text-[1.25rem] font-bold tabular-nums text-v3-ink">
+                            {candidate.score.toFixed(1)}
+                          </span>
 
-                        <Button
-                          type="button"
-                          v3Tone="blue"
-                          size="sm"
-                          disabled={isTeamFull || alreadyInTeam}
-                          onClick={() => {
-                            playRetroConfirmSound();
-                            onAddPokemonToAlly(candidate.pokemon);
-                          }}
-                          aria-label={`Adicionar ${candidate.pokemon.name} ao time`}
-                          className="px-2.5"
-                        >
-                          <Plus className="size-4" aria-hidden="true" />
-                        </Button>
+                          <Button
+                            type="button"
+                            v3Tone="blue"
+                            size="sm"
+                            disabled={isTeamFull || alreadyInTeam}
+                            onClick={() => {
+                              playRetroConfirmSound();
+                              onAddPokemonToAlly(candidate.pokemon);
+                            }}
+                            aria-label={`Adicionar ${candidate.pokemon.name} ao time`}
+                            className="px-2.5"
+                          >
+                            <Plus className="size-4" aria-hidden="true" />
+                          </Button>
+                        </div>
                       </div>
 
                       <CandidateImpactBadges impact={candidate.impact} className="mt-2" />

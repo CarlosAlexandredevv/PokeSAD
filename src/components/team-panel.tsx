@@ -59,8 +59,8 @@ export function TeamPanel({
 
   const gridClass =
     columns === 6
-      ? "grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6"
-      : "grid grid-cols-2 gap-2.5 sm:grid-cols-3";
+      ? "grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.25rem),1fr))] gap-2.5"
+      : "grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2.5";
 
   return (
     <V3Panel
@@ -137,7 +137,7 @@ export function TeamPanel({
                   : "Quantidade de Pokémon aleatórios da equipe inimiga"
               }
               onChange={(event) => onRandomCountChange(Number(event.target.value))}
-              className="v3-font-mono h-8 cursor-pointer rounded-none border-2 border-v3-ink bg-white px-2 text-[0.8125rem] font-semibold text-v3-ink disabled:cursor-not-allowed disabled:opacity-45"
+              className="v3-font-mono min-h-8 cursor-pointer rounded-none border-2 border-v3-ink bg-white px-2 py-0.5 text-[0.8125rem] font-semibold text-v3-ink disabled:cursor-not-allowed disabled:opacity-45"
             >
               {Array.from({ length: openSlots }, (_, index) => index + 1).map((count) => (
                 <option key={count} value={count}>
@@ -157,7 +157,7 @@ export function TeamPanel({
                 ? `Substituir ${isAlly ? "o time" : "a equipe"} por ${effectiveRandomCount} ${drawNoun}`
                 : `Completar com até ${effectiveRandomCount} ${drawNoun}`
             }
-            className={`v3-font-pixel inline-flex h-8 cursor-pointer items-center justify-center rounded-none border-2 ${accentBorder} bg-white px-3 text-[0.8125rem] font-bold tracking-[0.08em] uppercase ${accentText} ${accentHover} disabled:cursor-not-allowed disabled:opacity-45`}
+            className={`v3-font-pixel inline-flex min-h-8 cursor-pointer items-center justify-center rounded-none border-2 ${accentBorder} bg-white px-3 py-1 text-[0.8125rem] font-bold tracking-[0.08em] uppercase ${accentText} ${accentHover} disabled:cursor-not-allowed disabled:opacity-45`}
           >
             ALEATÓRIO
           </button>

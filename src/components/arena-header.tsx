@@ -35,7 +35,7 @@ export function ArenaHeader({
         data-tour="modes"
         role="tablist"
         aria-label="Modo de análise"
-        className="inline-flex shrink-0 rounded-none border-4 border-v3-ink bg-v3-cream"
+        className="grid max-w-full grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-[4px] rounded-none border-4 border-v3-ink bg-v3-ink"
       >
         <button
           type="button"
@@ -46,7 +46,7 @@ export function ArenaHeader({
             onModeChange("opponent");
           }}
           className={cn(
-            "v3-font-pixel cursor-pointer rounded-none px-4 py-2 text-[0.875rem] font-bold tracking-[0.08em] uppercase transition-colors",
+            "v3-font-pixel cursor-pointer rounded-none px-4 py-2 text-center text-[0.875rem] font-bold tracking-[0.08em] uppercase transition-colors",
             mode === "opponent"
               ? "bg-v3-red text-white"
               : "bg-v3-cream text-v3-ink hover:bg-v3-cream-2",
@@ -64,7 +64,7 @@ export function ArenaHeader({
             onModeChange("complement");
           }}
           className={cn(
-            "v3-font-pixel cursor-pointer rounded-none border-l-4 border-v3-ink px-4 py-2 text-[0.875rem] font-bold tracking-[0.08em] uppercase transition-colors",
+            "v3-font-pixel cursor-pointer rounded-none px-4 py-2 text-center text-[0.875rem] font-bold tracking-[0.08em] uppercase transition-colors",
             mode === "complement"
               ? "bg-v3-blue text-white"
               : "bg-v3-cream text-v3-ink hover:bg-v3-cream-2",

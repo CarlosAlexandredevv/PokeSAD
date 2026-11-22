@@ -104,11 +104,11 @@ export function SavedTeamsModal({
         aria-modal="true"
         aria-label="Biblioteca de Times Pokémon"
         data-slot="v3-panel"
-        className="relative flex h-[90vh] max-h-[780px] w-full max-w-5xl flex-col overflow-hidden rounded-none border-4 border-v3-ink bg-v3-cream text-v3-ink"
+        className="relative flex h-[90dvh] w-full max-w-5xl flex-col overflow-hidden rounded-none border-4 border-v3-ink bg-v3-cream text-v3-ink"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header escuro */}
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b-4 border-v3-ink bg-v3-night px-4 py-3 text-v3-cream sm:px-5">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b-4 border-v3-ink bg-v3-night px-4 py-3 text-v3-cream sm:px-5">
           <div className="flex min-w-0 flex-wrap items-center gap-2.5">
             <h2 className="v3-title-panel text-[1rem] sm:text-[1.25rem]">
               BIBLIOTECA DE TIMES
@@ -209,7 +209,7 @@ export function SavedTeamsModal({
 
               {/* Grade de times salvos */}
               {filteredTeams.length > 0 && (
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-3">
                   {filteredTeams.map((team, idx) => {
                     const isCurrent = team.id === openTeamId;
                     const members = team.pokemonIds
@@ -341,7 +341,7 @@ export function SavedTeamsModal({
                         </div>
 
                         {/* Mini slots do time */}
-                        <div className="my-2 grid grid-cols-3 gap-1.5">
+                        <div className="my-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-1.5">
                           {members.map((p) => (
                             <div
                               key={p.id}
@@ -365,7 +365,7 @@ export function SavedTeamsModal({
                           {Array.from({ length: Math.max(0, 6 - members.length) }).map((_, emptyIdx) => (
                             <div
                               key={`empty-${emptyIdx}`}
-                              className="flex h-11 items-center justify-center rounded-none border-2 border-dashed border-v3-ink-2/30 bg-v3-cream/25"
+                              className="flex min-h-11 items-center justify-center rounded-none border-2 border-dashed border-v3-ink-2/30 bg-v3-cream/25 p-1"
                             >
                               <span className="v3-caption text-[0.75rem] text-v3-ink-2/60">
                                 vazio
@@ -387,13 +387,13 @@ export function SavedTeamsModal({
                         </div>
 
                         {/* Ações do card */}
-                        <div className="mt-3 flex items-center justify-between gap-2 border-t-2 border-v3-cream-2 pt-2.5">
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t-2 border-v3-cream-2 pt-2.5">
                           {confirmDeleteId === team.id ? (
-                            <div className="flex w-full items-center justify-between gap-2 border-2 border-v3-red bg-v3-red-soft p-1.5">
+                            <div className="flex w-full flex-wrap items-center justify-between gap-2 border-2 border-v3-red bg-v3-red-soft p-1.5">
                               <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-red">
                                 APAGAR TIME?
                               </span>
-                              <div className="flex gap-1.5">
+                              <div className="flex flex-wrap gap-1.5">
                                 <Button
                                   type="button"
                                   v3Tone="red"
@@ -465,7 +465,7 @@ export function SavedTeamsModal({
 
               {/* Slots vazios restantes (até 12, conforme Página 6) */}
               {emptySlotsCount > 0 && (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
                   {Array.from({ length: emptySlotsCount }, (_, idx) => {
                     const slotNum = filteredTeams.length + idx + 1;
                     return (

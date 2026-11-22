@@ -222,10 +222,10 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
         aria-labelledby="box-pc-title"
         data-slot="v3-panel"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-[92vh] max-h-[820px] w-full max-w-5xl flex-col overflow-hidden rounded-none border-4 border-v3-blue bg-v3-night text-v3-cream"
+        className="flex h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-none border-4 border-v3-blue bg-v3-night text-v3-cream"
       >
         {/* Header escuro */}
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b-4 border-v3-ink bg-v3-night-2 px-4 py-3 sm:px-5">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b-4 border-v3-ink bg-v3-night-2 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 flex-wrap items-center gap-3">
             <span
               aria-hidden="true"
@@ -233,7 +233,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
             />
             <h2
               id="box-pc-title"
-              className="v3-title-panel text-[1.125rem] text-v3-cream sm:text-[1.25rem]"
+              className="v3-title-panel text-[min(1.125rem,5.5vw)] text-v3-cream sm:text-[min(1.25rem,5.5vw)]"
             >
               POKÉ PC
             </h2>
@@ -254,12 +254,13 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
           </Button>
         </header>
 
-        {/* Corpo 2 colunas: BOX (5x6) + PESQUISAR (3 colunas) */}
-        <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.25fr)]">
+        {/* Corpo 2 colunas: BOX + PESQUISAR (empilha em telas estreitas ou 200%) */}
+        <div className="@container min-h-0 flex-1 overflow-y-auto">
+          <div className="grid min-h-full grid-cols-1 @[46rem]:h-full @[46rem]:grid-cols-[minmax(0,0.92fr)_minmax(0,1.25fr)]">
           {/* Coluna Esquerda: BOX (01..30 paginada) */}
           <section
             data-drop="box"
-            className={`flex min-h-0 flex-col border-b-4 border-v3-ink bg-v3-night p-4 md:border-r-4 md:border-b-0 ${
+            className={`flex min-h-0 flex-col border-b-4 border-v3-ink bg-v3-night p-4 @[46rem]:border-r-4 @[46rem]:border-b-0 ${
               dragOver === 'box' ? 'ring-2 ring-v3-gold ring-inset' : ''
             }`}
           >
@@ -313,7 +314,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
             )}
 
             <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,3.5rem),1fr))] gap-2">
                 {Array.from({ length: BOX_SLOTS_PER_PAGE }, (_, index) => {
                   const slotNumber = boxOffset + index + 1;
                   const pokemon = owned[boxOffset + index] ?? null;
@@ -474,7 +475,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                   Nenhum Pokémon encontrado.
                 </p>
               ) : (
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-2.5">
                   {shown.map((pokemon) => {
                     const stored = ownedSet.has(pokemon.id);
                     const lifting =
@@ -502,7 +503,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                             : 'border-v3-ink bg-v3-cream hover:bg-white'
                         } ${lifting ? 'opacity-40' : ''}`}
                       >
-                        <div className="flex w-full items-center justify-between gap-1">
+                        <div className="flex w-full flex-wrap items-center justify-between gap-1">
                           <span className="v3-font-mono text-[0.75rem] font-semibold text-v3-ink-2">
                             #{String(pokemon.id).padStart(3, '0')}
                           </span>
@@ -526,7 +527,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                           />
                         </div>
 
-                        <span className="v3-font-pixel w-full truncate text-center text-[0.9375rem] font-bold capitalize text-v3-ink">
+                        <span className="v3-font-pixel w-full text-center text-[0.9375rem] leading-tight font-bold capitalize text-v3-ink [overflow-wrap:anywhere]">
                           {pokemon.name}
                         </span>
 
@@ -542,6 +543,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
               )}
             </div>
           </section>
+          </div>
         </div>
       </div>
 

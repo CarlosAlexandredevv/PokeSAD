@@ -299,7 +299,7 @@ export function PokeSadApp({
               PETPROJECT · SAD
             </span>
 
-            <h1 className="v3-title-screen text-[2rem] leading-none tracking-[0.06em] sm:text-[3rem]">
+            <h1 className="v3-title-screen text-[min(2rem,10vw)] leading-none tracking-[0.06em] sm:text-[min(3rem,10vw)]">
               <span className="text-v3-cream [text-shadow:4px_4px_0_#d3202b]">
                 POKE
               </span>
@@ -341,7 +341,7 @@ export function PokeSadApp({
           </V3Panel>
 
           {/* 3 passos do fluxo */}
-          <div className="grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid w-full max-w-3xl grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
             {LOGIN_STEPS.map((step) => (
               <div
                 key={step.number}
@@ -428,7 +428,7 @@ export function PokeSadApp({
 
   if (activeStep === "decision") {
     return (
-      <div className="relative z-10 flex h-full min-h-0 w-full min-w-0 flex-col">
+      <div className="relative z-10 flex h-full min-h-0 w-full min-w-0 flex-col lg:h-auto lg:min-h-full">
         <V3TopBar
           authenticated
           activeStep="decision"
@@ -437,9 +437,9 @@ export function PokeSadApp({
           className="hidden lg:flex"
         />
 
-        <div className="min-h-0 flex-1 overflow-x-clip overflow-y-auto px-3 py-2 sm:px-6 sm:py-3">
+        <div className="min-h-0 flex-1 overflow-hidden lg:overflow-visible lg:px-6 lg:py-3">
           {/* Desktop Decision View */}
-          <div className="hidden h-full lg:block">
+          <div className="hidden lg:block">
             <RecommendationView
               allyTeam={battleSetup.team}
               opponentTeam={battleSetup.opponent}

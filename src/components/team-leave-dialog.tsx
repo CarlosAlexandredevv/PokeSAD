@@ -40,7 +40,7 @@ export function TeamLeaveDialog({
         role="dialog"
         aria-label="Alterações não gravadas"
         data-slot="v3-panel"
-        className="w-full max-w-md rounded-none border-4 border-v3-ink bg-v3-cream p-5 text-v3-ink v3-bevel-cream"
+        className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-none border-4 border-v3-ink bg-v3-cream p-5 text-v3-ink v3-bevel-cream"
       >
         <h2 className="v3-title-panel mb-2 text-[1rem] text-v3-ink">
           ALTERAÇÕES NÃO GRAVADAS

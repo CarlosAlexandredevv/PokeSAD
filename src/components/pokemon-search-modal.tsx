@@ -97,18 +97,18 @@ export function PokemonSearchModal({
         aria-label={title}
         data-slot="v3-panel"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-[94vh] max-h-[820px] w-full max-w-4xl flex-col overflow-hidden rounded-none border-4 border-v3-ink bg-v3-cream text-v3-ink sm:h-[88vh]"
+        className="flex h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-none border-4 border-v3-ink bg-v3-cream text-v3-ink sm:h-[88dvh]"
       >
         {/* Header escuro */}
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b-4 border-v3-ink bg-v3-night px-4 py-3 text-v3-cream">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b-4 border-v3-ink bg-v3-night px-4 py-3 text-v3-cream">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
             <span
               aria-hidden="true"
               className={`size-3.5 shrink-0 border-2 border-v3-cream/40 ${
                 teamColor === "blue" ? "bg-v3-blue" : "bg-v3-red"
               }`}
             />
-            <h2 className="v3-title-panel min-w-0 flex-1 truncate text-[1rem] sm:text-[1.125rem]">
+            <h2 className="v3-title-panel min-w-0 text-[min(1rem,5.5vw)] sm:text-[min(1.125rem,5.5vw)]">
               {title}
             </h2>
 
@@ -154,109 +154,111 @@ export function PokemonSearchModal({
           </div>
         )}
 
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-4">
-          {/* Busca */}
-          <div className="relative flex shrink-0 items-center">
-            <Search
-              aria-hidden="true"
-              className="pointer-events-none absolute left-3 size-4 text-v3-ink-2"
-            />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar por nome ou número (ex: 25 ou Pikachu)..."
-              autoFocus
-              className="v3-font-mono w-full rounded-none border-2 border-v3-ink bg-white py-2.5 pr-20 pl-9 text-[0.875rem] text-v3-ink placeholder:text-v3-ink-2/70 outline-none focus-visible:border-v3-blue"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="v3-font-pixel absolute right-2 cursor-pointer px-2 py-1 text-[0.75rem] font-bold uppercase text-v3-ink-2 hover:text-v3-ink"
-              >
-                LIMPAR
-              </button>
-            )}
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          {/* Busca sempre acessível no topo */}
+          <div className="shrink-0 border-b-2 border-v3-cream-2 bg-v3-cream px-4 py-3">
+            <div className="relative flex items-center">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 size-4 text-v3-ink-2"
+              />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Buscar por nome ou número (ex: 25 ou Pikachu)..."
+                autoFocus
+                className="v3-font-mono w-full rounded-none border-2 border-v3-ink bg-white py-2 pr-20 pl-9 text-[0.875rem] text-v3-ink placeholder:text-v3-ink-2/70 outline-none focus-visible:border-v3-blue"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="v3-font-pixel absolute right-2 cursor-pointer px-2 py-1 text-[0.75rem] font-bold uppercase text-v3-ink-2 hover:text-v3-ink"
+                >
+                  LIMPAR
+                </button>
+              )}
+            </div>
           </div>
 
-          {/* Filtros de tipo */}
-          <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b-2 border-v3-cream-2 pb-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                playRetroSelectSound();
-                setSelectedType(null);
-              }}
-              className={`v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink px-2.5 py-1 text-[0.75rem] font-bold uppercase ${
-                selectedType === null
-                  ? "bg-v3-gold text-v3-ink"
-                  : "bg-white text-v3-ink hover:bg-v3-cream-2"
-              }`}
-            >
-              TODOS ({POKEMON_POOL.length})
-            </button>
-
-            {markedIds.length > 0 && (
-              <button
-                type="button"
-                aria-pressed={onlyBox}
-                onClick={() => {
-                  playRetroSelectSound();
-                  setOnlyBox((prev) => !prev);
-                }}
-                className={`v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink px-2.5 py-1 text-[0.75rem] font-bold uppercase ${
-                  onlyBox
-                    ? "bg-v3-blue text-white"
-                    : "bg-white text-v3-ink hover:bg-v3-cream-2"
-                }`}
-              >
-                SÓ NA BOX ({markedIds.length})
-              </button>
-            )}
-
-            {Object.entries(TYPE_COLORS).map(([typeKey, cfg]) => (
-              <button
-                key={typeKey}
-                type="button"
-                aria-pressed={selectedType === typeKey}
-                onClick={() => {
-                  playRetroSelectSound();
-                  setSelectedType(selectedType === typeKey ? null : typeKey);
-                }}
-                className={`v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink px-2 py-1 text-[0.75rem] font-bold uppercase transition-colors ${
-                  selectedType === typeKey
-                    ? `${cfg.bg} ${cfg.text}`
-                    : "bg-white text-v3-ink hover:bg-v3-cream-2"
-                }`}
-              >
-                {cfg.label}
-              </button>
-            ))}
-          </div>
-
-          <RegionFilter selected={regions} onChange={setRegions} surface="cream" />
-
-          {hint ? (
-            <p className="v3-caption shrink-0 text-[0.75rem] text-v3-ink-2">{hint}</p>
-          ) : !closeOnSelect && !isFull ? (
-            <p className="v3-caption shrink-0 text-[0.75rem] text-v3-ink-2">
-              DICA: clique nos Pokémon para adicionar à equipe. A janela continua aberta até 6 Pokémon.
-            </p>
-          ) : null}
-
-          {/* Grade de resultados */}
+          {/* Filtros + Grade de resultados na mesma área rolável (acessível até 200%) */}
           <div
             ref={listRef}
             onScroll={loadMore}
-            className="min-h-0 flex-1 overflow-y-auto pr-1"
+            className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4"
           >
+            {/* Filtros de tipo */}
+            <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b-2 border-v3-cream-2 pb-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroSelectSound();
+                  setSelectedType(null);
+                }}
+                className={`v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink px-2.5 py-1 text-[0.75rem] font-bold uppercase ${
+                  selectedType === null
+                    ? "bg-v3-gold text-v3-ink"
+                    : "bg-white text-v3-ink hover:bg-v3-cream-2"
+                }`}
+              >
+                TODOS ({POKEMON_POOL.length})
+              </button>
+
+              {markedIds.length > 0 && (
+                <button
+                  type="button"
+                  aria-pressed={onlyBox}
+                  onClick={() => {
+                    playRetroSelectSound();
+                    setOnlyBox((prev) => !prev);
+                  }}
+                  className={`v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink px-2.5 py-1 text-[0.75rem] font-bold uppercase ${
+                    onlyBox
+                      ? "bg-v3-blue text-white"
+                      : "bg-white text-v3-ink hover:bg-v3-cream-2"
+                  }`}
+                >
+                  SÓ NA BOX ({markedIds.length})
+                </button>
+              )}
+
+              {Object.entries(TYPE_COLORS).map(([typeKey, cfg]) => (
+                <button
+                  key={typeKey}
+                  type="button"
+                  aria-pressed={selectedType === typeKey}
+                  onClick={() => {
+                    playRetroSelectSound();
+                    setSelectedType(selectedType === typeKey ? null : typeKey);
+                  }}
+                  className={`v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink px-2 py-1 text-[0.75rem] font-bold uppercase transition-colors ${
+                    selectedType === typeKey
+                      ? `${cfg.bg} ${cfg.text}`
+                      : "bg-white text-v3-ink hover:bg-v3-cream-2"
+                  }`}
+                >
+                  {cfg.label}
+                </button>
+              ))}
+            </div>
+
+            <RegionFilter selected={regions} onChange={setRegions} surface="cream" />
+
+            {hint ? (
+              <p className="v3-caption shrink-0 text-[0.75rem] text-v3-ink-2">{hint}</p>
+            ) : !closeOnSelect && !isFull ? (
+              <p className="v3-caption shrink-0 text-[0.75rem] text-v3-ink-2">
+                DICA: clique nos Pokémon para adicionar à equipe. A janela continua aberta até 6 Pokémon.
+              </p>
+            ) : null}
+
             {filtered.length === 0 ? (
               <div className="v3-body py-14 text-center text-v3-ink-2">
                 Nenhum Pokémon encontrado para a busca.
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-2.5">
                 {shown.map((pokemon) => {
                   const taken = blockedIds.includes(pokemon.id);
                   const marked = markedIds.includes(pokemon.id);
@@ -283,7 +285,7 @@ export function PokemonSearchModal({
                               : "border-v3-ink bg-white hover:bg-v3-cream-2"
                       }`}
                     >
-                      <div className="v3-font-mono flex w-full items-center justify-between text-[0.75rem] text-v3-ink-2">
+                      <div className="v3-font-mono flex w-full flex-wrap items-center justify-between gap-1 text-[0.75rem] text-v3-ink-2">
                         <span>#{String(pokemon.id).padStart(3, "0")}</span>
                         <span>BST {pokemon.bst}</span>
                       </div>
@@ -316,7 +318,7 @@ export function PokemonSearchModal({
                         </span>
                       ) : null}
 
-                      <span className="v3-font-pixel w-full truncate text-center text-[0.9375rem] font-bold capitalize text-v3-ink">
+                      <span className="v3-font-pixel w-full text-center text-[0.9375rem] leading-tight font-bold capitalize text-v3-ink [overflow-wrap:anywhere]">
                         {pokemon.name}
                       </span>
 

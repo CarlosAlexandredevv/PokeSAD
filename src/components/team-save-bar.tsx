@@ -92,10 +92,10 @@ export function TeamSaveBar({
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
         {editing ? (
           <form
-            className="flex min-w-0 items-center gap-1"
+            className="flex min-w-0 max-w-full flex-wrap items-center gap-1"
             onSubmit={(event) => {
               event.preventDefault();
               void commitRename();
@@ -115,13 +115,13 @@ export function TeamSaveBar({
               maxLength={TEAM_NAME_MAX}
               aria-label="Novo nome do time"
               autoFocus
-              className="v3-font-mono h-8 w-40 rounded-none border-2 border-v3-ink bg-white px-2 text-[0.8125rem] text-v3-ink"
+              className="v3-font-mono min-h-8 w-40 max-w-full rounded-none border-2 border-v3-ink bg-white px-2 py-1 text-[0.8125rem] text-v3-ink"
             />
             <button
               type="submit"
               disabled={busy}
               aria-label="Confirmar nome"
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-green text-white"
+              className="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-green text-white"
             >
               <Check className="size-3.5" />
             </button>
@@ -129,14 +129,14 @@ export function TeamSaveBar({
               type="button"
               aria-label="Cancelar renomeação"
               onClick={() => setEditing(false)}
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-cream-2 text-v3-ink"
+              className="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-cream-2 text-v3-ink"
             >
               <X className="size-3.5" />
             </button>
           </form>
         ) : (
-          <div className="flex min-w-0 items-center gap-1.5">
-            <span className="v3-font-pixel truncate text-[0.8125rem] font-bold tracking-[0.06em] uppercase text-v3-ink">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <span className="v3-font-pixel text-[0.8125rem] font-bold tracking-[0.06em] uppercase text-v3-ink [overflow-wrap:anywhere]">
               {openName ?? "TIME ATUAL"}
             </span>
 
@@ -189,7 +189,7 @@ export function TeamSaveBar({
             disabled={!saveEnabled || busy}
             onClick={onSave}
             title="Salvar alterações (Ctrl+S)"
-            className="v3-font-pixel inline-flex h-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-ink px-3 text-[0.8125rem] font-bold tracking-[0.08em] uppercase text-v3-cream hover:bg-v3-night-2 disabled:cursor-not-allowed disabled:opacity-45"
+            className="v3-font-pixel inline-flex min-h-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-ink px-3 py-1 text-[0.8125rem] font-bold tracking-[0.08em] uppercase text-v3-cream hover:bg-v3-night-2 disabled:cursor-not-allowed disabled:opacity-45"
           >
             SALVAR
           </button>
@@ -203,7 +203,7 @@ export function TeamSaveBar({
                 playRetroSelectSound();
                 setMenuOpen((prev) => !prev);
               }}
-              className={`inline-flex size-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink text-v3-ink ${
+              className={`inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink text-v3-ink ${
                 menuOpen ? "bg-v3-gold" : "bg-white hover:bg-v3-cream-2"
               }`}
             >
@@ -213,7 +213,7 @@ export function TeamSaveBar({
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-full z-50 mt-1 w-56 rounded-none border-4 border-v3-ink bg-v3-cream p-1.5 text-v3-ink v3-bevel-cream"
+                className="absolute right-0 top-full z-50 mt-1 w-[min(15rem,calc(100vw-2rem))] rounded-none border-4 border-v3-ink bg-v3-cream p-1.5 text-v3-ink v3-bevel-cream"
               >
                 {onOpenLibrary && (
                   <button

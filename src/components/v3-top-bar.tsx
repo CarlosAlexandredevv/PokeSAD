@@ -31,7 +31,7 @@ export function V3TopBar({
     <header
       data-slot="v3-top-bar"
       className={cn(
-        "relative z-40 flex w-full shrink-0 items-center justify-between gap-3 px-3 py-2.5 sm:px-6",
+        "relative z-40 flex w-full shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2.5 sm:px-6",
         authenticated
           ? "border-b-4 border-v3-ink bg-v3-night text-v3-cream"
           : "bg-transparent",
@@ -39,7 +39,7 @@ export function V3TopBar({
       )}
     >
       {authenticated ? (
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 shrink-0 items-center gap-2.5">
           <Image
             src="/pokeball-pixel.svg"
             alt=""
@@ -47,7 +47,7 @@ export function V3TopBar({
             height={24}
             className="pixelated size-6 shrink-0"
           />
-          <span className="v3-title-panel truncate text-[1rem] text-v3-cream sm:text-[1.125rem]">
+          <span className="v3-title-panel text-[min(1rem,5.5vw)] text-v3-cream sm:text-[min(1.125rem,5.5vw)]">
             POKESAD
           </span>
         </div>
@@ -58,7 +58,7 @@ export function V3TopBar({
       {authenticated && (
         <nav
           aria-label="Etapas da análise"
-          className="hidden items-center gap-2 md:flex"
+          className="hidden flex-wrap items-center gap-2 md:flex"
         >
           <button
             type="button"
@@ -68,7 +68,7 @@ export function V3TopBar({
             }}
             aria-current={activeStep === "arena" ? "step" : undefined}
             className={cn(
-              "v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.875rem] font-bold tracking-[0.08em] uppercase transition-colors",
+              "v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.875rem] font-bold tracking-[0.08em] uppercase whitespace-nowrap transition-colors",
               activeStep === "arena"
                 ? "bg-v3-gold text-v3-ink"
                 : "border-v3-cream/40 bg-v3-night-2 text-v3-cream hover:border-v3-cream",
@@ -89,7 +89,7 @@ export function V3TopBar({
             }}
             aria-current={activeStep === "decision" ? "step" : undefined}
             className={cn(
-              "v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.875rem] font-bold tracking-[0.08em] uppercase transition-colors",
+              "v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.875rem] font-bold tracking-[0.08em] uppercase whitespace-nowrap transition-colors",
               activeStep === "decision"
                 ? "bg-v3-gold text-v3-ink"
                 : "border-v3-cream/40 bg-v3-night-2 text-v3-cream hover:border-v3-cream",
@@ -100,7 +100,7 @@ export function V3TopBar({
         </nav>
       )}
 
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
         <button
           type="button"
           data-accessibility-launcher
@@ -111,7 +111,7 @@ export function V3TopBar({
             setToolbarCollapsed(!toolbarCollapsed);
           }}
           className={cn(
-            "v3-font-pixel inline-flex min-h-10 cursor-pointer items-center justify-center rounded-none border-4 border-v3-ink px-3 py-1.5 text-[0.8125rem] font-bold tracking-[0.08em] uppercase transition-transform active:translate-y-0.5 sm:text-[0.875rem]",
+            "v3-font-pixel inline-flex min-h-10 max-w-full cursor-pointer items-center justify-center rounded-none border-4 border-v3-ink px-3 py-1.5 text-center text-[0.8125rem] font-bold tracking-[0.08em] uppercase [overflow-wrap:anywhere] transition-transform active:translate-y-0.5 sm:text-[0.875rem]",
             !toolbarCollapsed
               ? "bg-v3-gold text-v3-ink v3-bevel-gold"
               : "bg-v3-cream text-v3-ink v3-bevel-cream hover:bg-v3-cream-2",

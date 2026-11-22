@@ -36,7 +36,7 @@ export function TeamNameDialog({
         role="dialog"
         aria-label={title}
         data-slot="v3-panel"
-        className="w-full max-w-sm rounded-none border-4 border-v3-ink bg-v3-cream p-5 text-v3-ink v3-bevel-cream"
+        className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-none border-4 border-v3-ink bg-v3-cream p-5 text-v3-ink v3-bevel-cream"
         onSubmit={(event) => {
           event.preventDefault();
           onConfirm(name);
@@ -51,14 +51,14 @@ export function TeamNameDialog({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "team-name-error" : undefined}
           placeholder="Ex: Time Kanto"
-          className="v3-font-mono h-10 w-full rounded-none border-2 border-v3-ink bg-white px-3 text-[0.875rem] text-v3-ink"
+          className="v3-font-mono min-h-10 w-full rounded-none border-2 border-v3-ink bg-white px-3 py-1.5 text-[0.875rem] text-v3-ink"
         />
         {error ? (
           <p id="team-name-error" role="alert" className="v3-caption mt-2 font-semibold text-v3-red">
             {error}
           </p>
         ) : null}
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
           <Button type="submit" v3Tone="gold" size="sm" disabled={busy}>
             GRAVAR
           </Button>

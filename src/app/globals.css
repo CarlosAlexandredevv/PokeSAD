@@ -172,82 +172,87 @@
   }
 }
 
-.retro {
-  font-family:
-    var(--font-press-start),
-    "Press Start 2P",
-    system-ui,
-    -apple-system,
-    sans-serif;
-  line-height: 1.5;
-  letter-spacing: 0.5px;
-}
+@layer components {
+  .retro {
+    font-family:
+      var(--font-press-start),
+      "Press Start 2P",
+      system-ui,
+      -apple-system,
+      sans-serif;
+    line-height: 1.5;
+    letter-spacing: 0.5px;
+  }
 
-/* ========================================================
-   DESIGN SYSTEM · 8-BIT v3 (Fundações)
-   ======================================================== */
-.v3-font-display {
-  font-family: var(--font-press-start), "Press Start 2P", monospace;
-}
+  /* ========================================================
+     DESIGN SYSTEM · 8-BIT v3 (Fundações)
+     ======================================================== */
+  .v3-font-display {
+    font-family: var(--font-press-start), "Press Start 2P", monospace;
+  }
 
-.v3-font-pixel {
-  font-family: var(--font-pixelify), "Pixelify Sans", system-ui, sans-serif;
-}
+  .v3-font-pixel {
+    font-family: var(--font-pixelify), "Pixelify Sans", system-ui, sans-serif;
+  }
 
-.v3-font-mono {
-  font-family: var(--font-ibm-mono), "IBM Plex Mono", ui-monospace, monospace;
-}
+  .v3-font-mono {
+    font-family: var(--font-ibm-mono), "IBM Plex Mono", ui-monospace, monospace;
+  }
 
-.v3-title-screen {
-  font-family: var(--font-press-start), "Press Start 2P", monospace;
-  font-size: 2rem;
-  line-height: 1.35;
-  letter-spacing: 0.04em;
-}
+  .v3-title-screen {
+    font-family: var(--font-press-start), "Press Start 2P", monospace;
+    font-size: min(2rem, 10vw);
+    line-height: 1.35;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+  }
 
-.v3-title-panel {
-  font-family: var(--font-press-start), "Press Start 2P", monospace;
-  font-size: 1.25rem;
-  line-height: 1.4;
-  letter-spacing: 0.04em;
-}
+  .v3-title-panel {
+    font-family: var(--font-press-start), "Press Start 2P", monospace;
+    font-size: min(1.25rem, 6.2vw);
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+  }
 
-.v3-name {
-  font-family: var(--font-pixelify), "Pixelify Sans", system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 1.625rem;
-  line-height: 1.15;
-}
+  .v3-name {
+    font-family: var(--font-pixelify), "Pixelify Sans", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 1.625rem;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
 
-.v3-label {
-  font-family: var(--font-pixelify), "Pixelify Sans", system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 0.9375rem;
-  line-height: 1.2;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
+  .v3-label {
+    font-family: var(--font-pixelify), "Pixelify Sans", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
 
-.v3-body {
-  font-family: var(--font-ibm-mono), "IBM Plex Mono", ui-monospace, monospace;
-  font-weight: 400;
-  font-size: 1rem;
-  line-height: 1.625;
-}
+  .v3-body {
+    font-family: var(--font-ibm-mono), "IBM Plex Mono", ui-monospace, monospace;
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.625;
+  }
 
-.v3-data {
-  font-family: var(--font-pixelify), "Pixelify Sans", system-ui, sans-serif;
-  font-weight: 700;
-  font-size: 3rem;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
+  .v3-data {
+    font-family: var(--font-pixelify), "Pixelify Sans", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 3rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
 
-.v3-caption {
-  font-family: var(--font-ibm-mono), "IBM Plex Mono", ui-monospace, monospace;
-  font-weight: 400;
-  font-size: 0.8125rem;
-  line-height: 1.45;
+  .v3-caption {
+    font-family: var(--font-ibm-mono), "IBM Plex Mono", ui-monospace, monospace;
+    font-weight: 400;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
 }
 
 /* Cena escura em grade pixel (Noite #14142B + malha Noite 2 #1E1E3F) */

@@ -52,16 +52,16 @@ export function TeamCoveragePanel({
         aria-label="Cobertura de tipos do time"
         className="flex flex-col gap-3 rounded-none border-4 border-v3-ink bg-v3-night-2 p-4 text-v3-cream v3-bevel-night"
       >
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="v3-title-panel text-[1.125rem] text-v3-gold">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="v3-title-panel min-w-0 text-[min(1.125rem,6vw)] text-v3-gold">
             COBERTURA
           </h3>
-          <span className="v3-font-mono text-[0.875rem] font-semibold tabular-nums text-v3-cream">
+          <span className="v3-font-mono shrink-0 text-[0.875rem] font-semibold tabular-nums text-v3-cream">
             {coveredCount}/18
           </span>
         </div>
 
-        <ul className="grid grid-cols-3 gap-2">
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5rem),1fr))] gap-2">
           {ALL_TYPES.map((type) => {
             const isCovered = coverage.covered.has(type);
             const isWeakness = weaknesses.has(type);
@@ -80,16 +80,16 @@ export function TeamCoveragePanel({
                 : "border-v3-cream/15 bg-v3-night text-v3-cream";
 
             return (
-              <li key={type}>
+              <li key={type} className="min-w-0">
                 <div
                   title={status}
                   aria-label={status}
-                  className={`flex min-h-[3.25rem] flex-col justify-between rounded-none border-2 px-2.5 py-1.5 ${tileStyle}`}
+                  className={`flex min-h-[3.25rem] flex-col justify-between gap-1 rounded-none border-2 px-2.5 py-1.5 ${tileStyle}`}
                 >
-                  <span className="v3-font-pixel truncate text-[0.75rem] font-bold tracking-[0.06em] uppercase">
+                  <span className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.06em] uppercase [overflow-wrap:anywhere]">
                     {typeInfo.label}
                   </span>
-                  <div className="v3-font-mono flex items-center gap-1.5 text-[0.75rem] leading-none font-semibold">
+                  <div className="v3-font-mono flex flex-wrap items-center gap-1.5 text-[0.75rem] leading-tight font-semibold">
                     {isCovered && (
                       <span className="text-v3-blue">▲ cobre</span>
                     )}
@@ -160,7 +160,7 @@ export function TeamCoveragePanel({
           id={panelId}
           role="region"
           aria-label="Cobertura e fraquezas do time"
-          className="absolute inset-x-0 bottom-full z-30 max-h-56 overflow-y-auto border-4 border-v3-ink bg-v3-night-2 p-3 text-v3-cream shadow-none"
+          className="absolute inset-x-0 bottom-full z-30 max-h-[45dvh] overflow-y-auto border-4 border-v3-ink bg-v3-night-2 p-3 text-v3-cream shadow-none"
         >
           {team.length === 0 ? (
             <p className="v3-caption py-2 text-center text-v3-cream/80">

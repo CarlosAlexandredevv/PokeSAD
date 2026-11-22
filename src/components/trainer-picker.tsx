@@ -139,9 +139,9 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
       }
     >
       {/* Header escuro */}
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b-4 border-v3-ink bg-v3-night px-4 py-3 text-v3-cream sm:px-5">
-        <div className="min-w-0">
-          <h1 className="v3-title-panel truncate text-[1rem] sm:text-[1.25rem]">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b-4 border-v3-ink bg-v3-night px-4 py-3 text-v3-cream sm:px-5">
+        <div className="min-w-0 flex-1">
+          <h1 className="v3-title-panel text-[min(1rem,5.5vw)] sm:text-[min(1.25rem,5.5vw)]">
             {initialTrainerId ? "TROQUE SEU TREINADOR" : "ESCOLHA SEU TREINADOR"}
           </h1>
           <p className="v3-caption mt-0.5 text-[0.8125rem] text-v3-cream/80">
@@ -158,7 +158,8 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
       </header>
 
       {/* Corpo em 2 colunas */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 overflow-y-auto p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <div className="@container min-h-0 flex-1 overflow-y-auto">
+      <div className="grid grid-cols-1 gap-5 p-4 sm:p-5 @[50rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         {/* Esquerda: Região + Grade 3x2 */}
         <div className="flex flex-col gap-4">
           <div>
@@ -223,7 +224,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
             </div>
 
             <ul
-              className="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
+              className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2.5"
               aria-label="Lista de treinadores"
             >
               {visibleTrainers.map((t) => {
@@ -278,12 +279,12 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
 
           <div className="flex flex-1 flex-col gap-3 p-4">
             {/* Retrato + Nome + Citação */}
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-none border-2 border-dashed border-v3-ink-2/60 bg-v3-cream/60">
                 <TrainerSprite trainer={selectedTrainer} scale={1.1} />
               </div>
-              <div className="min-w-0 flex-1">
-                <h2 className="v3-title-panel truncate text-[1.25rem] uppercase text-v3-ink">
+              <div className="min-w-[min(100%,10rem)] flex-1">
+                <h2 className="v3-title-panel text-[min(1.25rem,5.5vw)] uppercase text-v3-ink">
                   {selectedTrainer.name}
                 </h2>
                 <p className="v3-body mt-1 text-[0.9375rem] italic text-v3-ink-2">
@@ -293,7 +294,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
             </div>
 
             {/* Metadados */}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-2">
               <div className="rounded-none border-2 border-v3-ink bg-white p-2.5">
                 <p className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.06em] uppercase text-v3-blue">
                   PARCEIRO ASSINATURA
@@ -312,7 +313,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
                 </p>
               </div>
 
-              <div className="rounded-none border-2 border-v3-ink bg-white p-2.5 sm:col-span-2">
+              <div className="col-span-full rounded-none border-2 border-v3-ink bg-white p-2.5">
                 <p className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.06em] uppercase text-v3-green">
                   ORIGEM &amp; CIDADE NATAL
                 </p>
@@ -354,6 +355,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
             </Button>
           </div>
         </section>
+      </div>
       </div>
     </div>
   );

@@ -139,7 +139,7 @@ function Button({
         data-tone={v3Tone}
         onClick={handleClick}
         className={cn(
-          "v3-font-pixel inline-flex cursor-pointer items-center justify-center gap-2 rounded-none border-4 border-v3-ink px-4 py-2 text-[0.9375rem] font-bold tracking-[0.08em] uppercase transition-transform active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50",
+          "v3-font-pixel inline-flex max-w-full cursor-pointer items-center justify-center gap-2 rounded-none border-4 border-v3-ink px-4 py-2 text-center text-[0.9375rem] leading-snug font-bold tracking-[0.08em] uppercase whitespace-normal transition-transform active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50",
           size === "sm" && "px-3 py-1.5 text-[0.8125rem]",
           size === "lg" && "px-5 py-3 text-[1rem]",
           size === "icon" && "size-10 p-0",

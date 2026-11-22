@@ -65,16 +65,16 @@ export function V3Panel({
             HEADER_TONE_CLASS[effectiveHeaderTone],
           )}
         >
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
             {headerTitle && (
-              <h2 className="v3-title-panel truncate text-[1.125rem] sm:text-[1.25rem]">
+              <h2 className="v3-title-panel min-w-0 text-[min(1.125rem,6vw)] sm:text-[min(1.25rem,6vw)] [overflow-wrap:anywhere]">
                 {headerTitle}
               </h2>
             )}
             {headerMeta}
           </div>
           {headerRight && (
-            <div className="flex shrink-0 items-center gap-2">{headerRight}</div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">{headerRight}</div>
           )}
         </header>
       )}

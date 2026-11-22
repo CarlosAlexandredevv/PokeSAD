@@ -183,7 +183,7 @@ export function MobilePokeSadApp({
 
   return (
     <div className="v3-scene-grid relative flex h-full min-h-0 w-full flex-col overflow-hidden text-v3-cream">
-      <div className="relative min-h-0 flex-1 overflow-y-auto pb-[calc(env(safe-area-inset-bottom,0px)+4.5rem)]">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         {currentTab === "team" && (
           <MobileGuidedBuilder
             userName={userName}

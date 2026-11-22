@@ -291,10 +291,11 @@ export function TeamBuilderArena({
     <>
       <div
         inert={tourOpen ? true : undefined}
-        className="mx-auto flex w-full min-w-0 max-w-[82rem] flex-1 flex-col gap-5 py-2 lg:flex-row lg:items-start"
+        className="@container mx-auto flex w-full min-w-0 max-w-[82rem] flex-1 flex-col py-2"
       >
+        <div className="flex w-full min-w-0 flex-1 flex-col gap-5 @[60rem]:flex-row @[60rem]:items-start">
         {/* Sidebar Esquerda: Ficha do Treinador + Menu de Comando */}
-        <aside className="flex w-full shrink-0 flex-col gap-4 lg:w-[15.5rem]">
+        <aside className="grid w-full shrink-0 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] items-start gap-4 @[60rem]:flex @[60rem]:w-[15.5rem] @[60rem]:flex-col">
           <V3Panel tone="cream" className="p-3.5">
             <div className="flex items-center gap-3">
               <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-none border-2 border-dashed border-v3-ink-2/50 bg-v3-cream-2/40">
@@ -352,7 +353,7 @@ export function TeamBuilderArena({
         </aside>
 
         {/* Área Principal da Arena */}
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <div className="@container flex min-w-0 flex-1 flex-col gap-4">
           <ArenaHeader mode={mode} onModeChange={setMode} />
 
           {showOpponent ? (
@@ -394,7 +395,7 @@ export function TeamBuilderArena({
                         setOpponentTeam([]);
                       }}
                       disabled={opponentTeam.length === 0}
-                      className="v3-font-pixel h-8 cursor-pointer rounded-none border-2 border-v3-red bg-white px-3 text-[0.8125rem] font-bold tracking-[0.06em] uppercase text-v3-red hover:bg-v3-red-soft disabled:cursor-not-allowed disabled:opacity-45"
+                      className="v3-font-pixel min-h-8 cursor-pointer rounded-none border-2 border-v3-red bg-white px-3 py-1 text-[0.8125rem] font-bold tracking-[0.06em] uppercase text-v3-red hover:bg-v3-red-soft disabled:cursor-not-allowed disabled:opacity-45"
                     >
                       LIMPAR
                     </button>
@@ -456,7 +457,7 @@ export function TeamBuilderArena({
             /* Página 4: Modo Complementar — 2 colunas: SEU TIME 3x2 + COBERTURA 3x6 */
             <div
               data-tour="teams"
-              className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
+              className="grid grid-cols-1 items-start gap-4 @[52rem]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
             >
               <TeamPanel
                 tone="ally"
@@ -507,7 +508,7 @@ export function TeamBuilderArena({
             data-tour="advance"
             className="flex flex-wrap items-center justify-between gap-3 pt-1"
           >
-            <div className="v3-caption min-w-[16rem] flex-1 rounded-none border-4 border-v3-ink bg-v3-cream px-4 py-2.5 text-v3-ink v3-bevel-cream">
+            <div className="v3-caption min-w-[min(100%,16rem)] flex-1 rounded-none border-4 border-v3-ink bg-v3-cream px-4 py-2.5 text-v3-ink v3-bevel-cream">
               {summaryText}
             </div>
 
@@ -517,12 +518,13 @@ export function TeamBuilderArena({
               size="lg"
               disabled={!canAdvance}
               onClick={handleAdvance}
-              className="shrink-0 px-6 py-3"
+              className="px-6 py-3"
             >
               <span>AVANÇAR PARA A DECISÃO</span>
               <span aria-hidden="true">▶</span>
             </Button>
           </div>
+        </div>
         </div>
 
         {/* Modal de busca de Pokémon */}

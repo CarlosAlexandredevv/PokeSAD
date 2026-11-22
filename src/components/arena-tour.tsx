@@ -232,7 +232,7 @@ export function ArenaTour({ open, stepIndex, onStepIndexChange, onDismiss }: Are
         <p id="arena-tour-body" className="v3-body text-[0.875rem] leading-relaxed text-v3-ink-2">
           {step.body}
         </p>
-        <div className="mt-1 flex items-center justify-between gap-2 border-t-2 border-v3-cream-2 pt-2.5">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-2 border-t-2 border-v3-cream-2 pt-2.5">
           <button
             type="button"
             onClick={onDismiss}
@@ -240,7 +240,7 @@ export function ArenaTour({ open, stepIndex, onStepIndexChange, onDismiss }: Are
           >
             Pular
           </button>
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => onStepIndexChange(clampTourIndex(index - 1))}

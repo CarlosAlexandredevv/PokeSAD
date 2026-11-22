@@ -43,7 +43,7 @@ export function AccessibilityToolbar() {
       id="accessibility-panel"
       hidden={toolbarCollapsed}
       aria-label="Barra de acessibilidade"
-      className="accessibility-toolbar flex shrink-0 items-center justify-between gap-2 border-b-4 border-v3-ink bg-v3-night-2 px-3 py-1.5 text-[0.8125rem] text-v3-cream sm:px-6 select-none"
+      className="accessibility-toolbar flex w-full max-w-full shrink-0 flex-wrap items-center justify-between gap-2 border-b-4 border-v3-ink bg-v3-night-2 px-3 py-1.5 text-[0.8125rem] text-v3-cream sm:px-6 select-none"
     >
       <button
         type="button"
@@ -58,14 +58,14 @@ export function AccessibilityToolbar() {
         <ChevronUp aria-hidden="true" className="size-4" />
       </button>
 
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2">
         <span className="size-2 shrink-0 bg-v3-gold hidden sm:inline-block" aria-hidden="true" />
-        <span className="v3-font-pixel text-[0.8125rem] font-bold tracking-[0.08em] uppercase text-v3-gold">
+        <span className="v3-font-pixel min-w-0 text-[0.8125rem] font-bold tracking-[0.08em] uppercase text-v3-gold [overflow-wrap:anywhere]">
           ACESSIBILIDADE
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+      <div className="flex max-w-full flex-wrap items-center justify-end gap-1.5 sm:gap-2">
         {/* 1. Alto Contraste */}
         <button
           type="button"
@@ -81,7 +81,7 @@ export function AccessibilityToolbar() {
               : "Ativar alto contraste (fundo preto e texto branco)"
           }
           onClick={() => update({ highContrast: !highContrast })}
-          className={`v3-font-pixel inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-none border-2 px-2.5 py-1 text-[0.75rem] font-bold uppercase tracking-[0.06em] transition-colors ${
+          className={`v3-font-pixel inline-flex min-h-9 max-w-full cursor-pointer items-center gap-1.5 rounded-none border-2 px-2.5 py-1 text-[0.75rem] font-bold uppercase tracking-[0.06em] transition-colors ${
             highContrast
               ? "border-white bg-white text-black"
               : "border-v3-ink bg-v3-cream text-v3-ink hover:bg-v3-cream-2"
@@ -96,7 +96,7 @@ export function AccessibilityToolbar() {
         <div
           role="group"
           aria-label="Tamanho do texto"
-          className="inline-flex items-center overflow-hidden rounded-none border-2 border-v3-ink bg-v3-cream text-v3-ink"
+          className="inline-flex max-w-full items-center overflow-hidden rounded-none border-2 border-v3-ink bg-v3-cream text-v3-ink"
         >
           <button
             type="button"
@@ -111,7 +111,7 @@ export function AccessibilityToolbar() {
           <output
             aria-live="polite"
             aria-label={`Tamanho do texto: ${textScale}%`}
-            className="v3-font-mono min-w-[3rem] px-1.5 text-center text-[0.8125rem] font-semibold tabular-nums text-v3-ink"
+            className="v3-font-mono min-w-[3.25rem] px-1.5 text-center text-[0.8125rem] font-semibold tabular-nums text-v3-ink"
           >
             {textScale}%
           </output>
@@ -142,7 +142,7 @@ export function AccessibilityToolbar() {
           aria-describedby="motion-description"
           title="Desativa animações, transições e substitui GIFs animados por sprites estáticos"
           onClick={() => update({ reduceMotion: !reduceMotion })}
-          className={`v3-font-pixel inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-2.5 py-1 text-[0.75rem] font-bold uppercase tracking-[0.06em] transition-colors ${
+          className={`v3-font-pixel inline-flex min-h-9 max-w-full cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-2.5 py-1 text-[0.75rem] font-bold uppercase tracking-[0.06em] transition-colors ${
             motionReduced
               ? "bg-v3-green text-white"
               : "bg-v3-cream text-v3-ink hover:bg-v3-cream-2"
@@ -164,7 +164,7 @@ export function AccessibilityToolbar() {
             aria-label="Restaurar padrões originais de acessibilidade"
             title="Restaurar escala para 100%, animações ativas e alto contraste desativado"
             onClick={reset}
-            className="v3-font-pixel inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-none border-2 border-v3-ink bg-v3-gold px-2.5 py-1 text-[0.75rem] font-bold uppercase tracking-[0.06em] text-v3-ink hover:brightness-105"
+            className="v3-font-pixel inline-flex min-h-9 max-w-full cursor-pointer items-center gap-1 rounded-none border-2 border-v3-ink bg-v3-gold px-2.5 py-1 text-[0.75rem] font-bold uppercase tracking-[0.06em] text-v3-ink hover:brightness-105"
           >
             <RotateCcw className="size-3 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">RESTAURAR</span>

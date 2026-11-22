@@ -136,23 +136,23 @@ export function MobileGuidedBuilder({
   }, [mode, opponentTeam.length, allyTeam.length]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-y-auto p-4 pb-28 text-v3-cream">
+    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto p-4 pb-6 text-v3-cream">
       {/* Cabeçalho */}
       <div className="mb-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.12em] uppercase text-v3-gold">
             PREPARAR ANÁLISE
           </span>
-          <div className="flex items-center gap-2">
-            <span className="v3-font-mono text-[0.75rem] font-semibold text-v3-cream/85">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="v3-font-mono truncate text-[0.75rem] font-semibold text-v3-cream/85">
               {userName}
             </span>
-            <span className="v3-font-pixel flex size-7 items-center justify-center rounded-none border-2 border-v3-ink bg-v3-cream text-[0.8125rem] font-bold text-v3-ink">
+            <span className="v3-font-pixel flex size-7 shrink-0 items-center justify-center rounded-none border-2 border-v3-ink bg-v3-cream text-[0.8125rem] font-bold text-v3-ink">
               {userName.charAt(0).toUpperCase()}
             </span>
           </div>
         </div>
-        <h1 className="v3-title-panel mt-1.5 text-[1.125rem] leading-snug text-v3-cream">
+        <h1 className="v3-title-panel mt-1.5 text-[min(1.125rem,6vw)] leading-snug text-v3-cream">
           Vamos montar seu próximo time?
         </h1>
         <p className="v3-caption mt-1 text-v3-cream/75">
@@ -161,7 +161,7 @@ export function MobileGuidedBuilder({
       </div>
 
       {/* Abas de Modo */}
-      <div className="mb-5 grid grid-cols-2 rounded-none border-4 border-v3-ink bg-v3-cream">
+      <div className="mb-5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-[4px] rounded-none border-4 border-v3-ink bg-v3-ink">
         <button
           type="button"
           onClick={() => {
@@ -169,7 +169,7 @@ export function MobileGuidedBuilder({
             onModeChange("opponent");
           }}
           aria-pressed={mode === "opponent"}
-          className={`v3-font-pixel min-h-11 cursor-pointer px-2 py-2 text-[0.8125rem] font-bold tracking-[0.04em] uppercase transition-colors ${
+          className={`v3-font-pixel min-h-11 cursor-pointer px-2 py-2 text-center text-[0.8125rem] font-bold tracking-[0.04em] uppercase [overflow-wrap:anywhere] transition-colors ${
             mode === "opponent"
               ? "bg-v3-red text-white"
               : "bg-v3-cream text-v3-ink hover:bg-v3-cream-2"
@@ -184,7 +184,7 @@ export function MobileGuidedBuilder({
             onModeChange("complement");
           }}
           aria-pressed={mode === "complement"}
-          className={`v3-font-pixel min-h-11 cursor-pointer border-l-4 border-v3-ink px-2 py-2 text-[0.8125rem] font-bold tracking-[0.04em] uppercase transition-colors ${
+          className={`v3-font-pixel min-h-11 cursor-pointer px-2 py-2 text-center text-[0.8125rem] font-bold tracking-[0.04em] uppercase [overflow-wrap:anywhere] transition-colors ${
             mode === "complement"
               ? "bg-v3-blue text-white"
               : "bg-v3-cream text-v3-ink hover:bg-v3-cream-2"
@@ -213,7 +213,7 @@ export function MobileGuidedBuilder({
               </p>
             )}
 
-            <div className="mb-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+            <div className="mb-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,5.75rem),1fr))] gap-2">
               {allyTeam.map((pokemon, idx) => (
                 <button
                   key={`${pokemon.id}-${idx}`}
@@ -222,7 +222,7 @@ export function MobileGuidedBuilder({
                     playRetroSelectSound();
                     setSelectedMember({ pokemon, index: idx, side: "ally" });
                   }}
-                  className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-none border-2 border-v3-blue bg-white p-1.5 text-v3-ink hover:bg-v3-blue-soft/35"
+                  className="flex min-h-[5.5rem] cursor-pointer flex-col items-center justify-center rounded-none border-2 border-v3-blue bg-white p-1.5 text-v3-ink hover:bg-v3-blue-soft/35"
                   title={`${pokemon.name} (toque para opções)`}
                   aria-label={`${pokemon.name}, posição ${idx + 1}. Toque para opções.`}
                 >
@@ -234,7 +234,7 @@ export function MobileGuidedBuilder({
                     unoptimized
                     className="pixelated size-11 object-contain"
                   />
-                  <span className="v3-font-pixel mt-0.5 w-full truncate text-center text-[0.75rem] font-bold capitalize">
+                  <span className="v3-font-pixel mt-0.5 w-full text-center text-[0.75rem] leading-tight font-bold capitalize [overflow-wrap:anywhere]">
                     {pokemon.name}
                   </span>
                 </button>
@@ -249,7 +249,7 @@ export function MobileGuidedBuilder({
                     onOpenSearch({ grid: "ally", mode: "add" });
                   }}
                   aria-label={`Adicionar Pokémon no slot ${allyTeam.length + i + 1}`}
-                  className="v3-font-mono flex aspect-square cursor-pointer flex-col items-center justify-center rounded-none border-2 border-dashed border-v3-blue/70 bg-v3-blue-soft/50 text-[0.8125rem] font-semibold text-v3-blue hover:bg-v3-blue-soft"
+                  className="v3-font-mono flex min-h-[5.5rem] cursor-pointer flex-col items-center justify-center rounded-none border-2 border-dashed border-v3-blue/70 bg-v3-blue-soft/50 text-[0.8125rem] font-semibold text-v3-blue hover:bg-v3-blue-soft"
                 >
                   <Plus className="size-4" aria-hidden="true" />
                   <span>#{allyTeam.length + i + 1}</span>
@@ -257,14 +257,14 @@ export function MobileGuidedBuilder({
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 v3Tone="blue"
                 size="sm"
                 disabled={allyTeam.length >= 6}
                 onClick={() => onOpenSearch({ grid: "ally", mode: "add" })}
-                className="min-h-11 flex-1"
+                className="min-h-11 min-w-[min(100%,9rem)] flex-1"
               >
                 <Plus className="size-4" aria-hidden="true" />
                 <span>ADICIONAR</span>
@@ -312,9 +312,9 @@ export function MobileGuidedBuilder({
                   opponentTeam.map((foe, index) => (
                     <div
                       key={`${foe.id}-${index}`}
-                      className="flex items-center justify-between gap-2 rounded-none border-2 border-v3-red bg-white p-2.5 text-v3-ink"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-none border-2 border-v3-red bg-white p-2.5 text-v3-ink"
                     >
-                      <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
                         <Image
                           src={foe.sprite}
                           alt=""
@@ -324,7 +324,7 @@ export function MobileGuidedBuilder({
                           className="pixelated size-12 shrink-0 object-contain"
                         />
                         <div className="min-w-0">
-                          <h3 className="v3-font-pixel truncate text-[0.9375rem] font-bold capitalize text-v3-ink">
+                          <h3 className="v3-font-pixel text-[0.9375rem] leading-tight font-bold capitalize text-v3-ink [overflow-wrap:anywhere]">
                             {foe.name}
                           </h3>
                           <div className="mt-1 flex flex-wrap items-center gap-1">
@@ -581,7 +581,7 @@ export function MobileGuidedBuilder({
               </button>
 
               <div className="flex flex-col gap-2.5 rounded-none border-2 border-v3-ink bg-white p-3.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="v3-font-pixel text-[0.875rem] font-bold uppercase text-v3-ink">
                     Sorteio Aleatório
                   </span>
@@ -603,18 +603,18 @@ export function MobileGuidedBuilder({
 
                 <label className="flex cursor-pointer items-center justify-between gap-2 pt-1">
                   <span className="v3-caption flex items-center gap-2 text-v3-ink">
-                    <Archive className="size-4 text-v3-blue" />
+                    <Archive className="size-4 shrink-0 text-v3-blue" />
                     <span>Sortear apenas da minha Box</span>
                   </span>
                   <input
                     type="checkbox"
                     checked={randomFromBox}
                     onChange={toggleRandomFromBox}
-                    className="size-4 cursor-pointer accent-v3-blue"
+                    className="size-4 shrink-0 cursor-pointer accent-v3-blue"
                   />
                 </label>
 
-                <div className="mt-1 grid grid-cols-2 gap-2">
+                <div className="mt-1 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2">
                   <Button
                     type="button"
                     v3Tone="cream"

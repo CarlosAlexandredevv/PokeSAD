@@ -97,12 +97,12 @@ export function MobileSettingsScreen({
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-y-auto p-4 pb-28 text-v3-cream">
+    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto p-4 pb-6 text-v3-cream">
       <div className="mb-4">
         <span className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.12em] uppercase text-v3-gold">
           CONFIGURAÇÕES DO SISTEMA
         </span>
-        <h2 className="v3-title-panel mt-1 text-[1.125rem] text-v3-cream">
+        <h2 className="v3-title-panel mt-1 text-[min(1.125rem,5.2vw)] text-v3-cream">
           Ajustes &amp; Acessibilidade
         </h2>
         <p className="v3-caption mt-1 text-v3-cream/80">
@@ -117,13 +117,13 @@ export function MobileSettingsScreen({
             <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-blue">
               SEU PERFIL
             </span>
-            <div className="mt-2 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-3">
                 <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-none border-2 border-dashed border-v3-ink-2/50 bg-v3-cream-2/50">
                   <TrainerSprite trainer={trainer} scale={0.7} />
                 </div>
-                <div>
-                  <h3 className="v3-font-pixel text-[1rem] font-bold text-v3-ink">
+                <div className="min-w-0">
+                  <h3 className="v3-font-pixel text-[1rem] font-bold text-v3-ink [overflow-wrap:anywhere]">
                     {userName}
                   </h3>
                   <p className="v3-caption text-[0.8125rem] text-v3-ink-2">
@@ -147,7 +147,7 @@ export function MobileSettingsScreen({
 
         {/* 2. Acessibilidade */}
         <V3Panel tone="cream" className="flex flex-col gap-3 p-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-blue">
               ACESSIBILIDADE
             </span>
@@ -163,8 +163,8 @@ export function MobileSettingsScreen({
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-b-2 border-v3-cream-2 pb-3">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-v3-cream-2 pb-3">
+            <div className="min-w-0 flex-1">
               <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
                 Alto Contraste
               </p>
@@ -176,7 +176,7 @@ export function MobileSettingsScreen({
               type="button"
               aria-pressed={highContrast}
               onClick={() => update({ highContrast: !highContrast })}
-              className={`v3-font-pixel inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.75rem] font-bold uppercase ${
+              className={`v3-font-pixel inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.75rem] font-bold uppercase ${
                 highContrast
                   ? "bg-white text-black"
                   : "bg-v3-cream-2 text-v3-ink"
@@ -187,8 +187,8 @@ export function MobileSettingsScreen({
             </button>
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-b-2 border-v3-cream-2 pb-3">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-v3-cream-2 pb-3">
+            <div className="min-w-0 flex-1">
               <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
                 Tamanho do Texto
               </p>
@@ -196,24 +196,24 @@ export function MobileSettingsScreen({
                 Ampliação até 200%
               </p>
             </div>
-            <div className="inline-flex items-center rounded-none border-2 border-v3-ink bg-white">
+            <div className="inline-flex max-w-full shrink-0 items-center rounded-none border-2 border-v3-ink bg-white">
               <button
                 type="button"
                 disabled={textScale <= 100}
                 onClick={() => update({ textScale: Math.max(100, textScale - 25) })}
-                className="v3-font-pixel flex size-9 cursor-pointer items-center justify-center border-r-2 border-v3-ink text-[0.875rem] font-bold text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-35"
+                className="v3-font-pixel flex min-h-9 min-w-9 cursor-pointer items-center justify-center border-r-2 border-v3-ink px-2 text-[0.875rem] font-bold text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-35"
                 aria-label="Diminuir texto"
               >
                 A−
               </button>
-              <span className="v3-font-mono w-12 text-center text-[0.8125rem] font-bold tabular-nums text-v3-ink">
+              <span className="v3-font-mono min-w-[3.25rem] px-1 text-center text-[0.8125rem] font-bold tabular-nums text-v3-ink">
                 {textScale}%
               </span>
               <button
                 type="button"
                 disabled={textScale >= 200}
                 onClick={() => update({ textScale: Math.min(200, textScale + 25) })}
-                className="v3-font-pixel flex size-9 cursor-pointer items-center justify-center border-l-2 border-v3-ink text-[0.875rem] font-bold text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-35"
+                className="v3-font-pixel flex min-h-9 min-w-9 cursor-pointer items-center justify-center border-l-2 border-v3-ink px-2 text-[0.875rem] font-bold text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-35"
                 aria-label="Aumentar texto"
               >
                 A+
@@ -221,8 +221,8 @@ export function MobileSettingsScreen({
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0 flex-1">
               <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
                 Reduzir Estímulos
               </p>
@@ -234,7 +234,7 @@ export function MobileSettingsScreen({
               type="button"
               aria-pressed={motionReduced}
               onClick={() => update({ reduceMotion: !reduceMotion })}
-              className={`v3-font-pixel inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.75rem] font-bold uppercase ${
+              className={`v3-font-pixel inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.75rem] font-bold uppercase ${
                 motionReduced
                   ? "bg-v3-green text-white"
                   : "bg-v3-cream-2 text-v3-ink"
@@ -253,14 +253,14 @@ export function MobileSettingsScreen({
           </span>
 
           <div className="flex flex-col gap-2 border-b-2 border-v3-cream-2 pb-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
                 Efeitos Sonoros
               </span>
               <button
                 type="button"
                 onClick={toggleSfx}
-                className={`v3-font-pixel inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.75rem] font-bold uppercase ${
+                className={`v3-font-pixel inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.75rem] font-bold uppercase ${
                   sfxEnabled ? "bg-v3-green text-white" : "bg-v3-cream-2 text-v3-ink"
                 }`}
               >
@@ -270,7 +270,7 @@ export function MobileSettingsScreen({
             </div>
             {sfxEnabled && (
               <div className="flex items-center gap-2 pt-1">
-                <span className="v3-font-pixel w-8 text-[0.75rem] font-bold text-v3-ink-2">
+                <span className="v3-font-pixel w-8 shrink-0 text-[0.75rem] font-bold text-v3-ink-2">
                   VOL
                 </span>
                 <input
@@ -279,10 +279,10 @@ export function MobileSettingsScreen({
                   max={100}
                   value={sfxLevel}
                   onChange={(e) => handleSfxVolume(Number(e.target.value))}
-                  className="h-2 flex-1 cursor-pointer accent-v3-blue"
+                  className="h-2 min-w-0 flex-1 cursor-pointer accent-v3-blue"
                   aria-label="Volume dos efeitos sonoros"
                 />
-                <span className="v3-font-mono w-10 text-right text-[0.75rem] font-semibold tabular-nums text-v3-ink">
+                <span className="v3-font-mono min-w-[2.5rem] shrink-0 text-right text-[0.75rem] font-semibold tabular-nums text-v3-ink">
                   {sfxLevel}%
                 </span>
               </div>
@@ -290,14 +290,14 @@ export function MobileSettingsScreen({
           </div>
 
           <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
                 Música Retrô (BGM)
               </span>
               <button
                 type="button"
                 onClick={toggleBgm}
-                className={`v3-font-pixel inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.75rem] font-bold uppercase ${
+                className={`v3-font-pixel inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.75rem] font-bold uppercase ${
                   bgmEnabled ? "bg-v3-gold text-v3-ink" : "bg-v3-cream-2 text-v3-ink"
                 }`}
               >
@@ -307,7 +307,7 @@ export function MobileSettingsScreen({
             </div>
             {bgmEnabled && (
               <div className="flex items-center gap-2 pt-1">
-                <span className="v3-font-pixel w-8 text-[0.75rem] font-bold text-v3-ink-2">
+                <span className="v3-font-pixel w-8 shrink-0 text-[0.75rem] font-bold text-v3-ink-2">
                   VOL
                 </span>
                 <input
@@ -316,10 +316,10 @@ export function MobileSettingsScreen({
                   max={100}
                   value={bgmLevel}
                   onChange={(e) => handleBgmVolume(Number(e.target.value))}
-                  className="h-2 flex-1 cursor-pointer accent-v3-blue"
+                  className="h-2 min-w-0 flex-1 cursor-pointer accent-v3-blue"
                   aria-label="Volume da música de fundo"
                 />
-                <span className="v3-font-mono w-10 text-right text-[0.75rem] font-semibold tabular-nums text-v3-ink">
+                <span className="v3-font-mono min-w-[2.5rem] shrink-0 text-right text-[0.75rem] font-semibold tabular-nums text-v3-ink">
                   {bgmLevel}%
                 </span>
               </div>
@@ -328,11 +328,11 @@ export function MobileSettingsScreen({
         </V3Panel>
 
         {/* 4. VLibras */}
-        <V3Panel tone="cream" className="flex items-center gap-3 p-4">
+        <V3Panel tone="cream" className="flex flex-wrap items-center gap-3 p-4">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-none border-2 border-v3-ink bg-v3-blue text-white">
             <Accessibility className="size-5" aria-hidden="true" />
           </div>
-          <div>
+          <div className="min-w-[min(100%,10rem)] flex-1">
             <p className="v3-font-pixel text-[0.9375rem] font-bold text-v3-ink">
               Tradução em Libras
             </p>

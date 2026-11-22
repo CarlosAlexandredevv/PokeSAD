@@ -206,7 +206,7 @@ export function RecommendationView({
   const rankingPending = snapshot?.key !== requestKey;
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-[82rem] flex-col gap-4 py-2 pb-10">
+    <div className="@container mx-auto flex w-full min-w-0 max-w-[82rem] flex-col gap-4 py-2 pb-10">
       <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {rankingPending
           ? "Atualizando recomendações."
@@ -242,7 +242,7 @@ export function RecommendationView({
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button type="button" v3Tone="cream" size="sm" onClick={onShare}>
             COMPARTILHAR
           </Button>
@@ -271,7 +271,7 @@ export function RecommendationView({
             </span>
           }
         >
-          <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3 p-4">
             <label className="flex flex-col gap-2 rounded-none border-2 border-v3-ink bg-white p-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="v3-font-pixel text-[0.875rem] font-bold uppercase text-v3-red">
@@ -377,7 +377,7 @@ export function RecommendationView({
       )}
 
       {/* Grid principal: Sidebar esquerda + Proposta & Ranking à direita */}
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 @[60rem]:grid-cols-[15.5rem_minmax(0,1fr)]">
         {/* Sidebar Esquerda */}
         <aside className="flex flex-col gap-4">
           <CompactPartyCard label="SEU TIME" team={allyTeam} tone="ally" />
@@ -396,7 +396,7 @@ export function RecommendationView({
               REGIÃO
             </h2>
 
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5rem),1fr))] gap-1.5">
               <button
                 type="button"
                 aria-pressed={regions.length === 0}
@@ -436,7 +436,7 @@ export function RecommendationView({
                 type="button"
                 aria-pressed={useBox}
                 onClick={toggleUseBox}
-                className={`v3-font-pixel col-span-2 mt-1 cursor-pointer rounded-none border-2 px-2 py-1.5 text-center text-[0.75rem] font-bold uppercase transition-colors ${
+                className={`v3-font-pixel col-span-full mt-1 cursor-pointer rounded-none border-2 px-2 py-1.5 text-center text-[0.75rem] font-bold uppercase transition-colors ${
                   useBox
                     ? "border-v3-ink bg-v3-blue text-white"
                     : "border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
@@ -477,7 +477,7 @@ export function RecommendationView({
                 </Button>
               }
             >
-              <div className="grid grid-cols-2 gap-2.5 p-3.5 sm:grid-cols-3 xl:grid-cols-6">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2.5 p-3.5">
                 {result.fullTeamPreview.map((poke, pIdx) => {
                   const isOriginal = allyTeam.some((member) => member.id === poke.id);
                   return (
@@ -500,11 +500,11 @@ export function RecommendationView({
                           className="pixelated size-14 object-contain"
                         />
                       </div>
-                      <span className="v3-font-pixel w-full truncate text-[0.9375rem] font-bold capitalize text-v3-ink">
+                      <span className="v3-font-pixel w-full text-[0.9375rem] leading-tight font-bold capitalize text-v3-ink [overflow-wrap:anywhere]">
                         {poke.name}
                       </span>
                       <span
-                        className={`v3-caption mt-0.5 text-[0.75rem] font-semibold ${
+                        className={`v3-caption mt-0.5 text-[0.75rem] font-semibold [overflow-wrap:anywhere] ${
                           isOriginal ? "text-v3-blue" : "text-v3-green"
                         }`}
                       >
@@ -597,7 +597,7 @@ export function RecommendationView({
                       <div className="flex flex-col gap-3 p-4">
                         {/* Cabeçalho do candidato */}
                         <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div className="flex min-w-0 flex-1 items-center gap-3">
+                          <div className="flex min-w-[min(100%,18rem)] flex-1 flex-wrap items-center gap-3 sm:flex-nowrap">
                             <span
                               data-slot="rank-badge"
                               className={`v3-font-pixel inline-flex min-w-[2.75rem] shrink-0 items-center justify-center rounded-none border-2 border-v3-ink px-2.5 py-1 text-[1.125rem] font-bold ${
@@ -620,9 +620,9 @@ export function RecommendationView({
                               />
                             </div>
 
-                            <div className="min-w-0 flex-1">
+                            <div className="min-w-[min(100%,10rem)] flex-1">
                               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                <h3 className="v3-name truncate text-[1.375rem] capitalize text-v3-ink sm:text-[1.625rem]">
+                                <h3 className="v3-name text-[1.375rem] capitalize text-v3-ink sm:text-[1.625rem]">
                                   {item.pokemon.name}
                                 </h3>
                                 <span className="v3-font-mono text-[0.875rem] text-v3-ink-2">
@@ -646,10 +646,10 @@ export function RecommendationView({
                           </div>
 
                           {/* Score e Ações */}
-                          <div className="flex shrink-0 flex-wrap items-center gap-3">
+                          <div className="flex flex-wrap items-center gap-3">
                             {isFirst ? (
-                              <div className="text-right">
-                                <div className="v3-data text-[2.5rem] text-v3-ink sm:text-[3rem]">
+                              <div className="text-left sm:text-right">
+                                <div className="v3-data text-[2.25rem] text-v3-ink sm:text-[2.75rem]">
                                   {item.score.toFixed(1)}
                                 </div>
                                 <p className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.08em] uppercase text-v3-ink-2">
@@ -700,7 +700,7 @@ export function RecommendationView({
                         {/* Detalhes expandidos (#1 sempre visível; #2-#15 via DETALHES) */}
                         {isExpanded && (
                           <>
-                            <div className="grid grid-cols-1 gap-x-5 gap-y-2.5 border-t-2 border-v3-cream-2 pt-3 md:grid-cols-3">
+                            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-x-5 gap-y-2.5 border-t-2 border-v3-cream-2 pt-3">
                               <ScoreMeter
                                 label="ATAQUE"
                                 value={item.components.attack * 100}
