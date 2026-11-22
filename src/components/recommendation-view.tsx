@@ -7,6 +7,10 @@ import { Button } from "@/components/ui/8bit/button";
 import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { ScoreMeter } from "@/components/ui/8bit/score-meter";
 import { TypeChip } from "@/components/ui/8bit/type-chip";
+import {
+  CandidateImpactBadges,
+  CandidateImpactDetails,
+} from "@/components/candidate-impact-badges";
 import { REGIONS, type RegionId } from "@/features/pokemon/generations";
 import { type Pokemon } from "@/features/pokemon/pool";
 import { getRecommendations, type RecommendationResult } from "@/features/engine/recommend";
@@ -636,6 +640,8 @@ export function RecommendationView({
                                   </span>
                                 )}
                               </div>
+
+                              <CandidateImpactBadges impact={item.impact} className="mt-2" />
                             </div>
                           </div>
 
@@ -716,6 +722,8 @@ export function RecommendationView({
                                 tone="redundancy"
                               />
                             </div>
+
+                            <CandidateImpactDetails impact={item.impact} />
 
                             <div className="rounded-none border-2 border-v3-ink bg-white p-3">
                               <p className="v3-font-pixel mb-1.5 flex items-center gap-1.5 text-[0.8125rem] font-bold tracking-[0.08em] uppercase text-v3-green">

@@ -6,6 +6,17 @@ export type TeamCoverageResult = {
   uncovered: PokemonType[];
 };
 
+export type TeamImpact = {
+  coveredBefore: number;
+  coveredAfter: number;
+  newlyCovered: PokemonType[];
+  weaknessesBefore: number;
+  weaknessesAfter: number;
+  resolvedWeaknesses: PokemonType[];
+  resistedWeaknesses: PokemonType[];
+  addedWeaknesses: PokemonType[];
+};
+
 /**
  * Retorna os tipos defensores cobertos (onde o time possui pelo menos um membro com tipo atacante com mult >= 2)
  * e a lista dos tipos não cobertos.
@@ -43,4 +54,43 @@ export function teamWeaknesses(team: readonly Pokemon[]): PokemonType[] {
     }
   }
   return criticalWeaknesses;
+}
+
+/**
+ * Calcula o delta de cobertura ofensiva e de fraquezas críticas ao adicionar
+ * um candidato ao time aliado atual.
+ */
+export function teamImpact(allyTeam: readonly Pokemon[], candidate: Pokemon): TeamImpact {
+  const beforeCoverage = teamCoverage(allyTeam);
+  const beforeWeaknesses = teamWeaknesses(allyTeam);
+  const beforeWeaknessSet = new Set(beforeWeaknesses);
+
+  const nextTeam = [...allyTeam, candidate];
+  const afterCoverage = teamCoverage(nextTeam);
+  const afterWeaknesses = teamWeaknesses(nextTeam);
+  const afterWeaknessSet = new Set(afterWeaknesses);
+
+  const newlyCovered = beforeCoverage.uncovered.filter((defType) =>
+    afterCoverage.covered.has(defType),
+  );
+  const resolvedWeaknesses = beforeWeaknesses.filter(
+    (atkType) => !afterWeaknessSet.has(atkType),
+  );
+  const resistedWeaknesses = beforeWeaknesses.filter(
+    (atkType) => getAttackMultiplier(atkType, candidate.types) < 1,
+  );
+  const addedWeaknesses = afterWeaknesses.filter(
+    (atkType) => !beforeWeaknessSet.has(atkType),
+  );
+
+  return {
+    coveredBefore: beforeCoverage.covered.size,
+    coveredAfter: afterCoverage.covered.size,
+    newlyCovered,
+    weaknessesBefore: beforeWeaknesses.length,
+    weaknessesAfter: afterWeaknesses.length,
+    resolvedWeaknesses,
+    resistedWeaknesses,
+    addedWeaknesses,
+  };
 }

@@ -6,7 +6,13 @@ import {
   calculateOpponentModeScores,
   calculateComplementModeScores,
 } from "./scoring.ts";
-import { generateExplanations } from "./explain.ts";
+import {
+  analyzeCandidateImpact,
+  generateExplanations,
+  type CandidateImpact,
+} from "./explain.ts";
+
+export { type CandidateImpact } from "./explain.ts";
 
 export type ScoredPokemon = {
   pokemon: Pokemon;
@@ -18,6 +24,7 @@ export type ScoredPokemon = {
     redundancy: number;
     score: number;
   };
+  impact: CandidateImpact;
   reasons: string[];
 };
 
@@ -50,7 +57,7 @@ export function getRecommendations(
   const excludedIds = new Set(allyTeam.map((p) => p.id));
   const candidatePool = candidates(excludedIds, regions, boxIds);
 
-  const scoredList: ScoredPokemon[] = candidatePool.map((candidate) => {
+  const scoredList = candidatePool.map((candidate) => {
     const components =
       mode === "opponent"
         ? calculateOpponentModeScores(candidate, opponentTeam, allyTeam, weights)
@@ -60,7 +67,6 @@ export function getRecommendations(
       pokemon: candidate,
       score: components.score,
       components,
-      reasons: [],
     };
   });
 
@@ -71,17 +77,22 @@ export function getRecommendations(
     return a.pokemon.id - b.pokemon.id;
   });
 
-  // RN10: texto só de quem entra no ranking. O restante só precisa do score para ordenar.
-  const ranking = scoredList.slice(0, limit).map((item) => ({
-    ...item,
-    reasons: generateExplanations(
-      item.pokemon,
-      mode,
-      allyTeam,
-      opponentTeam,
-      item.components,
-    ),
-  }));
+  // RN10: impacto detalhado e texto só de quem entra no ranking.
+  const ranking: ScoredPokemon[] = scoredList.slice(0, limit).map((item) => {
+    const impact = analyzeCandidateImpact(item.pokemon, mode, allyTeam, opponentTeam);
+    return {
+      ...item,
+      impact,
+      reasons: generateExplanations(
+        item.pokemon,
+        mode,
+        allyTeam,
+        opponentTeam,
+        item.components,
+        impact,
+      ),
+    };
+  });
 
   // Full 6-team greedy completion
   let fullTeamPreview: Pokemon[] | undefined;

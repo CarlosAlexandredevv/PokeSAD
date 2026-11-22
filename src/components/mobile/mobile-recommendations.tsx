@@ -18,6 +18,10 @@ import { type Pokemon } from "@/features/pokemon/pool";
 import { TypeChip } from "@/components/ui/8bit/type-chip";
 import { ScoreMeter } from "@/components/ui/8bit/score-meter";
 import { Button } from "@/components/ui/8bit/button";
+import {
+  CandidateImpactBadges,
+  CandidateImpactDetails,
+} from "@/components/candidate-impact-badges";
 import { getRecommendations, type ScoredPokemon } from "@/features/engine/recommend";
 import { type Weights } from "@/features/engine/scoring";
 import { type ShareSliders } from "@/features/share/link";
@@ -222,12 +226,16 @@ export function MobileRecommendations({
                   </div>
                 </div>
 
+                <CandidateImpactBadges impact={bestChoice.impact} />
+
                 <div className="flex flex-col gap-2 border-t-2 border-v3-cream-2 pt-3">
                   <ScoreMeter label="ATAQUE" value={bestChoice.components.attack * 100} tone="attack" />
                   <ScoreMeter label="DEFESA" value={bestChoice.components.defense * 100} tone="defense" />
                   <ScoreMeter label="STATS" value={bestChoice.components.stats * 100} tone="stats" />
                   <ScoreMeter label="REDUND." value={bestChoice.components.redundancy * 100} tone="redundancy" />
                 </div>
+
+                <CandidateImpactDetails impact={bestChoice.impact} />
 
                 <div className="rounded-none border-2 border-v3-ink bg-white p-3">
                   <p className="v3-font-pixel mb-1.5 flex items-center gap-1.5 text-[0.8125rem] font-bold uppercase text-v3-green">
@@ -333,6 +341,8 @@ export function MobileRecommendations({
                         </Button>
                       </div>
 
+                      <CandidateImpactBadges impact={candidate.impact} className="mt-2" />
+
                       <button
                         type="button"
                         onClick={() => {
@@ -351,6 +361,8 @@ export function MobileRecommendations({
                           <ScoreMeter label="DEFESA" value={candidate.components.defense * 100} tone="defense" />
                           <ScoreMeter label="STATS" value={candidate.components.stats * 100} tone="stats" />
                           <ScoreMeter label="REDUND." value={candidate.components.redundancy * 100} tone="redundancy" />
+
+                          <CandidateImpactDetails impact={candidate.impact} />
 
                           <div className="rounded-none border-2 border-v3-ink bg-white p-2.5">
                             {candidate.reasons.map((reason, idx) => (

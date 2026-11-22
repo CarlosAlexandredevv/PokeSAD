@@ -783,8 +783,17 @@ html.high-contrast [data-slot="command-menu"] [data-active="true"] span {
 html.high-contrast .text-v3-ink,
 html.high-contrast .text-v3-ink-2,
 html.high-contrast .text-v3-cream,
-html.high-contrast .text-v3-gold {
+html.high-contrast .text-v3-gold,
+html.high-contrast [data-slot="ranking-card"] .text-v3-green,
+html.high-contrast [data-slot="ranking-card"] .text-v3-blue,
+html.high-contrast [data-slot="ranking-card"] .text-v3-red {
   color: #ffffff !important;
+}
+
+html.high-contrast [data-slot="impact-badge"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
 }
 
 html.high-contrast .bg-v3-cream,
