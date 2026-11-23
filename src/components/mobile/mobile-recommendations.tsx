@@ -46,7 +46,7 @@ export type MobileRecommendationsProps = {
   regions: RegionId[];
   onRegionsChange: (regions: RegionId[]) => void;
   onAddPokemonToAlly: (pokemon: Pokemon) => void;
-  onReplacePokemonInAlly?: (outgoingId: number, incoming: Pokemon) => void;
+  onReplacePokemonInAlly: (outgoingId: number, incoming: Pokemon) => void;
   onBack: () => void;
   onShare: () => void;
 };
@@ -364,11 +364,10 @@ export function MobileRecommendations({
                         type="button"
                         v3Tone="blue"
                         size="lg"
-                        disabled={!onReplacePokemonInAlly}
                         aria-label={`Substituir ${activeOutgoing.pokemon.name} por ${bestChoice.pokemon.name}`}
                         onClick={() => {
                           playRetroConfirmSound();
-                          onReplacePokemonInAlly?.(activeOutgoing.pokemon.id, bestChoice.pokemon);
+                          onReplacePokemonInAlly(activeOutgoing.pokemon.id, bestChoice.pokemon);
                           setSelectedOutgoingId(null);
                         }}
                         className="w-full"
@@ -459,10 +458,9 @@ export function MobileRecommendations({
                                   type="button"
                                   v3Tone="blue"
                                   size="sm"
-                                  disabled={!onReplacePokemonInAlly}
                                   onClick={() => {
                                     playRetroConfirmSound();
-                                    onReplacePokemonInAlly?.(
+                                    onReplacePokemonInAlly(
                                       activeOutgoing.pokemon.id,
                                       candidate.pokemon,
                                     );

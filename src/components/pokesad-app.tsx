@@ -463,6 +463,19 @@ export function PokeSadApp({
                   };
                 });
               }}
+              onReplacePokemonInAlly={(outgoingId, incoming) => {
+                const outgoing = battleSetup.team.find((p) => p.id === outgoingId);
+                if (!outgoing) return;
+                if (battleSetup.team.some((p) => p.id === incoming.id)) {
+                  toast.error(`${incoming.name} já faz parte do time.`);
+                  return;
+                }
+                setBattleSetup((prev) => ({
+                  ...prev,
+                  team: prev.team.map((p) => (p.id === outgoingId ? incoming : p)),
+                }));
+                toast.success(`${outgoing.name} substituído por ${incoming.name}.`);
+              }}
             />
           </div>
 

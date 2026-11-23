@@ -37,7 +37,7 @@ type RecommendationViewProps = {
   initialMode: "complement" | "opponent";
   onBack: () => void;
   onAddPokemonToAlly: (pokemon: Pokemon) => void;
-  onReplacePokemonInAlly?: (outgoingId: number, incoming: Pokemon) => void;
+  onReplacePokemonInAlly: (outgoingId: number, incoming: Pokemon) => void;
   boxIds: readonly number[];
   onOpenBox: () => void;
   sliders: ShareSliders;
@@ -284,13 +284,15 @@ export function RecommendationView({
                   ? ` Primeiro colocado: ${ranking[0].pokemon.name}, pontuação ${ranking[0].score.toFixed(1)}.`
                   : ""
               }`
-            : hasResult
-              ? `${ranking.length} recomendações disponíveis.${
-                  ranking[0]
-                    ? ` Primeiro colocado: ${ranking[0].pokemon.name}, pontuação ${ranking[0].score.toFixed(1)}.`
-                    : ""
-                }`
-              : ""}
+            : missingOpponent
+              ? "Nenhum oponente definido."
+              : hasResult
+                ? `${ranking.length} recomendações disponíveis.${
+                    ranking[0]
+                      ? ` Primeiro colocado: ${ranking[0].pokemon.name}, pontuação ${ranking[0].score.toFixed(1)}.`
+                      : ""
+                  }`
+                : ""}
       </p>
 
       {/* Sub-header de ações */}
@@ -791,12 +793,13 @@ export function RecommendationView({
                                 <Plus className="size-3.5" aria-hidden="true" />
                                 <span>ESCOLHER</span>
                               </Button>
-                            ) : activeOutgoing && onReplacePokemonInAlly ? (
+                            ) : activeOutgoing ? (
                               <Button
                                 type="button"
                                 v3Tone="blue"
                                 size="sm"
                                 onClick={() => {
+                                  if (rankingPending) return;
                                   playRetroConfirmSound();
                                   onReplacePokemonInAlly(activeOutgoing.pokemon.id, item.pokemon);
                                   setSelectedOutgoingId(null);

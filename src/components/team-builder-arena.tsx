@@ -285,7 +285,9 @@ export function TeamBuilderArena({
         : `Análise contra ${opponentTeam.length} oponente(s) configurada.`
       : allyTeam.length === 0
         ? "Adicione pelo menos 1 Pokémon no seu time para avançar."
-        : `Recomendação para completar o time de ${allyTeam.length} Pokémon até 6.`;
+        : allyTeam.length >= maxSlots
+          ? "Time completo (6/6): analisar substituições recomendadas."
+          : `Recomendação para completar o time de ${allyTeam.length} Pokémon até 6.`;
 
   return (
     <>
