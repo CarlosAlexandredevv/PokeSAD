@@ -154,6 +154,22 @@ export function MobileRecommendations({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto text-v3-cream">
+      <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {missingOpponent
+          ? "Nenhum oponente definido."
+          : isTeamFull && activeOutgoing
+            ? `${candidates.length} substitutos disponíveis para ${activeOutgoing.pokemon.name}.${
+                bestChoice
+                  ? ` Primeiro colocado: ${bestChoice.pokemon.name}, pontuação ${bestChoice.score.toFixed(1)}.`
+                  : ""
+              }`
+            : `${candidates.length} recomendações disponíveis.${
+                bestChoice
+                  ? ` Primeiro colocado: ${bestChoice.pokemon.name}, pontuação ${bestChoice.score.toFixed(1)}.`
+                  : ""
+              }`}
+      </p>
+
       {/* Barra de ações (rola junto com o conteúdo para preservar altura útil em 200%) */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-4 border-v3-ink bg-v3-night p-[min(0.875rem,3vw)]">
         <Button type="button" v3Tone="cream" size="sm" onClick={onBack}>
