@@ -800,7 +800,8 @@ html.high-contrast [data-slot="ranking-card"] .text-v3-red {
   color: #ffffff !important;
 }
 
-html.high-contrast [data-slot="impact-badge"] {
+html.high-contrast [data-slot="impact-badge"],
+html.high-contrast [data-slot="score-delta-badge"] {
   background-color: #000000 !important;
   color: #ffffff !important;
   border-color: #ffffff !important;

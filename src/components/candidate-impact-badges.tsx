@@ -22,16 +22,21 @@ const TONE_CLASSES: Record<ImpactBadgeTone, string> = {
 function ImpactPill({
   tone,
   children,
+  className,
+  dataSlot = "impact-badge",
 }: {
   tone: ImpactBadgeTone;
   children: React.ReactNode;
+  className?: string;
+  dataSlot?: string;
 }) {
   return (
     <span
-      data-slot="impact-badge"
+      data-slot={dataSlot}
       className={cn(
         "v3-font-mono inline-flex items-center gap-1 rounded-none border-2 px-1.5 py-0.5 text-[0.75rem] leading-tight font-bold uppercase tabular-nums",
         TONE_CLASSES[tone],
+        className,
       )}
     >
       {children}
@@ -50,22 +55,21 @@ export function ScoreDeltaBadge({
   delta: number;
   className?: string;
 }) {
-  const formatted = Math.abs(delta).toFixed(1).replace(".", ",");
-  const tone: ImpactBadgeTone = delta > 0 ? "green" : delta < 0 ? "red" : "neutral";
+  const displayDelta = Math.round(delta * 10) / 10 || 0;
+  const formatted = Math.abs(displayDelta).toFixed(1).replace(".", ",");
+  const tone: ImpactBadgeTone =
+    displayDelta > 0 ? "green" : displayDelta < 0 ? "red" : "neutral";
   const label =
-    delta > 0 ? `▲ +${formatted} PTS` : delta < 0 ? `▼ -${formatted} PTS` : "= 0,0 PTS";
+    displayDelta > 0
+      ? `▲ +${formatted} PTS`
+      : displayDelta < 0
+        ? `▼ -${formatted} PTS`
+        : "= 0,0 PTS";
 
   return (
-    <span
-      data-slot="score-delta-badge"
-      className={cn(
-        "v3-font-mono inline-flex items-center gap-1 rounded-none border-2 px-1.5 py-0.5 text-[0.75rem] leading-tight font-bold uppercase tabular-nums",
-        TONE_CLASSES[tone],
-        className,
-      )}
-    >
+    <ImpactPill tone={tone} dataSlot="score-delta-badge" className={className}>
       {label}
-    </span>
+    </ImpactPill>
   );
 }
 
