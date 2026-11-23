@@ -55,7 +55,29 @@ export type SwapRecommendationResult = {
 };
 
 function formatPts(value: number): string {
-  return Math.abs(value).toFixed(1);
+  return Math.abs(value).toFixed(1).replace(".", ",");
+}
+
+function buildSwapHeadline(
+  outgoingName: string,
+  before: string,
+  after: string,
+  scoreDelta: number,
+): string {
+  const displayDelta = Math.round(scoreDelta * 10) / 10 || 0;
+  if (displayDelta > 0) {
+    return `Substituir ${outgoingName} eleva o score da vaga em +${formatPts(displayDelta)} pts (de ${before} para ${after}).`;
+  }
+  if (displayDelta < 0) {
+    return `Substituir ${outgoingName} reduz o score da vaga em -${formatPts(displayDelta)} pts (de ${before} para ${after}).`;
+  }
+  if (scoreDelta > 0) {
+    return `Substituir ${outgoingName} eleva ligeiramente o score da vaga (de ${before} para ${after} pts).`;
+  }
+  if (scoreDelta < 0) {
+    return `Substituir ${outgoingName} reduz ligeiramente o score da vaga (de ${before} para ${after} pts).`;
+  }
+  return `Substituir ${outgoingName} mantém o mesmo score da vaga (${after} pts).`;
 }
 
 function scoreMember(
@@ -195,21 +217,9 @@ export function getSwapRecommendations(
     }
 
     const after = formatPts(item.score);
-    const reasons: string[] = [];
-
-    if (scoreDelta > 0) {
-      reasons.push(
-        `Substituir ${outgoingName} eleva o score da vaga em +${formatPts(scoreDelta)} pts (de ${before} para ${after}).`,
-      );
-    } else if (scoreDelta < 0) {
-      reasons.push(
-        `Substituir ${outgoingName} reduz o score da vaga em -${formatPts(scoreDelta)} pts (de ${before} para ${after}).`,
-      );
-    } else {
-      reasons.push(
-        `Substituir ${outgoingName} mantém o mesmo score da vaga (${after} pts).`,
-      );
-    }
+    const reasons: string[] = [
+      buildSwapHeadline(outgoingName, before, after, scoreDelta),
+    ];
 
     if (
       impact.mode === "complement" &&

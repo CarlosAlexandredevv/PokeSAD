@@ -389,7 +389,9 @@ export function MobileGuidedBuilder({
             {canAdvance
               ? mode === "opponent"
                 ? `Pronto para calcular as melhores opções contra ${opponentTeam.length} oponente(s).`
-                : `Pronto para analisar opções para completar seu time de ${allyTeam.length} Pokémon.`
+                : allyTeam.length >= 6
+                  ? "Time completo (6/6): pronto para analisar substituições recomendadas."
+                  : `Pronto para analisar opções para completar seu time de ${allyTeam.length} Pokémon.`
               : mode === "opponent"
                 ? "Adicione pelo menos 1 Pokémon adversário para continuar."
                 : "Adicione pelo menos 1 Pokémon ao seu time para continuar."}

@@ -161,6 +161,7 @@ export function PokeSadApp({
     };
   });
   const warned = useRef(false);
+  const lastSwapTeamRef = useRef<Pokemon[] | null>(null);
   const trainerId = session?.user.trainer;
   const trainer = trainerId ? getTrainer(trainerId) : undefined;
   const currentMascot = DANCING_POKEMON[mascotIndex % DANCING_POKEMON.length];
@@ -464,16 +465,26 @@ export function PokeSadApp({
                 });
               }}
               onReplacePokemonInAlly={(outgoingId, incoming) => {
+                if (lastSwapTeamRef.current === battleSetup.team) return;
                 const outgoing = battleSetup.team.find((p) => p.id === outgoingId);
                 if (!outgoing) return;
                 if (battleSetup.team.some((p) => p.id === incoming.id)) {
                   toast.error(`${incoming.name} já faz parte do time.`);
                   return;
                 }
-                setBattleSetup((prev) => ({
-                  ...prev,
-                  team: prev.team.map((p) => (p.id === outgoingId ? incoming : p)),
-                }));
+                lastSwapTeamRef.current = battleSetup.team;
+                setBattleSetup((prev) => {
+                  if (
+                    !prev.team.some((p) => p.id === outgoingId) ||
+                    prev.team.some((p) => p.id === incoming.id)
+                  ) {
+                    return prev;
+                  }
+                  return {
+                    ...prev,
+                    team: prev.team.map((p) => (p.id === outgoingId ? incoming : p)),
+                  };
+                });
                 toast.success(`${outgoing.name} substituído por ${incoming.name}.`);
               }}
             />

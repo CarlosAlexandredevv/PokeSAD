@@ -162,3 +162,37 @@ test("getSwapRecommendations com time aliado vazio retorna estrutura segura vazi
     hasUpgrade: false,
   });
 });
+
+test("evaluateTeamMembers desempata elo mais fraco por menor BST e depois maior ID", () => {
+  const noStatsWeights = { attack: 0.5, defense: 0.5, stats: 0, redundancy: 0 };
+
+  const lowBstLowId: Pokemon = { ...pikachu, id: 101, name: "clone-a", bst: 300 };
+  const highBstHighId: Pokemon = { ...pikachu, id: 202, name: "clone-b", bst: 500 };
+  const byBst = evaluateTeamMembers(
+    [highBstHighId, lowBstLowId],
+    [charizard],
+    "opponent",
+    noStatsWeights,
+  );
+  assert.equal(byBst.members[0].score, byBst.members[1].score);
+  assert.equal(byBst.weakestMemberId, lowBstLowId.id);
+
+  const sameBstLowId: Pokemon = { ...pikachu, id: 101, name: "clone-c", bst: 400 };
+  const sameBstHighId: Pokemon = { ...pikachu, id: 202, name: "clone-d", bst: 400 };
+  const byId = evaluateTeamMembers(
+    [sameBstLowId, sameBstHighId],
+    [charizard],
+    "opponent",
+    noStatsWeights,
+  );
+  assert.equal(byId.members[0].score, byId.members[1].score);
+  assert.equal(byId.weakestMemberId, sameBstHighId.id);
+});
+
+test("getSwapRecommendations formata pontuação da headline com vírgula pt-BR", () => {
+  const team = [charizard, blastoise, caterpie, pikachu, golem, dragonite];
+  const result = getSwapRecommendations(team, [], "complement", undefined, {
+    limit: 1,
+  });
+  assert.match(result.ranking[0].reasons[0], /\+\d+,\d pts \(de \d+,\d para \d+,\d\)\./);
+});
