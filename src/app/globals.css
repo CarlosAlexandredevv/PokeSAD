@@ -826,3 +826,48 @@ html.high-contrast .v3-bevel-night,
 html.high-contrast .v3-cut-shadow {
   box-shadow: none !important;
 }
+
+/* Seletor de diagnóstico de troca 6/6 no alto contraste */
+html.high-contrast [data-slot="swap-member-selector"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html.high-contrast [data-slot="swap-member-selector"] * {
+  border-color: #ffffff !important;
+}
+
+html.high-contrast [data-slot="swap-member-selector"] [role="radio"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html.high-contrast [data-slot="swap-member-selector"] [role="radio"][aria-checked="true"] {
+  box-shadow: inset 0 0 0 2px #ffffff !important;
+}
+
+html.high-contrast [data-slot="swap-member-selector"] [data-slot="swap-selected-badge"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+  font-weight: 900 !important;
+}
+
+html.high-contrast [data-slot="swap-member-selector"] [data-slot="swap-weakest-badge"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 2px dashed #ffffff !important;
+}
+
+html.high-contrast [data-slot="swap-member-selector"] [data-slot="swap-verdict-bar"] {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+html.high-contrast [data-slot="swap-member-selector"] [data-slot="swap-verdict-bar"] * {
+  color: #ffffff !important;
+}
