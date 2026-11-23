@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Image from "@/components/accessible-image";
 import {
   ArrowLeft,
+  ArrowLeftRight,
   Check,
   Plus,
   Share2,
@@ -21,8 +22,14 @@ import { Button } from "@/components/ui/8bit/button";
 import {
   CandidateImpactBadges,
   CandidateImpactDetails,
+  ScoreDeltaBadge,
 } from "@/components/candidate-impact-badges";
+import { SwapMemberSelector } from "@/components/swap-member-selector";
 import { getRecommendations, type ScoredPokemon } from "@/features/engine/recommend";
+import {
+  getSwapRecommendations,
+  type ScoredSwapCandidate,
+} from "@/features/engine/swap";
 import { type Weights } from "@/features/engine/scoring";
 import { type ShareSliders } from "@/features/share/link";
 import { type RegionId } from "@/features/pokemon/generations";
@@ -39,6 +46,7 @@ export type MobileRecommendationsProps = {
   regions: RegionId[];
   onRegionsChange: (regions: RegionId[]) => void;
   onAddPokemonToAlly: (pokemon: Pokemon) => void;
+  onReplacePokemonInAlly?: (outgoingId: number, incoming: Pokemon) => void;
   onBack: () => void;
   onShare: () => void;
 };
@@ -53,11 +61,13 @@ export function MobileRecommendations({
   regions,
   onRegionsChange,
   onAddPokemonToAlly,
+  onReplacePokemonInAlly,
   onBack,
   onShare,
 }: MobileRecommendationsProps) {
   const [showWeightsDrawer, setShowWeightsDrawer] = useState(false);
   const [expandedCardId, setExpandedCardId] = useState<number | null>(null);
+  const [selectedOutgoingId, setSelectedOutgoingId] = useState<number | null>(null);
   const [useBox, setUseBox] = useState(() => {
     if (typeof window === "undefined") return false;
     return window.localStorage.getItem("pokesad-box-filter") === "on";
@@ -86,8 +96,11 @@ export function MobileRecommendations({
     };
   }, [sliders.attack, sliders.defense, sliders.stats, sliders.redundancy]);
 
-  const result = useMemo(() => {
-    const boxFilter = useBox ? boxIds : null;
+  const isTeamFull = allyTeam.length >= 6;
+  const missingOpponent = mode === "opponent" && opponentTeam.length === 0;
+
+  const standardResult = useMemo(() => {
+    if (isTeamFull || missingOpponent) return null;
     return getRecommendations(
       allyTeam,
       opponentTeam,
@@ -95,15 +108,49 @@ export function MobileRecommendations({
       normalizedWeights,
       15,
       regions,
-      boxFilter,
+      useBox ? boxIds : null,
     );
-  }, [allyTeam, opponentTeam, mode, normalizedWeights, regions, useBox, boxIds]);
+  }, [
+    isTeamFull,
+    missingOpponent,
+    allyTeam,
+    opponentTeam,
+    mode,
+    normalizedWeights,
+    regions,
+    useBox,
+    boxIds,
+  ]);
 
-  const candidates = result.ranking;
-  const bestChoice: ScoredPokemon | undefined = candidates[0];
+  const swapResult = useMemo(() => {
+    if (!isTeamFull || missingOpponent) return null;
+    return getSwapRecommendations(allyTeam, opponentTeam, mode, normalizedWeights, {
+      outgoingId: selectedOutgoingId,
+      limit: 15,
+      regions,
+      boxIds: useBox ? boxIds : null,
+    });
+  }, [
+    isTeamFull,
+    missingOpponent,
+    allyTeam,
+    opponentTeam,
+    mode,
+    normalizedWeights,
+    selectedOutgoingId,
+    regions,
+    useBox,
+    boxIds,
+  ]);
+
+  const candidates: readonly (ScoredPokemon | ScoredSwapCandidate)[] = isTeamFull
+    ? (swapResult?.ranking ?? [])
+    : (standardResult?.ranking ?? []);
+  const activeOutgoing =
+    isTeamFull && !missingOpponent ? (swapResult?.outgoing ?? null) : null;
+  const bestChoice = candidates[0];
   const otherChoices = candidates.slice(1);
   const allyIds = useMemo(() => new Set(allyTeam.map((p) => p.id)), [allyTeam]);
-  const isTeamFull = allyTeam.length >= 6;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto text-v3-cream">
@@ -145,243 +192,336 @@ export function MobileRecommendations({
             PASSO 2 · DECISÃO
           </span>
           <h1 className="v3-title-panel mt-1 text-[min(1.125rem,5.2vw)] text-v3-cream">
-            TOP RECOMENDAÇÕES
+            {isTeamFull && activeOutgoing ? "SUBSTITUTOS RECOMENDADOS" : "TOP RECOMENDAÇÕES"}
           </h1>
-          <p className="v3-caption mt-1 text-v3-cream/80">
-            {mode === "opponent"
-              ? `Recomendação contra ${opponentTeam.length} oponente(s).`
-              : `Recomendação para completar seu time de ${allyTeam.length} Pokémon.`}
+          <p className="v3-caption mt-1 text-v3-cream/80 [overflow-wrap:anywhere]">
+            {isTeamFull && activeOutgoing ? (
+              <>
+                Substituir{" "}
+                <span className="capitalize">{activeOutgoing.pokemon.name}</span> no time
+                completo (6/6).
+              </>
+            ) : mode === "opponent" ? (
+              `Recomendação contra ${opponentTeam.length} oponente(s).`
+            ) : (
+              `Recomendação para completar seu time de ${allyTeam.length} Pokémon.`
+            )}
           </p>
         </div>
 
-        {candidates.length === 0 ? (
+        {missingOpponent ? (
           <div className="flex flex-col items-center justify-center rounded-none border-4 border-v3-ink bg-v3-cream p-6 text-center text-v3-ink">
-            <Info className="mb-2 size-8 text-v3-blue" />
-            <p className="v3-font-pixel text-[1rem] font-bold uppercase">
-              Nenhum Pokémon disponível
+            <p className="v3-font-pixel text-[1rem] font-bold uppercase text-v3-red [overflow-wrap:anywhere]">
+              Nenhum oponente definido
             </p>
             <p className="v3-caption mt-1 max-w-xs text-v3-ink-2">
-              Verifique os filtros de região ou desligue o filtro da Box.
+              Volte para a arena e adicione pelo menos 1 Pokémon na equipe inimiga para gerar a
+              recomendação de counter.
             </p>
             <Button
               type="button"
               v3Tone="gold"
               size="sm"
               className="mt-4"
-              onClick={() => setShowWeightsDrawer(true)}
+              onClick={onBack}
             >
-              AJUSTAR FILTROS
+              ◀ VOLTAR PARA A ARENA
             </Button>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
-            {/* #1 Destaque Ouro */}
-            {bestChoice && (
-              <article
-                data-slot="ranking-card"
-                data-rank={1}
-                className="flex flex-col gap-3 rounded-none border-4 border-v3-gold bg-v3-cream p-[min(1rem,3vw)] text-v3-ink ring-4 ring-v3-ink"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span
-                    data-slot="rank-badge"
-                    className="v3-font-pixel rounded-none border-2 border-v3-ink bg-v3-gold px-2.5 py-0.5 text-[0.875rem] font-bold uppercase text-v3-ink [overflow-wrap:anywhere]"
-                  >
-                    #1 MELHOR ESCOLHA
-                  </span>
-                  <span className="v3-font-mono text-[0.8125rem] font-semibold tabular-nums text-v3-ink-2">
-                    #{bestChoice.pokemon.id} · BST {bestChoice.pokemon.bst}
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex min-w-[min(100%,11rem)] flex-1 flex-wrap items-center gap-2.5">
-                    <Image
-                      src={bestChoice.pokemon.sprite}
-                      alt={bestChoice.pokemon.name}
-                      width={64}
-                      height={64}
-                      unoptimized
-                      className="pixelated size-[56px] shrink-0 object-contain"
-                    />
-                    <div className="min-w-[min(100%,7rem)] flex-1">
-                      <h2 className="v3-name text-[1.375rem] capitalize text-v3-ink">
-                        {bestChoice.pokemon.name}
-                      </h2>
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        {bestChoice.pokemon.types.map((type) => (
-                          <TypeChip key={type} type={type} />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="shrink-0 text-left sm:text-right">
-                    <span className="v3-data text-[2.25rem] text-v3-ink">
-                      {bestChoice.score.toFixed(1)}
-                    </span>
-                    <span className="v3-font-pixel block text-[0.75rem] font-bold uppercase text-v3-ink-2">
-                      SCORE
-                    </span>
-                  </div>
-                </div>
-
-                <CandidateImpactBadges impact={bestChoice.impact} />
-
-                <div className="flex flex-col gap-2 border-t-2 border-v3-cream-2 pt-3">
-                  <ScoreMeter label="ATAQUE" value={bestChoice.components.attack * 100} tone="attack" />
-                  <ScoreMeter label="DEFESA" value={bestChoice.components.defense * 100} tone="defense" />
-                  <ScoreMeter label="STATS" value={bestChoice.components.stats * 100} tone="stats" />
-                  <ScoreMeter label="REDUND." value={bestChoice.components.redundancy * 100} tone="redundancy" />
-                </div>
-
-                <CandidateImpactDetails impact={bestChoice.impact} />
-
-                <div className="rounded-none border-2 border-v3-ink bg-white p-[min(0.75rem,2.5vw)]">
-                  <p className="v3-font-pixel mb-1.5 flex flex-wrap items-center gap-1.5 text-[0.8125rem] font-bold uppercase text-v3-green [overflow-wrap:anywhere]">
-                    <Check className="size-[16px] shrink-0" aria-hidden="true" />
-                    <span className="min-w-0 [overflow-wrap:anywhere]">JUSTIFICATIVAS</span>
-                  </p>
-                  <ul className="flex flex-col gap-1">
-                    {bestChoice.reasons.map((reason, index) => (
-                      <li key={index} className="v3-body flex items-start gap-2 text-[0.875rem] leading-snug text-v3-ink [overflow-wrap:anywhere]">
-                        <span aria-hidden="true" className="shrink-0 text-v3-green">▸</span>
-                        <span className="min-w-0">{reason}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Button
-                  type="button"
-                  v3Tone="blue"
-                  size="lg"
-                  disabled={isTeamFull || allyIds.has(bestChoice.pokemon.id)}
-                  onClick={() => {
-                    playRetroConfirmSound();
-                    onAddPokemonToAlly(bestChoice.pokemon);
-                  }}
-                  className="w-full"
-                >
-                  <Plus className="size-4" aria-hidden="true" />
-                  <span>
-                    {allyIds.has(bestChoice.pokemon.id)
-                      ? "JÁ ESTÁ NO TIME"
-                      : isTeamFull
-                        ? "TIME COMPLETO (6/6)"
-                        : "ESCOLHER PARA O TIME"}
-                  </span>
-                </Button>
-              </article>
-            )}
-
-            {/* #2 a #15 */}
-            {otherChoices.length > 0 && (
-              <div className="flex flex-col gap-3">
-                <h3 className="v3-font-pixel text-[0.875rem] font-bold tracking-[0.08em] uppercase text-v3-cream/85">
-                  Outras opções recomendadas
-                </h3>
-
-                {otherChoices.map((candidate, rankIndex) => {
-                  const isExpanded = expandedCardId === candidate.pokemon.id;
-                  const alreadyInTeam = allyIds.has(candidate.pokemon.id);
-
-                  return (
-                    <article
-                      key={candidate.pokemon.id}
-                      data-slot="ranking-card"
-                      data-rank={rankIndex + 2}
-                      className="flex flex-col rounded-none border-4 border-v3-ink bg-v3-cream p-[min(0.875rem,3vw)] text-v3-ink v3-bevel-cream"
-                    >
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span
-                          data-slot="rank-badge"
-                          className="v3-font-pixel inline-flex min-w-[2.25rem] shrink-0 items-center justify-center rounded-none border-2 border-v3-ink bg-v3-night px-2 py-1 text-[0.875rem] font-bold text-v3-cream"
-                        >
-                          #{rankIndex + 2}
-                        </span>
-
-                        <Image
-                          src={candidate.pokemon.sprite}
-                          alt=""
-                          width={48}
-                          height={48}
-                          unoptimized
-                          className="pixelated size-[48px] shrink-0 object-contain"
-                        />
-
-                        <div className="min-w-[min(100%,8rem)] flex-1">
-                          <h4 className="v3-font-pixel text-[1rem] leading-tight font-bold capitalize text-v3-ink [overflow-wrap:anywhere]">
-                            {candidate.pokemon.name}
-                          </h4>
-                          <div className="mt-0.5 flex flex-wrap gap-1">
-                            {candidate.pokemon.types.map((type) => (
-                              <TypeChip key={type} type={type} />
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="ml-auto flex shrink-0 items-center gap-2">
-                          <span className="v3-font-pixel shrink-0 text-[1.25rem] font-bold tabular-nums text-v3-ink">
-                            {candidate.score.toFixed(1)}
-                          </span>
-
-                          <Button
-                            type="button"
-                            v3Tone="blue"
-                            size="sm"
-                            disabled={isTeamFull || alreadyInTeam}
-                            onClick={() => {
-                              playRetroConfirmSound();
-                              onAddPokemonToAlly(candidate.pokemon);
-                            }}
-                            aria-label={`Adicionar ${candidate.pokemon.name} ao time`}
-                            className="px-2.5"
-                          >
-                            <Plus className="size-4" aria-hidden="true" />
-                          </Button>
-                        </div>
-                      </div>
-
-                      <CandidateImpactBadges impact={candidate.impact} className="mt-2" />
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playRetroSelectSound();
-                          setExpandedCardId(isExpanded ? null : candidate.pokemon.id);
-                        }}
-                        className="v3-font-pixel mt-2.5 flex w-full cursor-pointer items-center justify-between border-t-2 border-v3-cream-2 pt-2 text-[0.8125rem] font-bold uppercase text-v3-ink-2 hover:text-v3-ink"
-                      >
-                        <span>{isExpanded ? "Ocultar detalhes" : "Ver detalhes"}</span>
-                        {isExpanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-                      </button>
-
-                      {isExpanded && (
-                        <div className="mt-2 flex flex-col gap-2.5 border-t-2 border-v3-cream-2 pt-2.5">
-                          <ScoreMeter label="ATAQUE" value={candidate.components.attack * 100} tone="attack" />
-                          <ScoreMeter label="DEFESA" value={candidate.components.defense * 100} tone="defense" />
-                          <ScoreMeter label="STATS" value={candidate.components.stats * 100} tone="stats" />
-                          <ScoreMeter label="REDUND." value={candidate.components.redundancy * 100} tone="redundancy" />
-
-                          <CandidateImpactDetails impact={candidate.impact} />
-
-                          <div className="rounded-none border-2 border-v3-ink bg-white p-2.5">
-                            {candidate.reasons.map((reason, idx) => (
-                              <div key={idx} className="v3-body flex items-start gap-2 text-[0.8125rem] leading-snug text-v3-ink">
-                                <span aria-hidden="true" className="text-v3-green">▸</span>
-                                <span>{reason}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </article>
-                  );
-                })}
+          <>
+            {isTeamFull && swapResult?.outgoing && (
+              <div className="mb-4">
+                <SwapMemberSelector
+                  members={swapResult.members}
+                  selectedOutgoingId={swapResult.outgoing.pokemon.id}
+                  onSelectOutgoing={setSelectedOutgoingId}
+                  hasUpgrade={swapResult.hasUpgrade}
+                  bestDelta={swapResult.ranking[0]?.scoreDelta ?? null}
+                />
               </div>
             )}
-          </div>
+
+            {candidates.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-none border-4 border-v3-ink bg-v3-cream p-6 text-center text-v3-ink">
+                <Info className="mb-2 size-8 text-v3-blue" />
+                <p className="v3-font-pixel text-[1rem] font-bold uppercase">
+                  Nenhum Pokémon disponível
+                </p>
+                <p className="v3-caption mt-1 max-w-xs text-v3-ink-2">
+                  Verifique os filtros de região ou desligue o filtro da Box.
+                </p>
+                <Button
+                  type="button"
+                  v3Tone="gold"
+                  size="sm"
+                  className="mt-4"
+                  onClick={() => setShowWeightsDrawer(true)}
+                >
+                  AJUSTAR FILTROS
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-4">
+                {/* #1 Destaque Ouro */}
+                {bestChoice && (
+                  <article
+                    data-slot="ranking-card"
+                    data-rank={1}
+                    className="flex flex-col gap-3 rounded-none border-4 border-v3-gold bg-v3-cream p-[min(1rem,3vw)] text-v3-ink ring-4 ring-v3-ink"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        data-slot="rank-badge"
+                        className="v3-font-pixel rounded-none border-2 border-v3-ink bg-v3-gold px-2.5 py-0.5 text-[0.875rem] font-bold uppercase text-v3-ink [overflow-wrap:anywhere]"
+                      >
+                        #1 MELHOR ESCOLHA
+                      </span>
+                      <span className="v3-font-mono text-[0.8125rem] font-semibold tabular-nums text-v3-ink-2">
+                        #{bestChoice.pokemon.id} · BST {bestChoice.pokemon.bst}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex min-w-[min(100%,11rem)] flex-1 flex-wrap items-center gap-2.5">
+                        <Image
+                          src={bestChoice.pokemon.sprite}
+                          alt={bestChoice.pokemon.name}
+                          width={64}
+                          height={64}
+                          unoptimized
+                          className="pixelated size-[56px] shrink-0 object-contain"
+                        />
+                        <div className="min-w-[min(100%,7rem)] flex-1">
+                          <h2 className="v3-name text-[1.375rem] capitalize text-v3-ink [overflow-wrap:anywhere]">
+                            {bestChoice.pokemon.name}
+                          </h2>
+                          <div className="mt-1 flex flex-wrap items-center gap-1">
+                            {bestChoice.pokemon.types.map((type) => (
+                              <TypeChip key={type} type={type} />
+                            ))}
+                            {"scoreDelta" in bestChoice && (
+                              <ScoreDeltaBadge delta={bestChoice.scoreDelta} />
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0 text-left sm:text-right">
+                        <span className="v3-data text-[2.25rem] text-v3-ink">
+                          {bestChoice.score.toFixed(1)}
+                        </span>
+                        <span className="v3-font-pixel block text-[0.75rem] font-bold uppercase text-v3-ink-2">
+                          SCORE
+                        </span>
+                      </div>
+                    </div>
+
+                    <CandidateImpactBadges impact={bestChoice.impact} />
+
+                    <div className="flex flex-col gap-2 border-t-2 border-v3-cream-2 pt-3">
+                      <ScoreMeter label="ATAQUE" value={bestChoice.components.attack * 100} tone="attack" />
+                      <ScoreMeter label="DEFESA" value={bestChoice.components.defense * 100} tone="defense" />
+                      <ScoreMeter label="STATS" value={bestChoice.components.stats * 100} tone="stats" />
+                      <ScoreMeter label="REDUND." value={bestChoice.components.redundancy * 100} tone="redundancy" />
+                    </div>
+
+                    <CandidateImpactDetails impact={bestChoice.impact} />
+
+                    <div className="rounded-none border-2 border-v3-ink bg-white p-[min(0.75rem,2.5vw)]">
+                      <p className="v3-font-pixel mb-1.5 flex flex-wrap items-center gap-1.5 text-[0.8125rem] font-bold uppercase text-v3-green [overflow-wrap:anywhere]">
+                        <Check className="size-[16px] shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 [overflow-wrap:anywhere]">JUSTIFICATIVAS</span>
+                      </p>
+                      <ul className="flex flex-col gap-1">
+                        {bestChoice.reasons.map((reason, index) => (
+                          <li key={index} className="v3-body flex items-start gap-2 text-[0.875rem] leading-snug text-v3-ink [overflow-wrap:anywhere]">
+                            <span aria-hidden="true" className="shrink-0 text-v3-green">▸</span>
+                            <span className="min-w-0">{reason}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {isTeamFull && activeOutgoing ? (
+                      <Button
+                        type="button"
+                        v3Tone="blue"
+                        size="lg"
+                        disabled={!onReplacePokemonInAlly}
+                        aria-label={`Substituir ${activeOutgoing.pokemon.name} por ${bestChoice.pokemon.name}`}
+                        onClick={() => {
+                          playRetroConfirmSound();
+                          onReplacePokemonInAlly?.(activeOutgoing.pokemon.id, bestChoice.pokemon);
+                          setSelectedOutgoingId(null);
+                        }}
+                        className="w-full"
+                      >
+                        <ArrowLeftRight className="size-4 shrink-0" aria-hidden="true" />
+                        <span className="min-w-0 [overflow-wrap:anywhere]">
+                          TROCAR {activeOutgoing.pokemon.name.toUpperCase()}
+                        </span>
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        v3Tone="blue"
+                        size="lg"
+                        disabled={isTeamFull || allyIds.has(bestChoice.pokemon.id)}
+                        onClick={() => {
+                          playRetroConfirmSound();
+                          onAddPokemonToAlly(bestChoice.pokemon);
+                        }}
+                        className="w-full"
+                      >
+                        <Plus className="size-4" aria-hidden="true" />
+                        <span>
+                          {allyIds.has(bestChoice.pokemon.id)
+                            ? "JÁ ESTÁ NO TIME"
+                            : isTeamFull
+                              ? "TIME COMPLETO (6/6)"
+                              : "ESCOLHER PARA O TIME"}
+                        </span>
+                      </Button>
+                    )}
+                  </article>
+                )}
+
+                {/* #2 a #15 */}
+                {otherChoices.length > 0 && (
+                  <div className="flex flex-col gap-3">
+                    <h3 className="v3-font-pixel text-[0.875rem] font-bold tracking-[0.08em] uppercase text-v3-cream/85">
+                      Outras opções recomendadas
+                    </h3>
+
+                    {otherChoices.map((candidate, rankIndex) => {
+                      const isExpanded = expandedCardId === candidate.pokemon.id;
+                      const alreadyInTeam = allyIds.has(candidate.pokemon.id);
+
+                      return (
+                        <article
+                          key={candidate.pokemon.id}
+                          data-slot="ranking-card"
+                          data-rank={rankIndex + 2}
+                          className="flex flex-col rounded-none border-4 border-v3-ink bg-v3-cream p-[min(0.875rem,3vw)] text-v3-ink v3-bevel-cream"
+                        >
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span
+                              data-slot="rank-badge"
+                              className="v3-font-pixel inline-flex min-w-[2.25rem] shrink-0 items-center justify-center rounded-none border-2 border-v3-ink bg-v3-night px-2 py-1 text-[0.875rem] font-bold text-v3-cream"
+                            >
+                              #{rankIndex + 2}
+                            </span>
+
+                            <Image
+                              src={candidate.pokemon.sprite}
+                              alt=""
+                              width={48}
+                              height={48}
+                              unoptimized
+                              className="pixelated size-[48px] shrink-0 object-contain"
+                            />
+
+                            <div className="min-w-[min(100%,8rem)] flex-1">
+                              <h4 className="v3-font-pixel text-[1rem] leading-tight font-bold capitalize text-v3-ink [overflow-wrap:anywhere]">
+                                {candidate.pokemon.name}
+                              </h4>
+                              <div className="mt-0.5 flex flex-wrap gap-1">
+                                {candidate.pokemon.types.map((type) => (
+                                  <TypeChip key={type} type={type} />
+                                ))}
+                              </div>
+                            </div>
+
+                            <div className="ml-auto flex shrink-0 items-center gap-2">
+                              <span className="v3-font-pixel shrink-0 text-[1.25rem] font-bold tabular-nums text-v3-ink">
+                                {candidate.score.toFixed(1)}
+                              </span>
+
+                              {isTeamFull && activeOutgoing ? (
+                                <Button
+                                  type="button"
+                                  v3Tone="blue"
+                                  size="sm"
+                                  disabled={!onReplacePokemonInAlly}
+                                  onClick={() => {
+                                    playRetroConfirmSound();
+                                    onReplacePokemonInAlly?.(
+                                      activeOutgoing.pokemon.id,
+                                      candidate.pokemon,
+                                    );
+                                    setSelectedOutgoingId(null);
+                                  }}
+                                  aria-label={`Substituir ${activeOutgoing.pokemon.name} por ${candidate.pokemon.name}`}
+                                  className="px-2.5"
+                                >
+                                  <ArrowLeftRight className="size-4" aria-hidden="true" />
+                                </Button>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  v3Tone="blue"
+                                  size="sm"
+                                  disabled={isTeamFull || alreadyInTeam}
+                                  onClick={() => {
+                                    playRetroConfirmSound();
+                                    onAddPokemonToAlly(candidate.pokemon);
+                                  }}
+                                  aria-label={`Adicionar ${candidate.pokemon.name} ao time`}
+                                  className="px-2.5"
+                                >
+                                  <Plus className="size-4" aria-hidden="true" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            {"scoreDelta" in candidate && (
+                              <ScoreDeltaBadge delta={candidate.scoreDelta} />
+                            )}
+                            <CandidateImpactBadges impact={candidate.impact} className="contents" />
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              playRetroSelectSound();
+                              setExpandedCardId(isExpanded ? null : candidate.pokemon.id);
+                            }}
+                            className="v3-font-pixel mt-2.5 flex w-full cursor-pointer items-center justify-between border-t-2 border-v3-cream-2 pt-2 text-[0.8125rem] font-bold uppercase text-v3-ink-2 hover:text-v3-ink"
+                          >
+                            <span>{isExpanded ? "Ocultar detalhes" : "Ver detalhes"}</span>
+                            {isExpanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+                          </button>
+
+                          {isExpanded && (
+                            <div className="mt-2 flex flex-col gap-2.5 border-t-2 border-v3-cream-2 pt-2.5">
+                              <ScoreMeter label="ATAQUE" value={candidate.components.attack * 100} tone="attack" />
+                              <ScoreMeter label="DEFESA" value={candidate.components.defense * 100} tone="defense" />
+                              <ScoreMeter label="STATS" value={candidate.components.stats * 100} tone="stats" />
+                              <ScoreMeter label="REDUND." value={candidate.components.redundancy * 100} tone="redundancy" />
+
+                              <CandidateImpactDetails impact={candidate.impact} />
+
+                              <div className="rounded-none border-2 border-v3-ink bg-white p-2.5">
+                                {candidate.reasons.map((reason, idx) => (
+                                  <div key={idx} className="v3-body flex items-start gap-2 text-[0.8125rem] leading-snug text-v3-ink [overflow-wrap:anywhere]">
+                                    <span aria-hidden="true" className="shrink-0 text-v3-green">▸</span>
+                                    <span className="min-w-0">{reason}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </>
         )}
       </div>
 
