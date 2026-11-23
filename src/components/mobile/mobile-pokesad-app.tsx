@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { type Pokemon } from "@/features/pokemon/pool";
 import type { RegionId } from "@/features/pokemon/generations";
 import type { ShareSliders } from "@/features/share/link";
@@ -65,6 +65,7 @@ export function MobilePokeSadApp({
   setActiveStep,
 }: MobilePokeSadAppProps) {
   const toast = useToast();
+  const lastSwapTeamRef = useRef<Pokemon[] | null>(null);
   const [currentTab, setCurrentTab] = useState<MobileTab>(
     activeStep === "decision" ? "analysis" : "team",
   );
@@ -235,6 +236,29 @@ export function MobilePokeSadApp({
                 };
               });
               toast.success(`${chosen.name} adicionado ao time.`);
+            }}
+            onReplacePokemonInAlly={(outgoingId, incoming) => {
+              if (lastSwapTeamRef.current === battleSetup.team) return;
+              const outgoing = battleSetup.team.find((p) => p.id === outgoingId);
+              if (!outgoing) return;
+              if (battleSetup.team.some((p) => p.id === incoming.id)) {
+                toast.error(`${incoming.name} já faz parte do time.`);
+                return;
+              }
+              lastSwapTeamRef.current = battleSetup.team;
+              setBattleSetup((prev) => {
+                if (
+                  !prev.team.some((p) => p.id === outgoingId) ||
+                  prev.team.some((p) => p.id === incoming.id)
+                ) {
+                  return prev;
+                }
+                return {
+                  ...prev,
+                  team: prev.team.map((p) => (p.id === outgoingId ? incoming : p)),
+                };
+              });
+              toast.success(`${outgoing.name} substituído por ${incoming.name}.`);
             }}
             onBack={() => {
               setCurrentTab("team");

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getPokemonById, type Pokemon } from "../pokemon/pool.ts";
+import { teamSwapImpact } from "./coverage.ts";
 import { analyzeCandidateImpact, generateExplanations } from "./explain.ts";
 import { getRecommendations } from "./recommend.ts";
 import {
@@ -136,6 +137,34 @@ test("modo complementar: time sem fraquezas críticas e com 18/18 cobertos usa m
   const emptyReasons = generateExplanations(snorlax, "complement", [], [], emptyComp);
   assert.ok(emptyReasons.length >= 3);
   assert.ok(emptyReasons.some((r) => /Time sem fraquezas críticas/i.test(r)));
+});
+
+test("modo complementar: não afirma manter 18/18 quando uma troca perde cobertura", () => {
+  const fullCoverTeam: Pokemon[] = [
+    { id: 9001, name: "A", types: ["fighting", "ground"], bst: 500, sprite: "" },
+    { id: 9002, name: "B", types: ["ice", "flying"], bst: 500, sprite: "" },
+    { id: 9003, name: "C", types: ["ghost", "electric"], bst: 500, sprite: "" },
+    { id: 9004, name: "D", types: ["steel", "water"], bst: 500, sprite: "" },
+    { id: 9005, name: "E", types: ["fire", "dark"], bst: 500, sprite: "" },
+    { id: 9006, name: "F", types: ["normal"], bst: 500, sprite: "" },
+  ];
+  // Remove A (Lutador/Terra -> único a cobrir Normal/Elétrico/Venenoso etc.) e entra Snorlax (Normal)
+  const outgoing = fullCoverTeam[0];
+  const baseTeam = fullCoverTeam.filter((p) => p.id !== outgoing.id);
+  const comp = calculateComplementModeScores(snorlax, baseTeam);
+  const swapImpact = teamSwapImpact(fullCoverTeam, outgoing, snorlax);
+  const impact = {
+    mode: "complement" as const,
+    allySize: fullCoverTeam.length,
+    totalUncoveredBefore: 18 - swapImpact.coveredBefore,
+    ...swapImpact,
+  };
+  const reasons = generateExplanations(snorlax, "complement", baseTeam, [], comp, impact);
+
+  assert.ok(impact.lostCoverage.length > 0);
+  assert.equal(reasons.some((r) => /mantém a cobertura completa/i.test(r)), false);
+  assert.ok(reasons.some((r) => /Cobertura ofensiva cai de 18\/18/i.test(r)));
+  assert.ok(reasons.length >= 3);
 });
 
 test("RN10 e RN12: getRecommendations inclui impact e >= 3 razões determinísticas no modo complementar", () => {

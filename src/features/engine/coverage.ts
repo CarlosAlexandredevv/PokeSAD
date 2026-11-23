@@ -10,6 +10,7 @@ export type TeamImpact = {
   coveredBefore: number;
   coveredAfter: number;
   newlyCovered: PokemonType[];
+  lostCoverage: PokemonType[];
   weaknessesBefore: number;
   weaknessesAfter: number;
   resolvedWeaknesses: PokemonType[];
@@ -56,22 +57,24 @@ export function teamWeaknesses(team: readonly Pokemon[]): PokemonType[] {
   return criticalWeaknesses;
 }
 
-/**
- * Calcula o delta de cobertura ofensiva e de fraquezas críticas ao adicionar
- * um candidato ao time aliado atual.
- */
-export function teamImpact(allyTeam: readonly Pokemon[], candidate: Pokemon): TeamImpact {
-  const beforeCoverage = teamCoverage(allyTeam);
-  const beforeWeaknesses = teamWeaknesses(allyTeam);
+function computeTeamImpact(
+  beforeTeam: readonly Pokemon[],
+  nextTeam: readonly Pokemon[],
+  candidate: Pokemon,
+): TeamImpact {
+  const beforeCoverage = teamCoverage(beforeTeam);
+  const beforeWeaknesses = teamWeaknesses(beforeTeam);
   const beforeWeaknessSet = new Set(beforeWeaknesses);
 
-  const nextTeam = [...allyTeam, candidate];
   const afterCoverage = teamCoverage(nextTeam);
   const afterWeaknesses = teamWeaknesses(nextTeam);
   const afterWeaknessSet = new Set(afterWeaknesses);
 
   const newlyCovered = beforeCoverage.uncovered.filter((defType) =>
     afterCoverage.covered.has(defType),
+  );
+  const lostCoverage = ALL_TYPES.filter(
+    (defType) => beforeCoverage.covered.has(defType) && !afterCoverage.covered.has(defType),
   );
   const resolvedWeaknesses = beforeWeaknesses.filter(
     (atkType) => !afterWeaknessSet.has(atkType),
@@ -87,10 +90,32 @@ export function teamImpact(allyTeam: readonly Pokemon[], candidate: Pokemon): Te
     coveredBefore: beforeCoverage.covered.size,
     coveredAfter: afterCoverage.covered.size,
     newlyCovered,
+    lostCoverage,
     weaknessesBefore: beforeWeaknesses.length,
     weaknessesAfter: afterWeaknesses.length,
     resolvedWeaknesses,
     resistedWeaknesses,
     addedWeaknesses,
   };
+}
+
+/**
+ * Calcula o delta de cobertura ofensiva e de fraquezas críticas ao adicionar
+ * um candidato ao time aliado atual.
+ */
+export function teamImpact(allyTeam: readonly Pokemon[], candidate: Pokemon): TeamImpact {
+  return computeTeamImpact(allyTeam, [...allyTeam, candidate], candidate);
+}
+
+/**
+ * Calcula o delta de cobertura ofensiva e de fraquezas críticas ao substituir
+ * um membro do time aliado atual por um candidato (troca 6 vs 6).
+ */
+export function teamSwapImpact(
+  allyTeam: readonly Pokemon[],
+  outgoing: Pokemon,
+  candidate: Pokemon,
+): TeamImpact {
+  const nextTeam = allyTeam.map((member) => (member.id === outgoing.id ? candidate : member));
+  return computeTeamImpact(allyTeam, nextTeam, candidate);
 }

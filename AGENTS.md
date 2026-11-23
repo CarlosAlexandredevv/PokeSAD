@@ -61,6 +61,7 @@ src/
       scoring.ts            s(m), ataque, defesa, stats, redundância
       recommend.ts          ranking, desempate, getRecommendations()
       explain.ts            justificativas geradas por regras
+      swap.ts               diagnóstico 6/6 (elo mais fraco) e sugestão de substituição
     pokemon/                pool em cache, cores de tipo, gerações, randomizer
     audio/                  sintetizador de BGM retrô e efeitos sonoros
     trainers/               catálogo de treinadores (sprites, frases, insígnias)
@@ -94,6 +95,7 @@ scripts/build-pool.ts       gera data/pool.json a partir da PokéAPI
 - **RN12** Resultado determinístico: mesma entrada e mesmos pesos geram o mesmo ranking.
 - **RN13** Pool de candidatos: todas as espécies da Pokédex nacional (ids 1 até o total de `pokemon-species` na PokéAPI). Formas alternativas ficam de fora.
 - **RN14** No time azul, o sorteio aleatório aceita o filtro **DA BOX**. Desligado, a fonte é a Pokédex. Ligado, a fonte é a interseção da box com o pool. A escolha fica em `localStorage` na chave `pokesad-random-box` (`"on"` ou `"off"`) e começa desligada. O time vermelho continua na Pokédex inteira. Box vazia, ou box já toda no time sem substituir, não altera o time e avisa.
+- **RN15** Com o time aliado completo (6 Pokémon), o motor avalia cada membro em Leave-One-Out sobre os outros 5 usando a mesma fórmula do modo ativo e pesos atuais, aponta automaticamente o elo mais fraco (menor score; desempate: menor BST, depois maior ID) e permite ao usuário escolher qualquer membro para simular trocas 1-por-1. Os 6 membros atuais ficam excluídos do ranking de substitutos (`RN02`), e cada sugestão informa o delta de score e o impacto real 6-vs-6 (incluindo cobertura perdida).
 
 ## Modelo de pontuação
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "@/components/accessible-image";
-import { Check, ChevronDown, Plus, Sliders } from "lucide-react";
+import { ArrowLeftRight, Check, ChevronDown, Plus, Sliders } from "lucide-react";
 import { Button } from "@/components/ui/8bit/button";
 import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { ScoreMeter } from "@/components/ui/8bit/score-meter";
@@ -10,10 +10,21 @@ import { TypeChip } from "@/components/ui/8bit/type-chip";
 import {
   CandidateImpactBadges,
   CandidateImpactDetails,
+  ScoreDeltaBadge,
 } from "@/components/candidate-impact-badges";
+import { SwapMemberSelector } from "@/components/swap-member-selector";
 import { REGIONS, type RegionId } from "@/features/pokemon/generations";
 import { type Pokemon } from "@/features/pokemon/pool";
-import { getRecommendations, type RecommendationResult } from "@/features/engine/recommend";
+import {
+  getRecommendations,
+  type RecommendationResult,
+  type ScoredPokemon,
+} from "@/features/engine/recommend";
+import {
+  getSwapRecommendations,
+  type ScoredSwapCandidate,
+  type SwapRecommendationResult,
+} from "@/features/engine/swap";
 import { type Weights } from "@/features/engine/scoring";
 import { type ShareSliders } from "@/features/share/link";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
@@ -26,6 +37,7 @@ type RecommendationViewProps = {
   initialMode: "complement" | "opponent";
   onBack: () => void;
   onAddPokemonToAlly: (pokemon: Pokemon) => void;
+  onReplacePokemonInAlly: (outgoingId: number, incoming: Pokemon) => void;
   boxIds: readonly number[];
   onOpenBox: () => void;
   sliders: ShareSliders;
@@ -33,6 +45,12 @@ type RecommendationViewProps = {
   regions: RegionId[];
   onRegionsChange: (regions: RegionId[]) => void;
   onShare: () => void;
+};
+
+type SnapshotState = {
+  key: string;
+  standard: RecommendationResult | null;
+  swap: SwapRecommendationResult | null;
 };
 
 const PARTY_SIZE = 6;
@@ -108,6 +126,7 @@ export function RecommendationView({
   initialMode,
   onBack,
   onAddPokemonToAlly,
+  onReplacePokemonInAlly,
   boxIds,
   onOpenBox,
   sliders,
@@ -117,6 +136,8 @@ export function RecommendationView({
   onShare,
 }: RecommendationViewProps) {
   const mode = initialMode;
+  const isSwapMode = allyTeam.length >= PARTY_SIZE;
+  const [selectedOutgoingId, setSelectedOutgoingId] = useState<number | null>(null);
   const [showSliders, setShowSliders] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Record<number, boolean>>({});
   const [useBox, setUseBox] = useState(() => {
@@ -169,6 +190,8 @@ export function RecommendationView({
     () =>
       JSON.stringify({
         mode,
+        isSwapMode,
+        selectedOutgoingId,
         ally: allyTeam.map((pokemon) => pokemon.id),
         opponent: opponentTeam.map((pokemon) => pokemon.id),
         weights: normalizedWeights,
@@ -176,33 +199,78 @@ export function RecommendationView({
         useBox,
         boxIds,
       }),
-    [mode, allyTeam, opponentTeam, normalizedWeights, regions, useBox, boxIds],
+    [
+      mode,
+      isSwapMode,
+      selectedOutgoingId,
+      allyTeam,
+      opponentTeam,
+      normalizedWeights,
+      regions,
+      useBox,
+      boxIds,
+    ],
   );
 
-  const [snapshot, setSnapshot] = useState<{
-    key: string;
-    result: RecommendationResult;
-  } | null>(null);
+  const [snapshot, setSnapshot] = useState<SnapshotState | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setSnapshot({
-        key: requestKey,
-        result: getRecommendations(
-          allyTeam,
-          opponentTeam,
-          mode,
-          normalizedWeights,
-          15,
-          regions,
-          useBox ? boxIds : null,
-        ),
-      });
+      if (isSwapMode) {
+        setSnapshot({
+          key: requestKey,
+          standard: null,
+          swap: getSwapRecommendations(
+            allyTeam,
+            opponentTeam,
+            mode,
+            normalizedWeights,
+            {
+              outgoingId: selectedOutgoingId,
+              limit: 15,
+              regions,
+              boxIds: useBox ? boxIds : null,
+            },
+          ),
+        });
+      } else {
+        setSnapshot({
+          key: requestKey,
+          standard: getRecommendations(
+            allyTeam,
+            opponentTeam,
+            mode,
+            normalizedWeights,
+            15,
+            regions,
+            useBox ? boxIds : null,
+          ),
+          swap: null,
+        });
+      }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [requestKey, allyTeam, opponentTeam, mode, normalizedWeights, regions, useBox, boxIds]);
+  }, [
+    requestKey,
+    isSwapMode,
+    selectedOutgoingId,
+    allyTeam,
+    opponentTeam,
+    mode,
+    normalizedWeights,
+    regions,
+    useBox,
+    boxIds,
+  ]);
 
-  const result = snapshot?.result ?? null;
+  const missingOpponent = mode === "opponent" && opponentTeam.length === 0;
+  const standardResult = snapshot?.standard ?? null;
+  const swapResult = snapshot?.swap ?? null;
+  const hasResult = isSwapMode ? swapResult !== null : standardResult !== null;
+  const ranking: readonly (ScoredPokemon | ScoredSwapCandidate)[] = isSwapMode
+    ? (swapResult?.ranking ?? [])
+    : (standardResult?.ranking ?? []);
+  const activeOutgoing = isSwapMode && !missingOpponent ? (swapResult?.outgoing ?? null) : null;
   const rankingPending = snapshot?.key !== requestKey;
 
   return (
@@ -210,13 +278,21 @@ export function RecommendationView({
       <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {rankingPending
           ? "Atualizando recomendações."
-          : result
-            ? `${result.ranking.length} recomendações disponíveis.${
-                result.ranking[0]
-                  ? ` Primeiro colocado: ${result.ranking[0].pokemon.name}, pontuação ${result.ranking[0].score.toFixed(1)}.`
+          : isSwapMode && activeOutgoing
+            ? `${ranking.length} substitutos disponíveis para ${activeOutgoing.pokemon.name}.${
+                ranking[0]
+                  ? ` Primeiro colocado: ${ranking[0].pokemon.name}, pontuação ${ranking[0].score.toFixed(1)}.`
                   : ""
               }`
-            : ""}
+            : missingOpponent
+              ? "Nenhum oponente definido."
+              : hasResult
+                ? `${ranking.length} recomendações disponíveis.${
+                    ranking[0]
+                      ? ` Primeiro colocado: ${ranking[0].pokemon.name}, pontuação ${ranking[0].score.toFixed(1)}.`
+                      : ""
+                  }`
+                : ""}
       </p>
 
       {/* Sub-header de ações */}
@@ -450,10 +526,22 @@ export function RecommendationView({
 
         {/* Área Principal Direita */}
         <div className="flex min-w-0 flex-col gap-5">
-          {/* Painel PROPOSTA DE TIME */}
-          {rankingPending && !result && allyTeam.length < 6 ? (
+          {/* Painel PROPOSTA DE TIME (0..5) ou DIAGNÓSTICO DE SUBSTITUIÇÃO (6/6) */}
+          {isSwapMode ? (
+            missingOpponent ? null : rankingPending && !swapResult ? (
+              <FullTeamSkeleton />
+            ) : swapResult?.outgoing ? (
+              <SwapMemberSelector
+                members={swapResult.members}
+                selectedOutgoingId={swapResult.outgoing.pokemon.id}
+                onSelectOutgoing={setSelectedOutgoingId}
+                hasUpgrade={swapResult.hasUpgrade}
+                bestDelta={swapResult.ranking[0]?.scoreDelta ?? null}
+              />
+            ) : null
+          ) : rankingPending && !standardResult ? (
             <FullTeamSkeleton />
-          ) : result?.fullTeamPreview && result.fullTeamPreview.length === 6 ? (
+          ) : standardResult?.fullTeamPreview && standardResult.fullTeamPreview.length === 6 ? (
             <V3Panel
               tone="cream"
               headerTone="green"
@@ -465,7 +553,7 @@ export function RecommendationView({
                   size="sm"
                   onClick={() => {
                     playRetroConfirmSound();
-                    for (const poke of result.fullTeamPreview ?? []) {
+                    for (const poke of standardResult.fullTeamPreview ?? []) {
                       if (!allyTeam.some((member) => member.id === poke.id)) {
                         onAddPokemonToAlly(poke);
                       }
@@ -478,7 +566,7 @@ export function RecommendationView({
               }
             >
               <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2.5 p-3.5">
-                {result.fullTeamPreview.map((poke, pIdx) => {
+                {standardResult.fullTeamPreview.map((poke, pIdx) => {
                   const isOriginal = allyTeam.some((member) => member.id === poke.id);
                   return (
                     <div
@@ -521,23 +609,32 @@ export function RecommendationView({
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="v3-title-panel text-[1.125rem] text-v3-cream sm:text-[1.25rem]">
-                TOP RECOMENDAÇÕES
+                {isSwapMode && activeOutgoing ? "SUBSTITUTOS RECOMENDADOS" : "TOP RECOMENDAÇÕES"}
               </h2>
               <span className="v3-caption text-[0.8125rem] text-v3-cream/75">
-                {rankingPending && result ? "Recalculando..." : "15 melhores"}
+                {rankingPending && hasResult ? (
+                  "Recalculando..."
+                ) : isSwapMode && activeOutgoing ? (
+                  <>
+                    Substitutos para{" "}
+                    <span className="capitalize">{activeOutgoing.pokemon.name}</span> · 15 melhores
+                  </>
+                ) : (
+                  "15 melhores"
+                )}
               </span>
             </div>
 
-            {rankingPending && result ? (
+            {rankingPending && hasResult ? (
               <LoadingStatus label="Recalculando recomendações">
                 <Skeleton className="h-2 w-full" />
               </LoadingStatus>
             ) : null}
 
-            <div className={`flex flex-col gap-3 ${rankingPending && result ? "opacity-60" : ""}`}>
-              {!result ? (
+            <div className={`flex flex-col gap-3 ${rankingPending && hasResult ? "opacity-60" : ""}`}>
+              {!hasResult ? (
                 <RankingSkeleton />
-              ) : mode === "opponent" && opponentTeam.length === 0 ? (
+              ) : missingOpponent ? (
                 <V3Panel tone="cream" className="p-8 text-center">
                   <p className="v3-title-panel text-[1rem] text-v3-red">
                     NENHUM OPONENTE DEFINIDO
@@ -568,18 +665,18 @@ export function RecommendationView({
                     </Button>
                   </div>
                 </V3Panel>
-              ) : result.ranking.length === 0 && useBox ? (
+              ) : ranking.length === 0 && useBox ? (
                 <V3Panel tone="cream" className="p-8 text-center">
                   <p className="v3-body text-v3-ink-2">
                     Nenhum Pokémon da sua box entra nesse ranking.
                   </p>
                 </V3Panel>
-              ) : result.ranking.length === 0 ? (
+              ) : ranking.length === 0 ? (
                 <V3Panel tone="cream" className="p-8 text-center">
                   <p className="v3-body text-v3-ink-2">Nenhum candidato nessa região.</p>
                 </V3Panel>
               ) : (
-                result.ranking.map((item, idx) => {
+                ranking.map((item, idx) => {
                   const isFirst = idx === 0;
                   const isExpanded = isFirst || Boolean(expandedIds[item.pokemon.id]);
 
@@ -634,6 +731,9 @@ export function RecommendationView({
                                 {item.pokemon.types.map((t) => (
                                   <TypeChip key={t} type={t} />
                                 ))}
+                                {"scoreDelta" in item && (
+                                  <ScoreDeltaBadge delta={item.scoreDelta} />
+                                )}
                                 {isFirst && (
                                   <span className="v3-font-mono ml-1 text-[0.8125rem] font-semibold text-v3-ink-2">
                                     BST {item.pokemon.bst}
@@ -679,7 +779,7 @@ export function RecommendationView({
                               </>
                             )}
 
-                            {allyTeam.length < 6 && (
+                            {!isSwapMode ? (
                               <Button
                                 type="button"
                                 v3Tone="blue"
@@ -693,7 +793,23 @@ export function RecommendationView({
                                 <Plus className="size-3.5" aria-hidden="true" />
                                 <span>ESCOLHER</span>
                               </Button>
-                            )}
+                            ) : activeOutgoing ? (
+                              <Button
+                                type="button"
+                                v3Tone="blue"
+                                size="sm"
+                                onClick={() => {
+                                  if (rankingPending) return;
+                                  playRetroConfirmSound();
+                                  onReplacePokemonInAlly(activeOutgoing.pokemon.id, item.pokemon);
+                                  setSelectedOutgoingId(null);
+                                }}
+                                aria-label={`Substituir ${activeOutgoing.pokemon.name} por ${item.pokemon.name}`}
+                              >
+                                <ArrowLeftRight className="size-3.5" aria-hidden="true" />
+                                <span>TROCAR</span>
+                              </Button>
+                            ) : null}
                           </div>
                         </div>
 
