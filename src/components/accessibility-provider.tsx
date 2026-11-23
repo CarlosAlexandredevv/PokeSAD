@@ -60,14 +60,13 @@ export function AccessibilityProvider({
 }) {
   const [preferences, setPreferences] = useState(DEFAULT_ACCESSIBILITY);
   const [systemReduced, setSystemReduced] = useState(false);
-  const [toolbarCollapsed, setCollapsed] = useState(false);
+  const [toolbarCollapsed, setCollapsed] = useState(true);
   const moveToolbarFocus = useRef(false);
 
   function setToolbarCollapsed(collapsed: boolean) {
     moveToolbarFocus.current = true;
     setCollapsed(collapsed);
     document.documentElement.dataset.toolbarCollapsed = String(collapsed);
-    try { localStorage.setItem("pokesad-accessibility-collapsed", collapsed ? "1" : "0"); } catch { /* Preferência só nesta aba. */ }
   }
 
   useLayoutEffect(() => {
@@ -90,20 +89,16 @@ export function AccessibilityProvider({
       } catch {
         /* storage indisponível */
       }
-      let collapsed = false;
-      try { collapsed = localStorage.getItem("pokesad-accessibility-collapsed") === "1"; } catch { /* Storage indisponível. */ }
-      document.documentElement.dataset.toolbarCollapsed = String(collapsed);
       const next = parseAccessibility(raw);
       apply(next, media.matches);
       queueMicrotask(() => {
-        setCollapsed(collapsed);
         setPreferences(next);
         setSystemReduced(media.matches);
       });
     };
 
     const onStorage = (event: StorageEvent) => {
-      if (event.key === ACCESSIBILITY_KEY || event.key === "pokesad-accessibility-collapsed" || event.key === null) load();
+      if (event.key === ACCESSIBILITY_KEY || event.key === null) load();
     };
 
     load();
