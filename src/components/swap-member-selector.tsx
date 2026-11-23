@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, type KeyboardEvent } from "react";
 import Image from "@/components/accessible-image";
 import { TypeChip } from "@/components/ui/8bit/type-chip";
 import { V3Panel } from "@/components/ui/8bit/v3-panel";
@@ -25,12 +26,34 @@ export function SwapMemberSelector({
   hasUpgrade,
   bestDelta,
 }: SwapMemberSelectorProps) {
+  const radioRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
   if (members.length === 0) return null;
 
   const selected =
     members.find((member) => member.pokemon.id === selectedOutgoingId) ??
     members.find((member) => member.isWeakest) ??
     members[0];
+
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let step = 0;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      step = 1;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      step = -1;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    const nextIndex = (index + step + members.length) % members.length;
+    const nextMember = members[nextIndex];
+    radioRefs.current[nextIndex]?.focus();
+    if (nextMember.pokemon.id !== selected.pokemon.id) {
+      playRetroSelectSound();
+      onSelectOutgoing(nextMember.pokemon.id);
+    }
+  }
 
   const selectedScore = formatPtBr(selected.score);
   const displayDelta =
@@ -62,17 +85,23 @@ export function SwapMemberSelector({
           aria-label="Escolher membro do time para substituir"
           className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-2.5"
         >
-          {members.map((member) => {
+          {members.map((member, index) => {
             const isSelected = member.pokemon.id === selected.pokemon.id;
             const scoreLabel = formatPtBr(member.score);
 
             return (
               <button
                 key={member.pokemon.id}
+                ref={(element) => {
+                  radioRefs.current[index] = element;
+                }}
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
+                tabIndex={isSelected ? 0 : -1}
+                onKeyDown={(event) => handleKeyDown(event, index)}
                 onClick={() => {
+                  if (isSelected) return;
                   playRetroSelectSound();
                   onSelectOutgoing(member.pokemon.id);
                 }}
