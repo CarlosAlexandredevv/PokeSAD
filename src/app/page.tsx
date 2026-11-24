@@ -9,6 +9,7 @@ import {
   SFX_VOL_COOKIE,
   parseSoundVolume,
 } from "@/features/audio/sound-effects";
+import { searchParamsToQuery } from "@/features/share/link";
 
 async function SoundHud() {
   const jar = await cookies();
@@ -22,17 +23,8 @@ async function SoundHud() {
   );
 }
 
-function shareQueryFrom(params: { [key: string]: string | string[] | undefined }) {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (typeof value === "string") search.append(key, value);
-    else if (value) for (const item of value) search.append(key, item);
-  }
-  return search.toString();
-}
-
 export default async function Home({ searchParams }: PageProps<"/">) {
-  const shareQuery = shareQueryFrom(await searchParams);
+  const shareQuery = searchParamsToQuery(await searchParams);
 
   const configSlot = (
     <Suspense
@@ -48,7 +40,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <SoundHud />
     </Suspense>
   );
-
   return (
     <main
       id="main-content"

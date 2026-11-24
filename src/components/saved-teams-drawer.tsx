@@ -18,6 +18,7 @@ export type SavedTeamsDrawerProps = {
   onClose: () => void;
   onOpen: (team: SavedTeam) => void;
   onDelete: (id: string) => Promise<string | null>;
+  onShare?: (team: SavedTeam) => void;
 };
 
 export function SavedTeamsDrawer({
@@ -30,6 +31,7 @@ export function SavedTeamsDrawer({
   onClose,
   onOpen,
   onDelete,
+  onShare,
 }: SavedTeamsDrawerProps) {
   const panelRef = useModalFocus<HTMLElement>(open, onClose);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -104,10 +106,15 @@ export function SavedTeamsDrawer({
                     </Button>
                   </div>
                 ) : (
-                  <div className="mt-2 flex gap-1">
+                  <div className="mt-2 flex flex-wrap gap-1">
                     <Button type="button" size="sm" variant="outline" className="text-[0.5625rem] retro" onClick={() => onOpen(team)}>
                       ABRIR
                     </Button>
+                    {onShare ? (
+                      <Button type="button" size="sm" variant="outline" className="text-[0.5625rem] retro" onClick={() => onShare(team)}>
+                        COMPARTILHAR
+                      </Button>
+                    ) : null}
                     <Button
                       type="button"
                       size="sm"

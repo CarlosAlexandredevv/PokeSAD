@@ -8,6 +8,7 @@ import { TEAM_NAME_MAX } from "@/features/teams/types";
 export type TeamNameDialogProps = {
   open: boolean;
   title: string;
+  initialName?: string;
   busy: boolean;
   error: string | null;
   onConfirm: (name: string) => void;
@@ -17,6 +18,7 @@ export type TeamNameDialogProps = {
 export function TeamNameDialog({
   open,
   title,
+  initialName = "",
   busy,
   error,
   onConfirm,
@@ -25,7 +27,7 @@ export function TeamNameDialog({
   const modalRef = useModalFocus<HTMLFormElement>(open, () => {
     if (!busy) onCancel();
   });
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName);
   if (!open) return null;
 
   return (

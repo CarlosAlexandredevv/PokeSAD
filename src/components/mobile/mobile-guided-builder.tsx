@@ -13,6 +13,7 @@ import {
   Archive,
   ChevronRight,
   SlidersHorizontal,
+  Share2,
 } from "lucide-react";
 import { type Pokemon, POKEMON_POOL } from "@/features/pokemon/pool";
 import { TypeChip } from "@/components/ui/8bit/type-chip";
@@ -43,6 +44,7 @@ export type MobileGuidedBuilderProps = {
   openTeam: OpenTeam | null;
   onOpenSavedTeams: () => void;
   onSaveCurrentTeam: () => void;
+  onShareTeam?: () => void;
 };
 
 export function MobileGuidedBuilder({
@@ -59,6 +61,7 @@ export function MobileGuidedBuilder({
   openTeam,
   onOpenSavedTeams,
   onSaveCurrentTeam,
+  onShareTeam,
 }: MobileGuidedBuilderProps) {
   const toast = useToast();
   const [selectedMember, setSelectedMember] = useState<{
@@ -269,6 +272,21 @@ export function MobileGuidedBuilder({
                 <Plus className="size-4" aria-hidden="true" />
                 <span>ADICIONAR</span>
               </Button>
+
+              {onShareTeam && (
+                <Button
+                  type="button"
+                  v3Tone="cream"
+                  size="sm"
+                  disabled={allyTeam.length === 0}
+                  onClick={onShareTeam}
+                  title="Compartilhar time"
+                  aria-label="Compartilhar time"
+                  className="min-h-11 px-3"
+                >
+                  <Share2 className="size-4" aria-hidden="true" />
+                </Button>
+              )}
 
               <Button
                 type="button"
@@ -566,6 +584,24 @@ export function MobileGuidedBuilder({
                 <ChevronRight className="size-[18px] shrink-0" />
               </button>
 
+              {onShareTeam && (
+                <button
+                  type="button"
+                  disabled={allyTeam.length === 0}
+                  onClick={() => {
+                    playRetroSelectSound();
+                    setTeamOptionsOpen(false);
+                    onShareTeam();
+                  }}
+                  className="v3-font-pixel flex min-h-11 shrink-0 cursor-pointer items-center justify-between gap-2 rounded-none border-2 border-v3-ink bg-white px-3.5 py-2.5 text-left text-[0.875rem] leading-snug font-bold uppercase text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <span className="flex min-w-0 flex-1 items-center gap-2.5">
+                    <Share2 className="size-[18px] shrink-0 text-v3-blue" />
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">Compartilhar time</span>
+                  </span>
+                  <ChevronRight className="size-[18px] shrink-0" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {

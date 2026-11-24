@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Plus, Copy, Pencil, Check, X, ShieldAlert, MoreVertical, FolderOpen } from "lucide-react";
+import { Plus, Copy, Pencil, Check, X, ShieldAlert, MoreVertical, FolderOpen, Share2 } from "lucide-react";
 import { TEAM_NAME_MAX } from "@/features/teams/types";
 import { type TeamEditorStatus, canSave } from "@/features/teams/editor";
 import { playRetroSelectSound } from "@/features/audio/sound-effects";
@@ -16,6 +16,7 @@ export type TeamSaveBarProps = {
   onNew: () => void;
   onRename: (name: string) => Promise<string | null>;
   onOpenLibrary?: () => void;
+  onShare?: () => void;
   error: string | null;
 };
 
@@ -29,6 +30,7 @@ export function TeamSaveBar({
   onNew,
   onRename,
   onOpenLibrary,
+  onShare,
   error: actionError,
 }: TeamSaveBarProps) {
   const [editing, setEditing] = useState(false);
@@ -194,6 +196,22 @@ export function TeamSaveBar({
             SALVAR
           </button>
 
+          {onShare && (
+            <button
+              type="button"
+              disabled={count === 0}
+              onClick={() => {
+                playRetroSelectSound();
+                onShare();
+              }}
+              aria-label="Compartilhar time"
+              title="Copiar link para compartilhar este time"
+              className="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-white text-v3-ink hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <Share2 className="size-4" />
+            </button>
+          )}
+
           <div ref={menuRef} className="relative">
             <button
               type="button"
@@ -258,6 +276,22 @@ export function TeamSaveBar({
                   <Copy className="size-3.5 text-v3-ink-2" />
                   <span>Salvar como Cópia</span>
                 </button>
+
+                {onShare && (
+                  <button
+                    type="button"
+                    disabled={count === 0}
+                    onClick={() => {
+                      playRetroSelectSound();
+                      setMenuOpen(false);
+                      onShare();
+                    }}
+                    className="v3-font-pixel flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-[0.8125rem] font-bold uppercase hover:bg-v3-cream-2 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Share2 className="size-3.5 text-v3-blue" />
+                    <span>Compartilhar Time</span>
+                  </button>
+                )}
 
                 <div className="my-1 h-0.5 bg-v3-ink/20" />
 

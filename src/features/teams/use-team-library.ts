@@ -11,6 +11,7 @@ import { canSave, leaveChoices, teamStatus, type LeaveChoice } from "@/features/
 import type { OpenTeam, SavedTeam } from "@/features/teams/types";
 import { validateTeamName } from "@/features/teams/validate";
 import { getPokemonById, type Pokemon } from "@/features/pokemon/pool";
+import { copyTeamShareLink } from "@/features/share/share-client";
 
 export type NameRequest = { purpose: "save" | "copy" | "leave" };
 export type PendingLeave = { intent: "new" } | { intent: "open"; team: SavedTeam };
@@ -19,6 +20,7 @@ export type UseTeamLibraryOptions = {
   allyTeam: Pokemon[];
   setAllyTeam: (team: Pokemon[]) => void;
   openTeam: OpenTeam | null;
+  suggestedName?: string | null;
   onOpenTeamChange: (team: OpenTeam | null) => void;
   onApplyTeam: (team: SavedTeam, pokemon: Pokemon[]) => void;
 };
@@ -34,6 +36,7 @@ export function useTeamLibrary({
   allyTeam,
   setAllyTeam,
   openTeam,
+  suggestedName = null,
   onOpenTeamChange,
   onApplyTeam,
 }: UseTeamLibraryOptions) {
@@ -323,6 +326,26 @@ export function useTeamLibrary({
     return null;
   }
 
+  async function shareCurrentTeam(): Promise<void> {
+    await copyTeamShareLink(
+      {
+        pokemonIds: allyTeam.map((pokemon) => pokemon.id),
+        name: openTeam?.name ?? suggestedName ?? null,
+      },
+      toast,
+    );
+  }
+
+  async function shareSavedTeam(team: SavedTeam): Promise<void> {
+    await copyTeamShareLink(
+      {
+        pokemonIds: team.pokemonIds,
+        name: team.name,
+      },
+      toast,
+    );
+  }
+
   return {
     savedTeams,
     teamsLoading,
@@ -331,6 +354,7 @@ export function useTeamLibrary({
     closeDrawer,
     busy,
     status,
+    suggestedName,
     barError,
     nameRequest,
     nameError,
@@ -347,6 +371,8 @@ export function useTeamLibrary({
     renameNamedTeam,
     duplicateNamedTeam,
     deleteNamed,
+    shareCurrentTeam,
+    shareSavedTeam,
   };
 }
 

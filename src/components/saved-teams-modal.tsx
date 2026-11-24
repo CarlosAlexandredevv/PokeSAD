@@ -12,6 +12,7 @@ import {
   Trash2,
   ShieldAlert,
   Check,
+  Share2,
 } from "lucide-react";
 import { Button } from "@/components/ui/8bit/button";
 import { TypeChip } from "@/components/ui/8bit/type-chip";
@@ -33,6 +34,7 @@ export type SavedTeamsModalProps = {
   onDelete: (id: string) => Promise<string | null>;
   onRename: (id: string, newName: string) => Promise<string | null>;
   onDuplicate: (team: SavedTeam) => Promise<string | null>;
+  onShare?: (team: SavedTeam) => void;
 };
 
 export function SavedTeamsModal({
@@ -46,6 +48,7 @@ export function SavedTeamsModal({
   onDelete,
   onRename,
   onDuplicate,
+  onShare,
 }: SavedTeamsModalProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
@@ -337,6 +340,20 @@ export function SavedTeamsModal({
                             >
                               <Copy className="size-3.5" />
                             </button>
+                            {onShare && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  playRetroSelectSound();
+                                  onShare(team);
+                                }}
+                                title="Compartilhar time (copiar link)"
+                                aria-label={`Compartilhar ${team.name}`}
+                                className="cursor-pointer rounded-none border-2 border-v3-ink bg-v3-cream p-1.5 text-v3-ink hover:bg-v3-cream-2"
+                              >
+                                <Share2 className="size-3.5" />
+                              </button>
+                            )}
                           </div>
                         </div>
 

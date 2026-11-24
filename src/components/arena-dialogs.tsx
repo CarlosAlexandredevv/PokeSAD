@@ -27,6 +27,7 @@ export function ArenaDialogs({ library, openTeam, allyCount }: ArenaDialogsProps
         onDelete={library.deleteNamed}
         onRename={library.renameNamedTeam}
         onDuplicate={library.duplicateNamedTeam}
+        onShare={(team) => void library.shareSavedTeam(team)}
       />
       <TeamLeaveDialog
         open={library.pendingLeave !== null}
@@ -41,9 +42,12 @@ export function ArenaDialogs({ library, openTeam, allyCount }: ArenaDialogsProps
       />
       {library.nameRequest ? (
         <TeamNameDialog
-          key={library.nameRequest.purpose}
+          key={`${library.nameRequest.purpose}-${library.suggestedName ?? ""}`}
           open
           title={library.nameRequest.purpose === "copy" ? "SALVAR CÓPIA" : "NOME DO TIME"}
+          initialName={
+            library.nameRequest.purpose === "save" ? (library.suggestedName ?? "") : ""
+          }
           busy={library.busy}
           error={library.nameError}
           onConfirm={(value) => void library.submitName(value)}

@@ -43,7 +43,18 @@ function isRegionId(value: string): value is RegionId {
   return REGIONS.some((region) => region.id === value);
 }
 
-function takeIds(
+export function searchParamsToQuery(params: {
+  [key: string]: string | string[] | undefined;
+}): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === "string") search.append(key, value);
+    else if (value) for (const item of value) search.append(key, item);
+  }
+  return search.toString();
+}
+
+export function takePartyIds(
   raw: string | null,
   isKnown: (id: number) => boolean,
   label: string,
@@ -121,8 +132,8 @@ export function parseShare(search: string, isKnown: (id: number) => boolean): Pa
   return {
     present: true,
     mode,
-    teamIds: takeIds(params.get("t"), isKnown, "Seu time", warnings),
-    opponentIds: takeIds(params.get("o"), isKnown, "Oponente", warnings),
+    teamIds: takePartyIds(params.get("t"), isKnown, "Seu time", warnings),
+    opponentIds: takePartyIds(params.get("o"), isKnown, "Oponente", warnings),
     sliders: takeSliders(params.get("w"), warnings),
     regions: takeRegions(params.get("r"), warnings),
     warnings,

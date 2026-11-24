@@ -80,6 +80,7 @@ type TeamBuilderArenaProps = {
   }) => void;
   onSignOut?: () => void;
   openTeam: OpenTeam | null;
+  suggestedTeamName?: string | null;
   appliedAllyKey: number;
   onOpenTeamChange: (team: OpenTeam | null) => void;
   onApplyTeam: (team: SavedTeam, pokemon: Pokemon[]) => void;
@@ -97,6 +98,7 @@ export function TeamBuilderArena({
   initialMode = "opponent",
   onAdvanceToDecision,
   openTeam,
+  suggestedTeamName = null,
   appliedAllyKey,
   onOpenTeamChange,
   onApplyTeam,
@@ -129,6 +131,7 @@ export function TeamBuilderArena({
     allyTeam,
     setAllyTeam,
     openTeam,
+    suggestedName: suggestedTeamName,
     onOpenTeamChange,
     onApplyTeam,
   });
@@ -449,6 +452,7 @@ export function TeamBuilderArena({
                     onNew={library.askNew}
                     onRename={library.renameOpen}
                     onOpenLibrary={library.openDrawer}
+                    onShare={() => void library.shareCurrentTeam()}
                     error={library.barError}
                   />
                 }
@@ -496,6 +500,7 @@ export function TeamBuilderArena({
                     onNew={library.askNew}
                     onRename={library.renameOpen}
                     onOpenLibrary={library.openDrawer}
+                    onShare={() => void library.shareCurrentTeam()}
                     error={library.barError}
                   />
                 }

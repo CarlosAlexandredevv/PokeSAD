@@ -31,6 +31,7 @@ export type MobilePokeSadAppProps = {
   boxIds: readonly number[];
   onToggleBox: (id: number) => void;
   openTeam: OpenTeam | null;
+  suggestedTeamName?: string | null;
   setOpenTeam: (team: OpenTeam | null) => void;
   onApplyTeam: (team: SavedTeam, pokemon: Pokemon[]) => void;
   sliders: ShareSliders;
@@ -52,6 +53,7 @@ export function MobilePokeSadApp({
   boxIds,
   onToggleBox,
   openTeam,
+  suggestedTeamName = null,
   setOpenTeam,
   onApplyTeam,
   sliders,
@@ -89,6 +91,7 @@ export function MobilePokeSadApp({
     setAllyTeam: (newTeam) =>
       setBattleSetup((prev) => ({ ...prev, team: newTeam })),
     openTeam,
+    suggestedName: suggestedTeamName,
     onOpenTeamChange: setOpenTeam,
     onApplyTeam,
   });
@@ -209,6 +212,7 @@ export function MobilePokeSadApp({
             openTeam={openTeam}
             onOpenSavedTeams={library.openDrawer}
             onSaveCurrentTeam={library.askSave}
+            onShareTeam={() => void library.shareCurrentTeam()}
           />
         )}
 

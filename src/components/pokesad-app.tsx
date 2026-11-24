@@ -20,6 +20,7 @@ import { type Pokemon, getPokemonById } from "@/features/pokemon/pool";
 import type { RegionId } from "@/features/pokemon/generations";
 import { parseShare, serializeShare, type ShareSliders } from "@/features/share/link";
 import { playRetroHopSound } from "@/features/audio/sound-effects";
+import { ABSENT_TEAM_SHARE, parseTeamShare } from "@/features/share/team-link";
 import { useToast } from "@/components/ui/retro-toast";
 import type { OpenTeam, SavedTeam } from "@/features/teams/types";
 
@@ -126,11 +127,15 @@ export function PokeSadApp({
   const { data: session, isPending, refetch } = authClient.useSession();
   const toast = useToast();
   const [shared] = useState(() => parseShare(shareQuery, knownPokemon));
+  const [sharedTeam] = useState(() =>
+    shared.present ? ABSENT_TEAM_SHARE : parseTeamShare(shareQuery, knownPokemon),
+  );
   const [activeStep, setActiveStep] = useState<"arena" | "decision">(
     shared.present ? "decision" : "arena",
   );
   const [mascotIndex, setMascotIndex] = useState(0);
   const [openTeam, setOpenTeam] = useState<OpenTeam | null>(null);
+  const [suggestedTeamName, setSuggestedTeamName] = useState<string | null>(sharedTeam.name);
   const [appliedAllyKey, setAppliedAllyKey] = useState(0);
   const [boxIds, setBoxIds] = useState<number[]>([]);
   const [visibleBoxIds, toggleOptimisticBox] = useOptimistic(
@@ -145,6 +150,7 @@ export function PokeSadApp({
   const [sliders, setSliders] = useState<ShareSliders>(shared.sliders);
   const [regions, setRegions] = useState<RegionId[]>([...shared.regions]);
   const [battleSetup, setBattleSetup] = useState<BattleSetup>(() => {
+    const charizard = getPokemonById(6);
     if (shared.present) {
       return {
         team: pokemonFromIds(shared.teamIds),
@@ -152,8 +158,14 @@ export function PokeSadApp({
         mode: shared.mode,
       };
     }
+    if (sharedTeam.present) {
+      return {
+        team: pokemonFromIds(sharedTeam.pokemonIds),
+        opponent: charizard ? [charizard] : [],
+        mode: "opponent",
+      };
+    }
     const pika = getPokemonById(25);
-    const charizard = getPokemonById(6);
     return {
       team: pika ? [pika] : [],
       opponent: charizard ? [charizard] : [],
@@ -162,6 +174,7 @@ export function PokeSadApp({
   });
   const warned = useRef(false);
   const lastSwapTeamRef = useRef<Pokemon[] | null>(null);
+  const sharedTeamNotified = useRef(false);
   const trainerId = session?.user.trainer;
   const trainer = trainerId ? getTrainer(trainerId) : undefined;
   const currentMascot = DANCING_POKEMON[mascotIndex % DANCING_POKEMON.length];
@@ -176,6 +189,27 @@ export function PokeSadApp({
     warned.current = true;
     toast.info(shared.warnings.join(" "));
   }, [trainer, shared.warnings, toast]);
+
+  useEffect(() => {
+    if (!trainer || sharedTeamNotified.current) return;
+    if (!sharedTeam.present && sharedTeam.warnings.length === 0) return;
+    sharedTeamNotified.current = true;
+    if (sharedTeam.present) {
+      const baseMessage = sharedTeam.name
+        ? `Time compartilhado "${sharedTeam.name}" carregado na arena!`
+        : "Time compartilhado carregado na arena!";
+      toast.success(
+        sharedTeam.warnings.length > 0
+          ? `${baseMessage} (${sharedTeam.warnings.join(" ")})`
+          : baseMessage,
+      );
+    } else if (sharedTeam.warnings.length > 0) {
+      toast.info(sharedTeam.warnings.join(" "));
+    }
+    if (activeStep === "arena" && window.location.search) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [trainer, sharedTeam, activeStep, toast]);
 
   useEffect(() => {
     if (activeStep !== "decision") return;
@@ -239,6 +273,11 @@ export function PokeSadApp({
     }
   }
 
+  function handleOpenTeamChange(next: OpenTeam | null) {
+    setOpenTeam(next);
+    setSuggestedTeamName(null);
+  }
+
   function applySavedTeam(team: SavedTeam, pokemon: Pokemon[]) {
     setBattleSetup((prev) => ({ ...prev, team: pokemon }));
     setOpenTeam({
@@ -246,6 +285,7 @@ export function PokeSadApp({
       name: team.name,
       savedIds: pokemon.map((poke) => poke.id),
     });
+    setSuggestedTeamName(null);
     setAppliedAllyKey((key) => key + 1);
   }
 
@@ -325,6 +365,19 @@ export function PokeSadApp({
             <p className="v3-font-pixel text-[0.875rem] font-bold tracking-[0.12em] uppercase text-v3-blue">
               PLAYER 1 · INICIAR SESSÃO
             </p>
+
+            {sharedTeam.present && (
+              <div className="w-full rounded-none border-2 border-v3-blue bg-v3-blue-soft p-3 text-left text-v3-ink">
+                <p className="v3-font-pixel text-[0.75rem] font-bold uppercase text-v3-blue">
+                  TIME COMPARTILHADO PRONTO
+                </p>
+                <p className="v3-caption mt-1 text-v3-ink">
+                  {sharedTeam.name
+                    ? `"${sharedTeam.name}" (${sharedTeam.pokemonIds.length} Pokémon) será carregado na sua arena assim que você entrar.`
+                    : `Este time (${sharedTeam.pokemonIds.length} Pokémon) será carregado na sua arena assim que você entrar.`}
+                </p>
+              </div>
+            )}
 
             <GoogleSignIn />
 
@@ -500,7 +553,8 @@ export function PokeSadApp({
               boxIds={visibleBoxIds}
               onToggleBox={toggleOwned}
               openTeam={openTeam}
-              setOpenTeam={setOpenTeam}
+              suggestedTeamName={suggestedTeamName}
+              setOpenTeam={handleOpenTeamChange}
               onApplyTeam={applySavedTeam}
               sliders={sliders}
               setSliders={setSliders}
@@ -541,8 +595,9 @@ export function PokeSadApp({
           initialOpponentTeam={battleSetup.opponent}
           initialMode={battleSetup.mode}
           openTeam={openTeam}
+          suggestedTeamName={suggestedTeamName}
           appliedAllyKey={appliedAllyKey}
-          onOpenTeamChange={setOpenTeam}
+          onOpenTeamChange={handleOpenTeamChange}
           onApplyTeam={applySavedTeam}
           onAdvanceToDecision={(data) => {
             setBattleSetup(data);
@@ -566,7 +621,8 @@ export function PokeSadApp({
           boxIds={visibleBoxIds}
           onToggleBox={toggleOwned}
           openTeam={openTeam}
-          setOpenTeam={setOpenTeam}
+          suggestedTeamName={suggestedTeamName}
+          setOpenTeam={handleOpenTeamChange}
           onApplyTeam={applySavedTeam}
           sliders={sliders}
           setSliders={setSliders}
