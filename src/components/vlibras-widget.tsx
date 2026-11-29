@@ -7,6 +7,7 @@ import {
   VLIBRAS_SCRIPT_URL,
   DEFAULT_VLIBRAS_OPTIONS,
   isVLibrasElementMounted,
+  pinVLibrasToCorner,
 } from "@/features/vlibras/vlibras";
 
 /**
@@ -26,12 +27,14 @@ export function VLibrasWidget() {
 
     // Se o elemento flutuante oficial já foi injetado no DOM, não duplicar
     if (isVLibrasElementMounted(document)) {
+      pinVLibrasToCorner(document);
       return;
     }
 
     if (window.VLibras?.Widget) {
       try {
         new window.VLibras.Widget({ ...DEFAULT_VLIBRAS_OPTIONS });
+        pinVLibrasToCorner(document);
       } catch (err) {
         console.warn("[VLibras] Não foi possível inicializar o widget:", err);
       }

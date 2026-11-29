@@ -130,7 +130,7 @@ export function MobileSearchScreen({
         </div>
 
         {/* Grade de resultados */}
-        <div className="pt-3 pr-[4.25rem] pb-10 pl-3">
+        <div className="p-3 pb-20">
           {shown.length === 0 ? (
             <div className="rounded-none border-4 border-v3-ink bg-v3-cream p-6 text-center text-v3-ink">
               <p className="v3-font-pixel text-[1rem] font-bold uppercase">

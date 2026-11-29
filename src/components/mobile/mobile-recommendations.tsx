@@ -182,7 +182,7 @@ export function MobileRecommendations({
       </p>
 
       {/* Barra de ações (rola junto com o conteúdo para preservar altura útil em 200%) */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-4 border-v3-ink bg-v3-night pt-[min(0.875rem,3vw)] pr-[4.25rem] pb-[min(0.875rem,3vw)] pl-[min(0.875rem,3vw)]">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b-4 border-v3-ink bg-v3-night p-[min(0.875rem,3vw)]">
         <Button type="button" v3Tone="cream" size="sm" onClick={onBack}>
           <ArrowLeft className="size-[16px] shrink-0" aria-hidden="true" />
           <span>EDITAR</span>
@@ -213,7 +213,7 @@ export function MobileRecommendations({
       </div>
 
       {/* Conteúdo */}
-      <div className="flex-1 pt-[min(1rem,3.5vw)] pr-[4.25rem] pb-6 pl-[min(1rem,3.5vw)]">
+      <div className="flex-1 p-[min(1rem,3.5vw)] pb-20">
         <div className="mb-4">
           <span className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.12em] uppercase text-v3-gold">
             PASSO 2 · DECISÃO

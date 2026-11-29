@@ -97,7 +97,7 @@ export function MobileSettingsScreen({
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto pt-[min(1rem,3.5vw)] pr-[4.25rem] pb-6 pl-[min(1rem,3.5vw)] text-v3-cream">
+    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto p-[min(1rem,3.5vw)] pb-20 text-v3-cream">
       <div className="mb-4">
         <span className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.12em] uppercase text-v3-gold">
           CONFIGURAÇÕES DO SISTEMA

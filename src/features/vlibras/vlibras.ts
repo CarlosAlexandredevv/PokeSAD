@@ -23,6 +23,31 @@ export const DEFAULT_VLIBRAS_OPTIONS: Readonly<VLibrasWidgetOptions> = {
   avatar: "icaro",
 };
 
+/** O plugin oficial fixa o botão no meio da lateral. Este estilo o leva ao canto inferior. */
+export const VLIBRAS_CORNER_STYLE = `
+#vlibras-access {
+  top: auto !important;
+  bottom: 1rem !important;
+}
+@media (max-width: 1023px) {
+  #vlibras-access {
+    bottom: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+`;
+
+export function pinVLibrasToCorner(targetDocument: Document): boolean {
+  const host = targetDocument.getElementById("vlibras-access-wrapper");
+  const shadow = host?.shadowRoot;
+  if (!shadow) return false;
+  if (shadow.getElementById("vlibras-corner-style")) return true;
+  const style = targetDocument.createElement("style");
+  style.id = "vlibras-corner-style";
+  style.textContent = VLIBRAS_CORNER_STYLE;
+  shadow.appendChild(style);
+  return true;
+}
+
 /**
  * Retorna se o widget já foi instanciado e inserido no DOM para prevenir duplicatas.
  */

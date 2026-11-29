@@ -104,7 +104,7 @@ Os oito ginásios, a primeira Elite Four, o interior do Mt. Ember e as oito luta
 
 Ficam de fora: as ilhas Four a Seven, a volta à Liga, golpe, habilidade, item e nível. Comparar Charmander, Squirtle e Bulbasaur contra Brock e Misty é outra task.
 
-No celular, as telas deixam uma faixa à direita para o botão do VLibras. A lixeira do oponente fica na linha de ações, com altura de toque de 44px.
+O botão do VLibras fica no canto inferior direito. No celular ele sobe acima da barra de navegação. A lixeira do oponente continua na linha de ações, com altura de toque de 44px.
 
 ## Modelo de pontuação
 
