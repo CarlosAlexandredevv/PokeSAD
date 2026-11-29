@@ -163,9 +163,7 @@ export function MobilePokeSadApp({
         ? "Adicionar adversário"
         : `Substituir adversário #${(searchTarget.index ?? 0) + 1}`;
 
-    const blockedIds = isAlly
-      ? battleSetup.team.map((p) => p.id)
-      : battleSetup.opponent.map((p) => p.id);
+    const blockedIds = isAlly ? battleSetup.team.map((p) => p.id) : [];
 
     return (
       <div className="v3-scene-grid fixed inset-0 z-50 flex flex-col">

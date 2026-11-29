@@ -11,6 +11,9 @@ import {
   JOURNEY_EMPTY_MESSAGE,
   JOURNEY_NONE,
   ERIKA_TEAM_IDS,
+  FUCHSIA_FIRERED_IDS,
+  FUCHSIA_LEAFGREEN_IDS,
+  KOGA_TEAM_IDS,
   MISTY_TEAM_IDS,
   SURGE_TEAM_IDS,
   VERMILION_FIRERED_IDS,
@@ -222,6 +225,38 @@ test("Celadon abre as pedras da loja e deixa a Torre e o Tangela de fora", () =>
   assert.deepEqual(allowlistFor(selectBattle("erika", "leafgreen")), CELADON_LEAFGREEN_IDS);
 });
 
+test("Koga repete Koffing e liga Fuchsia", () => {
+  assert.deepEqual([...KOGA_TEAM_IDS], [109, 89, 109, 110]);
+  assert.deepEqual(selectBattle("koga", "leafgreen"), {
+    gameId: "leafgreen",
+    checkpointId: "fuchsia",
+    battleId: "koga",
+  });
+  assert.deepEqual(teamIdsForBattle("koga"), KOGA_TEAM_IDS);
+});
+
+const FUCHSIA_IN = [92, 93, 104, 105, 132, 143];
+const FUCHSIA_OUT = [88, 89, 94, 102, 108, 109, 110, 111, 113, 115, 123, 127, 128, 130];
+
+test("Fuchsia abre a torre e o Snorlax e deixa o Safari e o Koffing de fora", () => {
+  for (const id of CELADON_FIRERED_IDS) {
+    assert.equal(FUCHSIA_FIRERED_IDS.includes(id), true, `id ${id} continua no FireRed`);
+  }
+  for (const id of CELADON_LEAFGREEN_IDS) {
+    assert.equal(FUCHSIA_LEAFGREEN_IDS.includes(id), true, `id ${id} continua no LeafGreen`);
+  }
+  for (const id of FUCHSIA_IN) {
+    assert.equal(FUCHSIA_FIRERED_IDS.includes(id), true, `id ${id} entra no FireRed`);
+    assert.equal(FUCHSIA_LEAFGREEN_IDS.includes(id), true, `id ${id} entra no LeafGreen`);
+  }
+  for (const id of FUCHSIA_OUT) {
+    assert.equal(FUCHSIA_FIRERED_IDS.includes(id), false, `id ${id} fora do FireRed`);
+    assert.equal(FUCHSIA_LEAFGREEN_IDS.includes(id), false, `id ${id} fora do LeafGreen`);
+  }
+  assert.deepEqual(allowlistFor(selectBattle("koga", "firered")), FUCHSIA_FIRERED_IDS);
+  assert.deepEqual(allowlistFor(selectBattle("koga", "leafgreen")), FUCHSIA_LEAFGREEN_IDS);
+});
+
 test("cada luta mostra a foto do líder", () => {
   assert.deepEqual(
     JOURNEY_BATTLES.map((battle) => [battle.id, battle.sprite]),
@@ -230,6 +265,7 @@ test("cada luta mostra a foto do líder", () => {
       ["misty", "/journey/misty.png"],
       ["surge", "/journey/surge.png"],
       ["erika", "/journey/erika.png"],
+      ["koga", "/journey/koga.png"],
     ],
   );
   for (const battle of JOURNEY_BATTLES) {

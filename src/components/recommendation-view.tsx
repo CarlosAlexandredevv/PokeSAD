@@ -89,9 +89,9 @@ function CompactPartyCard({
       </div>
 
       <ul className="flex flex-wrap items-center gap-1.5">
-        {team.map((pokemon) => (
+        {team.map((pokemon, index) => (
           <li
-            key={pokemon.id}
+            key={`${pokemon.id}-${index}`}
             className={`flex items-center gap-1.5 rounded-none border-2 px-1.5 py-0.5 ${filledBorder}`}
           >
             <Image
