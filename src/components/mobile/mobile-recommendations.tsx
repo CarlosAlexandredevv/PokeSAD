@@ -37,6 +37,7 @@ import { RegionFilter } from "@/components/region-filter";
 import { JourneyPanel } from "@/components/journey-panel";
 import { allowlistFor, JOURNEY_EMPTY_MESSAGE } from "@/features/journey/journey";
 import { useJourney } from "@/features/journey/use-journey";
+import { useNoEvolutionPreference } from "@/features/pokemon/use-no-evolution";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
 
 export type MobileRecommendationsProps = {
@@ -80,6 +81,8 @@ export function MobileRecommendations({
     return window.localStorage.getItem("pokesad-box-filter") === "on";
   });
 
+  const { withoutEvolutions, toggleWithoutEvolutions } = useNoEvolutionPreference();
+
   const toggleUseBox = () => {
     setUseBox((prev) => {
       const next = !prev;
@@ -88,6 +91,11 @@ export function MobileRecommendations({
       }
       return next;
     });
+  };
+
+  const toggleNoEvolution = () => {
+    playRetroSelectSound();
+    toggleWithoutEvolutions();
   };
 
   const normalizedWeights: Weights = useMemo(() => {
@@ -117,6 +125,7 @@ export function MobileRecommendations({
       regions,
       useBox ? boxIds : null,
       allowIds,
+      withoutEvolutions,
     );
   }, [
     isTeamFull,
@@ -129,6 +138,7 @@ export function MobileRecommendations({
     useBox,
     boxIds,
     allowIds,
+    withoutEvolutions,
   ]);
 
   const swapResult = useMemo(() => {
@@ -139,6 +149,7 @@ export function MobileRecommendations({
       regions,
       boxIds: useBox ? boxIds : null,
       allowIds,
+      withoutEvolutions,
     });
   }, [
     isTeamFull,
@@ -152,6 +163,7 @@ export function MobileRecommendations({
     useBox,
     boxIds,
     allowIds,
+    withoutEvolutions,
   ]);
 
   const candidates: readonly (ScoredPokemon | ScoredSwapCandidate)[] = isTeamFull
@@ -280,7 +292,9 @@ export function MobileRecommendations({
                 <p className="v3-caption mt-1 max-w-xs text-v3-ink-2">
                   {allowIds
                     ? JOURNEY_EMPTY_MESSAGE
-                    : "Verifique os filtros de região ou desligue o filtro da Box."}
+                    : withoutEvolutions
+                      ? "Nenhum Pokémon sem evolução entra nesse ranking."
+                      : "Verifique os filtros de região ou desligue o filtro da Box."}
                 </p>
                 <Button
                   type="button"
@@ -667,6 +681,23 @@ export function MobileRecommendations({
                   checked={useBox}
                   onChange={toggleUseBox}
                   className="size-5 shrink-0 cursor-pointer accent-v3-blue"
+                />
+              </label>
+
+              <label className="flex min-h-11 shrink-0 cursor-pointer flex-wrap items-center justify-between gap-2 rounded-none border-2 border-v3-ink bg-white p-3">
+                <div className="min-w-[min(100%,10rem)] flex-1">
+                  <span className="v3-font-pixel block text-[0.875rem] font-bold uppercase text-v3-ink">
+                    Sem evoluções
+                  </span>
+                  <span className="v3-caption text-[0.75rem] text-v3-ink-2">
+                    Só espécies que não evoluem
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={withoutEvolutions}
+                  onChange={toggleNoEvolution}
+                  className="size-5 shrink-0 cursor-pointer accent-v3-gold"
                 />
               </label>
 

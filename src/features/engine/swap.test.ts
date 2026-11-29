@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { VIRIDIAN_FOREST_IDS } from "../journey/journey.ts";
+import { speciesEvolves } from "../pokemon/evolutions.ts";
 import { getPokemonById, type Pokemon } from "../pokemon/pool.ts";
 import { evaluateTeamMembers, getSwapRecommendations } from "./swap.ts";
 
@@ -109,6 +110,19 @@ test("getSwapRecommendations respeita o allowlist da jornada", () => {
     result.ranking.some((row) => row.pokemon.id === 26),
     false,
   );
+});
+
+test("getSwapRecommendations sem evoluções exclui quem ainda evolui", () => {
+  const team = [charizard, blastoise, alakazam, golem, snorlax, dragonite];
+  const result = getSwapRecommendations(team, [charizard], "opponent", undefined, {
+    withoutEvolutions: true,
+    limit: 30,
+  });
+  assert.ok(result.ranking.length > 0);
+  assert.equal(result.ranking.some((row) => row.pokemon.id === caterpie.id), false);
+  for (const row of result.ranking) {
+    assert.equal(speciesEvolves(row.pokemon.id), false, row.pokemon.name);
+  }
 });
 
 test("getSwapRecommendations aplica filtros de regions e boxIds em conjunto", () => {

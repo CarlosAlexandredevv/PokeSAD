@@ -51,6 +51,8 @@ export function PokemonSearchModal({
     setSelectedType,
     regions,
     setRegions,
+    withoutEvolutions,
+    toggleWithoutEvolutions,
     listRef,
     filtered,
     shown,
@@ -222,6 +224,22 @@ export function PokemonSearchModal({
                   SÓ NA BOX ({markedIds.length})
                 </button>
               )}
+
+              <button
+                type="button"
+                aria-pressed={withoutEvolutions}
+                onClick={() => {
+                  playRetroSelectSound();
+                  toggleWithoutEvolutions();
+                }}
+                className={`v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink px-2.5 py-1 text-[0.75rem] font-bold uppercase ${
+                  withoutEvolutions
+                    ? "bg-v3-gold text-v3-ink"
+                    : "bg-white text-v3-ink hover:bg-v3-cream-2"
+                }`}
+              >
+                SEM EVOLUÇÕES
+              </button>
 
               {Object.entries(TYPE_COLORS).map(([typeKey, cfg]) => (
                 <button

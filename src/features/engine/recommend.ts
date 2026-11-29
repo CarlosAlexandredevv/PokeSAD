@@ -1,3 +1,4 @@
+import { speciesEvolves } from "../pokemon/evolutions.ts";
 import { filterByRegions, type RegionId } from "../pokemon/generations.ts";
 import { POKEMON_POOL, type Pokemon } from "../pokemon/pool.ts";
 import {
@@ -39,6 +40,7 @@ function candidates(
   regions: readonly RegionId[],
   boxIds: readonly number[] | null,
   allowIds: readonly number[] | null,
+  withoutEvolutions: boolean,
 ): Pokemon[] {
   const allowed = boxIds === null ? null : new Set(boxIds);
   const journey = allowIds === null ? null : new Set(allowIds);
@@ -46,7 +48,8 @@ function candidates(
     (pokemon) =>
       !excluded.has(pokemon.id) &&
       (allowed === null || allowed.has(pokemon.id)) &&
-      (journey === null || journey.has(pokemon.id)),
+      (journey === null || journey.has(pokemon.id)) &&
+      (!withoutEvolutions || !speciesEvolves(pokemon.id)),
   );
 }
 
@@ -59,9 +62,10 @@ export function getRecommendations(
   regions: readonly RegionId[] = [],
   boxIds: readonly number[] | null = null,
   allowIds: readonly number[] | null = null,
+  withoutEvolutions = false,
 ): RecommendationResult {
   const excludedIds = new Set(allyTeam.map((p) => p.id));
-  const candidatePool = candidates(excludedIds, regions, boxIds, allowIds);
+  const candidatePool = candidates(excludedIds, regions, boxIds, allowIds, withoutEvolutions);
 
   const scoredList = candidatePool.map((candidate) => {
     const components =
@@ -106,7 +110,13 @@ export function getRecommendations(
     const currentTeam = [...allyTeam];
     while (currentTeam.length < 6) {
       const currentExcluded = new Set(currentTeam.map((p) => p.id));
-      const nextPool = candidates(currentExcluded, regions, boxIds, allowIds);
+      const nextPool = candidates(
+        currentExcluded,
+        regions,
+        boxIds,
+        allowIds,
+        withoutEvolutions,
+      );
 
       if (nextPool.length === 0) break;
 

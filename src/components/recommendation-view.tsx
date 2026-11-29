@@ -29,6 +29,7 @@ import { type Weights } from "@/features/engine/scoring";
 import { type ShareSliders } from "@/features/share/link";
 import { allowlistFor, JOURNEY_EMPTY_MESSAGE } from "@/features/journey/journey";
 import { useJourney } from "@/features/journey/use-journey";
+import { useNoEvolutionPreference } from "@/features/pokemon/use-no-evolution";
 import { JourneyPanel } from "@/components/journey-panel";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
 import { FullTeamSkeleton, RankingSkeleton } from "@/components/loading-skeletons";
@@ -151,6 +152,7 @@ export function RecommendationView({
     if (typeof window === "undefined") return false;
     return window.localStorage.getItem("pokesad-box-filter") === "on";
   });
+  const { withoutEvolutions, toggleWithoutEvolutions } = useNoEvolutionPreference();
 
   function toggleUseBox() {
     playRetroSelectSound();
@@ -159,6 +161,11 @@ export function RecommendationView({
       window.localStorage.setItem("pokesad-box-filter", next ? "on" : "off");
       return next;
     });
+  }
+
+  function toggleNoEvolution() {
+    playRetroSelectSound();
+    toggleWithoutEvolutions();
   }
 
   function toggleRegion(id: RegionId) {
@@ -206,6 +213,7 @@ export function RecommendationView({
         useBox,
         boxIds,
         allowIds,
+        withoutEvolutions,
       }),
     [
       mode,
@@ -218,6 +226,7 @@ export function RecommendationView({
       useBox,
       boxIds,
       allowIds,
+      withoutEvolutions,
     ],
   );
 
@@ -240,6 +249,7 @@ export function RecommendationView({
               regions,
               boxIds: useBox ? boxIds : null,
               allowIds,
+              withoutEvolutions,
             },
           ),
         });
@@ -255,6 +265,7 @@ export function RecommendationView({
             regions,
             useBox ? boxIds : null,
             allowIds,
+            withoutEvolutions,
           ),
           swap: null,
         });
@@ -273,6 +284,7 @@ export function RecommendationView({
     useBox,
     boxIds,
     allowIds,
+    withoutEvolutions,
   ]);
 
   const missingOpponent = mode === "opponent" && opponentTeam.length === 0;
@@ -477,7 +489,7 @@ export function RecommendationView({
           {/* Filtro de Região + Minha Box */}
           <section
             data-slot="v3-panel"
-            aria-label="Filtro de região e box"
+            aria-label="Filtro de região, box e evolução"
             className="rounded-none border-4 border-v3-ink bg-v3-night-2 p-3.5 text-v3-cream v3-bevel-night"
           >
             <h2 className="v3-font-pixel mb-2.5 text-[0.875rem] font-bold tracking-[0.1em] uppercase text-v3-gold">
@@ -531,6 +543,19 @@ export function RecommendationView({
                 }`}
               >
                 MINHA BOX ({boxIds.length})
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={withoutEvolutions}
+                onClick={toggleNoEvolution}
+                className={`v3-font-pixel col-span-full cursor-pointer rounded-none border-2 px-2 py-1.5 text-center text-[0.75rem] font-bold uppercase transition-colors ${
+                  withoutEvolutions
+                    ? "border-v3-ink bg-v3-gold text-v3-ink"
+                    : "border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
+                }`}
+              >
+                SEM EVOLUÇÕES
               </button>
             </div>
           </section>
@@ -687,6 +712,12 @@ export function RecommendationView({
                 <V3Panel tone="cream" className="p-8 text-center">
                   <p className="v3-body text-v3-ink-2">
                     Nenhum Pokémon da sua box entra nesse ranking.
+                  </p>
+                </V3Panel>
+              ) : ranking.length === 0 && withoutEvolutions ? (
+                <V3Panel tone="cream" className="p-8 text-center">
+                  <p className="v3-body text-v3-ink-2">
+                    Nenhum Pokémon sem evolução entra nesse ranking.
                   </p>
                 </V3Panel>
               ) : ranking.length === 0 ? (
