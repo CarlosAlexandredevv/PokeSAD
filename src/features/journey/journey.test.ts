@@ -9,6 +9,9 @@ import {
   JOURNEY_EMPTY_MESSAGE,
   JOURNEY_NONE,
   MISTY_TEAM_IDS,
+  SURGE_TEAM_IDS,
+  VERMILION_FIRERED_IDS,
+  VERMILION_LEAFGREEN_IDS,
   VIRIDIAN_FOREST_IDS,
   allowlistFor,
   clearBattle,
@@ -138,12 +141,51 @@ test("Cerulean separa FireRed e LeafGreen e deixa Gyarados de fora", () => {
   assert.deepEqual(allowlistFor(selectBattle("misty", "leafgreen")), CERULEAN_LEAFGREEN_IDS);
 });
 
+test("Lt. Surge é Voltorb, Pikachu e Raichu e liga Vermilion", () => {
+  assert.deepEqual([...SURGE_TEAM_IDS], [100, 25, 26]);
+  assert.deepEqual(selectBattle("surge", "leafgreen"), {
+    gameId: "leafgreen",
+    checkpointId: "vermilion",
+    battleId: "surge",
+  });
+  assert.deepEqual(teamIdsForBattle("surge"), SURGE_TEAM_IDS);
+});
+
+const VERMILION_IN = [50, 51, 52, 53, 83, 96, 97];
+const VERMILION_OUT = [26, 37, 58, 90, 100, 101, 116, 130];
+
+test("Vermilion soma o caminho até a cidade e deixa Voltorb e Raichu de fora", () => {
+  for (const id of CERULEAN_FIRERED_IDS) {
+    assert.equal(VERMILION_FIRERED_IDS.includes(id), true, `id ${id} continua no FireRed`);
+  }
+  for (const id of CERULEAN_LEAFGREEN_IDS) {
+    assert.equal(VERMILION_LEAFGREEN_IDS.includes(id), true, `id ${id} continua no LeafGreen`);
+  }
+  for (const id of VERMILION_IN) {
+    assert.equal(VERMILION_FIRERED_IDS.includes(id), true, `id ${id} entra no FireRed`);
+    assert.equal(VERMILION_LEAFGREEN_IDS.includes(id), true, `id ${id} entra no LeafGreen`);
+  }
+  for (const id of [23, 43]) {
+    assert.equal(VERMILION_LEAFGREEN_IDS.includes(id), false, `id ${id} continua fora do LeafGreen`);
+  }
+  for (const id of [27, 69]) {
+    assert.equal(VERMILION_FIRERED_IDS.includes(id), false, `id ${id} continua fora do FireRed`);
+  }
+  for (const id of VERMILION_OUT) {
+    assert.equal(VERMILION_FIRERED_IDS.includes(id), false, `id ${id} fora do FireRed`);
+    assert.equal(VERMILION_LEAFGREEN_IDS.includes(id), false, `id ${id} fora do LeafGreen`);
+  }
+  assert.deepEqual(allowlistFor(selectBattle("surge", "firered")), VERMILION_FIRERED_IDS);
+  assert.deepEqual(allowlistFor(selectBattle("surge", "leafgreen")), VERMILION_LEAFGREEN_IDS);
+});
+
 test("cada luta mostra a foto do líder", () => {
   assert.deepEqual(
     JOURNEY_BATTLES.map((battle) => [battle.id, battle.sprite]),
     [
       ["brock", "/journey/brock.png"],
       ["misty", "/journey/misty.png"],
+      ["surge", "/journey/surge.png"],
     ],
   );
   for (const battle of JOURNEY_BATTLES) {
