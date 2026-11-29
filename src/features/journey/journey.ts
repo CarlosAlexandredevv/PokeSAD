@@ -4,8 +4,8 @@ export const JOURNEY_EMPTY_MESSAGE =
   "Nenhum Pokémon disponível nesse ponto da jornada entra nesse ranking.";
 
 export type JourneyGameId = "firered" | "leafgreen";
-export type JourneyCheckpointId = "viridian-forest" | "cerulean";
-export type JourneyBattleId = "brock" | "misty";
+export type JourneyCheckpointId = "viridian-forest" | "cerulean" | "vermilion";
+export type JourneyBattleId = "brock" | "misty" | "surge";
 
 export type JourneySelection = {
   gameId: JourneyGameId | null;
@@ -51,11 +51,31 @@ export const CERULEAN_LEAFGREEN_IDS: readonly number[] = sortedUnique([
   27, 28, 69, 70,
 ]);
 
+/**
+ * Grama das Rotas 5, 6 e 11 e da Caverna do Diglett, mais evolução por nível,
+ * e o Farfetch'd trocado por um Spearow em Vermilion.
+ * Sem Rota 9, Rota 10, Rock Tunnel, Pedra do Trovão, pesca ou surfe.
+ */
+const VERMILION_SHARED_IDS: readonly number[] = [50, 51, 52, 53, 83, 96, 97];
+
+export const VERMILION_FIRERED_IDS: readonly number[] = sortedUnique([
+  ...CERULEAN_FIRERED_IDS,
+  ...VERMILION_SHARED_IDS,
+]);
+
+export const VERMILION_LEAFGREEN_IDS: readonly number[] = sortedUnique([
+  ...CERULEAN_LEAFGREEN_IDS,
+  ...VERMILION_SHARED_IDS,
+]);
+
 /** Primeira luta do ginásio de Pewter em FireRed e LeafGreen. */
 export const BROCK_TEAM_IDS: readonly number[] = [74, 95];
 
 /** Primeira luta do ginásio de Cerulean em FireRed e LeafGreen. */
 export const MISTY_TEAM_IDS: readonly number[] = [120, 121];
+
+/** Primeira luta do ginásio de Vermilion em FireRed e LeafGreen. */
+export const SURGE_TEAM_IDS: readonly number[] = [100, 25, 26];
 
 export const JOURNEY_GAMES: readonly { id: JourneyGameId; label: string }[] = [
   { id: "firered", label: "FireRed" },
@@ -83,6 +103,14 @@ export const JOURNEY_CHECKPOINTS: readonly {
       leafgreen: CERULEAN_LEAFGREEN_IDS,
     },
   },
+  {
+    id: "vermilion",
+    label: "Até Vermilion",
+    speciesByGame: {
+      firered: VERMILION_FIRERED_IDS,
+      leafgreen: VERMILION_LEAFGREEN_IDS,
+    },
+  },
 ];
 
 export const JOURNEY_BATTLES: readonly {
@@ -108,6 +136,14 @@ export const JOURNEY_BATTLES: readonly {
     teamIds: MISTY_TEAM_IDS,
     checkpointId: "cerulean",
     sprite: "/journey/misty.png",
+  },
+  {
+    id: "surge",
+    label: "Lt. Surge",
+    detail: "Ginásio de Vermilion",
+    teamIds: SURGE_TEAM_IDS,
+    checkpointId: "vermilion",
+    sprite: "/journey/surge.png",
   },
 ];
 
@@ -169,12 +205,12 @@ function parseGame(value: unknown): JourneyGameId | null {
 }
 
 function parseCheckpoint(value: unknown): JourneyCheckpointId | null {
-  if (value === "viridian-forest" || value === "cerulean") return value;
+  if (value === "viridian-forest" || value === "cerulean" || value === "vermilion") return value;
   return null;
 }
 
 function parseBattle(value: unknown): JourneyBattleId | null {
-  if (value === "brock" || value === "misty") return value;
+  if (value === "brock" || value === "misty" || value === "surge") return value;
   return null;
 }
 
