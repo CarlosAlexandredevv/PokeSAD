@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Image from "next/image";
+import { CardAccordion } from "@/components/card-accordion";
 import { pokemonFromIds } from "@/features/teams/use-team-library";
 import type { Pokemon } from "@/features/pokemon/pool";
 import {
@@ -20,7 +21,6 @@ import {
 } from "@/features/journey/journey";
 import { useJourney, writeJourney } from "@/features/journey/use-journey";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
-import { FilterCarousel } from "@/components/filter-carousel";
 
 type JourneyPanelProps = {
   tone: "cream" | "night";
@@ -50,23 +50,38 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
     onApplyBattle(pokemonFromIds(teamIds));
   }
 
+  const gameLabel = selection.gameId
+    ? JOURNEY_GAMES.find((game) => game.id === selection.gameId)?.label
+    : "Nenhum";
+  const starterLabel = JOURNEY_STARTERS.find((starter) => starter.id === selection.starterId)?.label;
+  const checkpointLabel = selection.checkpointId
+    ? JOURNEY_CHECKPOINTS.find((checkpoint) => checkpoint.id === selection.checkpointId)?.label
+    : selection.gameId
+      ? "Pokédex inteira"
+      : null;
+  const battle = JOURNEY_BATTLES.find((item) => item.id === selection.battleId);
+  const journeySummary = [
+    gameLabel,
+    starterLabel,
+    checkpointLabel,
+    mode === "opponent" ? (battle ? `${battle.label} · ${battle.detail}` : "Montar na mão") : null,
+  ]
+    .filter((part): part is string => Boolean(part))
+    .join(" · ");
+
   return (
-    <section
-      aria-label="Jornada"
+    <CardAccordion
+      title="Jornada"
+      summary={journeySummary}
       className={
         night
-          ? "rounded-none border-4 border-v3-ink bg-v3-night-2 p-3.5 text-v3-cream v3-bevel-night"
-          : "rounded-none border-4 border-v3-ink bg-v3-cream p-3.5 text-v3-ink"
+          ? "border-4 border-v3-ink bg-v3-night-2 text-v3-cream v3-bevel-night"
+          : "border-4 border-v3-ink bg-v3-cream text-v3-ink"
       }
+      titleClassName={night ? "text-v3-gold" : "text-v3-ink"}
+      summaryClassName={night ? "text-v3-cream/80" : "text-v3-ink-2"}
     >
-      <h2
-        className={`v3-font-pixel mb-2.5 text-[0.875rem] font-bold tracking-[0.1em] uppercase ${
-          night ? "text-v3-gold" : "text-v3-ink"
-        }`}
-      >
-        Jornada
-      </h2>
-      <ChoiceRow label="Jogo" night={night}>
+      <ChoiceRow label="Jogo">
         <ChoiceButton
           night={night}
           pressed={selection.gameId === null}
@@ -91,7 +106,7 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
 
       {selection.gameId ? (
         <>
-          <ChoiceRow label="Meu inicial" night={night}>
+          <ChoiceRow label="Meu inicial">
             {JOURNEY_STARTERS.map((starter) => (
               <ChoiceButton
                 key={starter.id}
@@ -110,7 +125,7 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
               </ChoiceButton>
             ))}
           </ChoiceRow>
-          <ChoiceRow label="Onde eu estou" night={night}>
+          <ChoiceRow label="Onde eu estou">
             <ChoiceButton
               night={night}
               pressed={selection.checkpointId === null}
@@ -130,45 +145,71 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
             ))}
           </ChoiceRow>
           {mode === "opponent" ? (
-            <>
-              <ChoiceRow label="Contra quem" night={night}>
+            <AgainstAccordion
+              night={night}
+              summary={battle ? `${battle.label} · ${battle.detail}` : "Montar na mão"}
+            >
               <ChoiceButton
                 night={night}
-                wide
                 pressed={selection.battleId === null}
                 onClick={() => choose(clearBattle(selection))}
               >
                 Montar na mão
               </ChoiceButton>
-                {JOURNEY_BATTLES.filter((battle) => !battle.id.startsWith("blue-")).map((battle) => (
-                  <ChoiceButton
-                    key={battle.id}
-                    night={night}
-                    pressed={selection.battleId === battle.id}
-                    onClick={() => chooseBattle(battle.id)}
-                    sprite={battle.sprite}
-                    detail={battle.detail}
-                  >
-                    {battle.label}
-                  </ChoiceButton>
-                ))}
-              </ChoiceRow>
-              <BlueCarousel
-                night={night}
-                selection={selection}
-                onFight={chooseBattle}
-              />
-            </>
+              {JOURNEY_BATTLES.filter((item) => !item.id.startsWith("blue-")).map((item) => (
+                <ChoiceButton
+                  key={item.id}
+                  night={night}
+                  pressed={selection.battleId === item.id}
+                  onClick={() => chooseBattle(item.id)}
+                  sprite={item.sprite}
+                  detail={item.detail}
+                >
+                  {item.label}
+                </ChoiceButton>
+              ))}
+              <BlueAccordion night={night} selection={selection} onFight={chooseBattle} />
+            </AgainstAccordion>
           ) : null}
         </>
       ) : null}
-    </section>
+    </CardAccordion>
   );
 }
 
 const BLUE_FIGHTS = JOURNEY_BATTLES.filter((battle) => battle.id.startsWith("blue-"));
 
-function BlueCarousel({
+function AgainstAccordion({
+  night,
+  summary,
+  children,
+}: {
+  night: boolean;
+  summary: string;
+  children: ReactNode;
+}) {
+  const face = night
+    ? "border-v3-cream/25 bg-v3-night text-v3-cream"
+    : "border-v3-ink/30 bg-white text-v3-ink";
+  return (
+    <details className="group/against mt-2.5">
+      <summary
+        onClick={() => playRetroSelectSound()}
+        className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 border-2 px-2.5 py-1.5 [&::-webkit-details-marker]:hidden ${face}`}
+      >
+        <span className="min-w-0">
+          <span className="v3-caption block text-[0.75rem] font-semibold uppercase">Contra quem</span>
+          <span className="v3-font-pixel block truncate text-[0.75rem] font-bold uppercase">{summary}</span>
+        </span>
+        <span aria-hidden="true" className="v3-font-pixel shrink-0 group-open/against:hidden">▾</span>
+        <span aria-hidden="true" className="v3-font-pixel hidden shrink-0 group-open/against:inline">▴</span>
+      </summary>
+      <div className="mt-1.5 flex flex-col gap-1.5">{children}</div>
+    </details>
+  );
+}
+
+function BlueAccordion({
   night,
   selection,
   onFight,
@@ -177,101 +218,63 @@ function BlueCarousel({
   selection: JourneySelection;
   onFight: (battleId: (typeof JOURNEY_BATTLES)[number]["id"]) => void;
 }) {
-  const selected = BLUE_FIGHTS.findIndex((battle) => battle.id === selection.battleId);
-  const [index, setIndex] = useState(selected >= 0 ? selected : 0);
-  const [trackedBattle, setTrackedBattle] = useState(selection.battleId);
-  if (trackedBattle !== selection.battleId) {
-    setTrackedBattle(selection.battleId);
-    if (selected >= 0) setIndex(selected);
-  }
-
-  const fight = BLUE_FIGHTS[index];
+  const fight = BLUE_FIGHTS.find((battle) => battle.id === selection.battleId) ?? BLUE_FIGHTS[0];
   if (!fight) return null;
-  const pressed = selection.battleId === fight.id;
-  const face = pressed
+  const selected = selection.battleId === fight.id;
+  const face = selected
     ? "border-v3-ink bg-v3-gold text-v3-ink"
     : night
       ? "border-v3-cream/25 bg-v3-night text-v3-cream"
       : "border-v3-ink/30 bg-white text-v3-ink";
-  const arrow = night
-    ? "border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
-    : "border-v3-ink/30 bg-white text-v3-ink hover:border-v3-ink";
-
-  function step(direction: -1 | 1) {
-    playRetroSelectSound();
-    setIndex((current) => (current + direction + BLUE_FIGHTS.length) % BLUE_FIGHTS.length);
-  }
 
   return (
-    <div className="basis-full">
-      <div className="mt-1 flex items-stretch gap-1.5">
-        <button
-          type="button"
-          aria-label="Luta anterior do Blue"
-          onClick={() => step(-1)}
-          className={`v3-font-pixel flex min-h-11 w-11 shrink-0 cursor-pointer items-center justify-center border-2 text-[1rem] ${arrow}`}
-        >
-          ‹
-        </button>
-        <button
-          type="button"
-          aria-pressed={pressed}
-          onClick={() => onFight(fight.id)}
-          className={`v3-font-pixel flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 border-2 px-2.5 py-1.5 text-left text-[0.75rem] font-bold uppercase ${face}`}
-        >
-          <Image
-            src={fight.sprite}
-            alt=""
-            width={80}
-            height={80}
-            className="pixelated pointer-events-none h-20 w-20 shrink-0"
-          />
-          <span className="flex min-w-0 flex-col items-start gap-0.5">
-            <span>Blue</span>
+    <details className="group/blue">
+      <summary
+        onClick={() => playRetroSelectSound()}
+        className={`flex min-h-11 cursor-pointer list-none items-center gap-2 border-2 px-2.5 py-1.5 [&::-webkit-details-marker]:hidden ${face}`}
+      >
+        <Image
+          src={fight.sprite}
+          alt=""
+          width={40}
+          height={40}
+          className="pixelated pointer-events-none size-10 shrink-0"
+        />
+        <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+          <span className="v3-font-pixel text-[0.75rem] font-bold uppercase">Blue</span>
+          <span className="text-[0.625rem] font-semibold tracking-normal normal-case">{fight.detail}</span>
+          {selection.starterId ? null : (
             <span className="text-[0.625rem] font-semibold tracking-normal normal-case">
-              {fight.detail}
+              Escolha o inicial para usar esta luta.
             </span>
-            <span className="text-[0.625rem] font-semibold tracking-normal normal-case">
-              {index + 1} de {BLUE_FIGHTS.length}
-            </span>
-            {selection.starterId ? null : (
-              <span className="text-[0.625rem] font-semibold tracking-normal normal-case">
-                Escolha o inicial para usar esta luta.
-              </span>
-            )}
-          </span>
-        </button>
-        <button
-          type="button"
-          aria-label="Próxima luta do Blue"
-          onClick={() => step(1)}
-          className={`v3-font-pixel flex min-h-11 w-11 shrink-0 cursor-pointer items-center justify-center border-2 text-[1rem] ${arrow}`}
-        >
-          ›
-        </button>
+          )}
+        </span>
+        <span aria-hidden="true" className="v3-font-pixel shrink-0 group-open/blue:hidden">▾</span>
+        <span aria-hidden="true" className="v3-font-pixel hidden shrink-0 group-open/blue:inline">▴</span>
+      </summary>
+      <div className="mt-1.5 flex flex-col gap-1.5">
+        {BLUE_FIGHTS.map((item) => (
+          <ChoiceButton
+            key={item.id}
+            night={night}
+            pressed={selection.battleId === item.id}
+            onClick={() => onFight(item.id)}
+            sprite={item.sprite}
+            detail={item.detail}
+          >
+            Blue
+          </ChoiceButton>
+        ))}
       </div>
-    </div>
+    </details>
   );
 }
 
-function ChoiceRow({
-  label,
-  night,
-  children,
-}: {
-  label: string;
-  night: boolean;
-  children: ReactNode;
-}) {
-  const arrow = night
-    ? "border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
-    : "border-v3-ink/30 bg-white text-v3-ink hover:border-v3-ink";
+function ChoiceRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="mt-2.5 flex min-w-0 flex-col gap-1.5">
+    <div className="mt-2.5 flex flex-col gap-1.5">
       <span className="v3-caption text-[0.75rem] font-semibold uppercase">{label}</span>
-      <FilterCarousel label={label} arrowClassName={arrow}>
-        {children}
-      </FilterCarousel>
+      <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   );
 }
@@ -282,7 +285,6 @@ function ChoiceButton({
   onClick,
   sprite,
   detail,
-  wide = false,
   children,
 }: {
   night: boolean;
@@ -290,7 +292,6 @@ function ChoiceButton({
   onClick: () => void;
   sprite?: string;
   detail?: string;
-  wide?: boolean;
   children: ReactNode;
 }) {
   const face = pressed
@@ -303,7 +304,7 @@ function ChoiceButton({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`v3-font-pixel flex min-h-11 shrink-0 snap-start cursor-pointer items-center gap-2 rounded-none border-2 px-2.5 py-1.5 text-left text-[0.75rem] font-bold uppercase transition-colors ${sprite || wide ? "min-w-full basis-full" : ""} ${face}`}
+      className={`v3-font-pixel flex min-h-11 cursor-pointer items-center gap-2 rounded-none border-2 px-2.5 py-1.5 text-left text-[0.75rem] font-bold uppercase transition-colors ${sprite ? "w-full" : ""} ${face}`}
     >
       {sprite ? (
         <Image

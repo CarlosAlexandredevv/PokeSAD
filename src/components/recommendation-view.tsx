@@ -31,7 +31,7 @@ import { allowlistFor, JOURNEY_EMPTY_MESSAGE } from "@/features/journey/journey"
 import { useJourney } from "@/features/journey/use-journey";
 import { useNoEvolutionPreference } from "@/features/pokemon/use-no-evolution";
 import { JourneyPanel } from "@/components/journey-panel";
-import { FilterCarousel } from "@/components/filter-carousel";
+import { CardAccordion } from "@/components/card-accordion";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
 import { FullTeamSkeleton, RankingSkeleton } from "@/components/loading-skeletons";
 import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
@@ -488,20 +488,28 @@ export function RecommendationView({
           )}
 
           {/* Filtro de Região + Minha Box */}
-          <section
-            data-slot="v3-panel"
-            aria-label="Filtro de região, box e evolução"
-            className="rounded-none border-4 border-v3-ink bg-v3-night-2 p-3.5 text-v3-cream v3-bevel-night"
+          <CardAccordion
+            title="Região"
+            summary={[
+              regions.length === 0
+                ? "Todas"
+                : regions
+                    .flatMap((id) => {
+                      const label = REGIONS.find((region) => region.id === id)?.label;
+                      return label ? [label] : [];
+                    })
+                    .join(", "),
+              useBox ? "Box" : null,
+              withoutEvolutions ? "Sem evoluções" : null,
+            ]
+              .filter((part): part is string => Boolean(part))
+              .join(" · ")}
+            className="border-4 border-v3-ink bg-v3-night-2 text-v3-cream v3-bevel-night"
+            titleClassName="text-v3-gold"
+            summaryClassName="text-v3-cream/80"
           >
-            <h2 className="v3-font-pixel mb-2.5 text-[0.875rem] font-bold tracking-[0.1em] uppercase text-v3-gold">
-              REGIÃO
-            </h2>
-
             <div className="flex flex-col gap-1.5">
-              <FilterCarousel
-                label="região"
-                arrowClassName="border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
-              >
+              <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
                 aria-pressed={regions.length === 0}
@@ -536,7 +544,7 @@ export function RecommendationView({
                   </button>
                 );
               })}
-              </FilterCarousel>
+              </div>
 
               <button
                 type="button"
@@ -565,7 +573,7 @@ export function RecommendationView({
                 SEM EVOLUÇÕES
               </button>
             </div>
-          </section>
+          </CardAccordion>
 
           <JourneyPanel tone="night" mode={mode} onApplyBattle={onApplyOpponent} />
         </aside>
