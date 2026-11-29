@@ -494,8 +494,10 @@ export function RecommendationView({
               regions.length === 0
                 ? "Todas"
                 : regions
-                    .map((id) => REGIONS.find((region) => region.id === id)?.label)
-                    .filter((label): label is string => Boolean(label))
+                    .flatMap((id) => {
+                      const label = REGIONS.find((region) => region.id === id)?.label;
+                      return label ? [label] : [];
+                    })
                     .join(", "),
               useBox ? "Box" : null,
               withoutEvolutions ? "Sem evoluções" : null,
