@@ -188,7 +188,7 @@ export function PokeSadApp({
   useEffect(() => {
     if (shared.present) return;
     const saved = parseJourney(window.localStorage.getItem(JOURNEY_STORAGE_KEY));
-    const teamIds = teamIdsForBattle(saved.battleId);
+    const teamIds = teamIdsForBattle(saved.battleId, saved.starterId);
     if (!teamIds) return;
     const team = pokemonFromIds(teamIds);
     if (team.length === 0) return;

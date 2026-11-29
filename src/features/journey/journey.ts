@@ -5,6 +5,7 @@ export const JOURNEY_EMPTY_MESSAGE =
 
 export type JourneyGameId = "firered" | "leafgreen";
 export type JourneyCheckpointId =
+  | "pallet"
   | "viridian-forest"
   | "cerulean"
   | "vermilion"
@@ -27,7 +28,25 @@ export type JourneyBattleId =
   | "lorelei"
   | "bruno"
   | "agatha"
-  | "lance";
+  | "lance"
+  | "blue-lab"
+  | "blue-route-22"
+  | "blue-cerulean"
+  | "blue-anne"
+  | "blue-tower"
+  | "blue-silph"
+  | "blue-route-22-league"
+  | "blue-champion";
+
+export type BlueBattleId =
+  | "blue-lab"
+  | "blue-route-22"
+  | "blue-cerulean"
+  | "blue-anne"
+  | "blue-tower"
+  | "blue-silph"
+  | "blue-route-22-league"
+  | "blue-champion";
 
 export type JourneyStarterId = "bulbasaur" | "charmander" | "squirtle";
 
@@ -268,11 +287,57 @@ export const JOURNEY_GAMES: readonly { id: JourneyGameId; label: string }[] = [
   { id: "leafgreen", label: "LeafGreen" },
 ];
 
+/** Primeira luta do Blue no laboratório. O jogador ainda não capturou nada. */
+export const PALLET_IDS: readonly number[] = [];
+
+export const BLUE_TEAMS: Record<BlueBattleId, Record<JourneyStarterId, readonly number[]>> = {
+  "blue-lab": { bulbasaur: [4], charmander: [7], squirtle: [1] },
+  "blue-route-22": { bulbasaur: [16, 4], charmander: [16, 7], squirtle: [16, 1] },
+  "blue-cerulean": {
+    bulbasaur: [17, 63, 19, 4],
+    charmander: [17, 63, 19, 7],
+    squirtle: [17, 63, 19, 1],
+  },
+  "blue-anne": {
+    bulbasaur: [17, 20, 64, 5],
+    charmander: [17, 20, 64, 8],
+    squirtle: [17, 20, 64, 2],
+  },
+  "blue-tower": {
+    bulbasaur: [17, 102, 130, 64, 5],
+    charmander: [17, 58, 102, 64, 8],
+    squirtle: [17, 130, 58, 64, 2],
+  },
+  "blue-silph": {
+    bulbasaur: [18, 102, 130, 65, 6],
+    charmander: [18, 58, 102, 65, 9],
+    squirtle: [18, 130, 58, 65, 3],
+  },
+  "blue-route-22-league": {
+    bulbasaur: [18, 111, 102, 130, 65, 6],
+    charmander: [18, 111, 58, 102, 65, 9],
+    squirtle: [18, 111, 130, 58, 65, 3],
+  },
+  "blue-champion": {
+    bulbasaur: [18, 65, 112, 103, 130, 6],
+    charmander: [18, 65, 112, 59, 103, 9],
+    squirtle: [18, 65, 112, 130, 59, 3],
+  },
+};
+
 export const JOURNEY_CHECKPOINTS: readonly {
   id: JourneyCheckpointId;
   label: string;
   speciesByGame: Record<JourneyGameId, readonly number[]>;
 }[] = [
+  {
+    id: "pallet",
+    label: "No laboratório do Oak",
+    speciesByGame: {
+      firered: PALLET_IDS,
+      leafgreen: PALLET_IDS,
+    },
+  },
   {
     id: "viridian-forest",
     label: "Até a Floresta de Viridian",
@@ -459,6 +524,70 @@ export const JOURNEY_BATTLES: readonly {
     checkpointId: "league",
     sprite: "/journey/lance.png",
   },
+  {
+    id: "blue-lab",
+    label: "Blue",
+    detail: "Laboratório do Oak",
+    teamIds: [],
+    checkpointId: "pallet",
+    sprite: "/journey/blue.png",
+  },
+  {
+    id: "blue-route-22",
+    label: "Blue",
+    detail: "Rota 22",
+    teamIds: [],
+    checkpointId: "viridian-forest",
+    sprite: "/journey/blue.png",
+  },
+  {
+    id: "blue-cerulean",
+    label: "Blue",
+    detail: "Cerulean",
+    teamIds: [],
+    checkpointId: "cerulean",
+    sprite: "/journey/blue.png",
+  },
+  {
+    id: "blue-anne",
+    label: "Blue",
+    detail: "S.S. Anne",
+    teamIds: [],
+    checkpointId: "vermilion",
+    sprite: "/journey/blue.png",
+  },
+  {
+    id: "blue-tower",
+    label: "Blue",
+    detail: "Torre Pokémon",
+    teamIds: [],
+    checkpointId: "fuchsia",
+    sprite: "/journey/blue.png",
+  },
+  {
+    id: "blue-silph",
+    label: "Blue",
+    detail: "Silph Co.",
+    teamIds: [],
+    checkpointId: "saffron",
+    sprite: "/journey/blue.png",
+  },
+  {
+    id: "blue-route-22-league",
+    label: "Blue",
+    detail: "Rota 22",
+    teamIds: [],
+    checkpointId: "league",
+    sprite: "/journey/blue.png",
+  },
+  {
+    id: "blue-champion",
+    label: "Blue",
+    detail: "Liga Pokémon",
+    teamIds: [],
+    checkpointId: "league",
+    sprite: "/journey/blue.png",
+  },
 ];
 
 const GAMES = new Set<JourneyGameId>(JOURNEY_GAMES.map((game) => game.id));
@@ -516,8 +645,15 @@ export function clearBattle(current: JourneySelection): JourneySelection {
   return { ...current, battleId: null };
 }
 
-export function teamIdsForBattle(battleId: JourneyBattleId | null): readonly number[] | null {
+export function teamIdsForBattle(
+  battleId: JourneyBattleId | null,
+  starterId: JourneyStarterId | null = null,
+): readonly number[] | null {
   if (!battleId) return null;
+  if (Object.hasOwn(BLUE_TEAMS, battleId)) {
+    if (!starterId) return null;
+    return BLUE_TEAMS[battleId as BlueBattleId][starterId];
+  }
   return JOURNEY_BATTLES.find((item) => item.id === battleId)?.teamIds ?? null;
 }
 
@@ -529,6 +665,7 @@ function parseGame(value: unknown): JourneyGameId | null {
 
 function parseCheckpoint(value: unknown): JourneyCheckpointId | null {
   if (
+    value === "pallet" ||
     value === "viridian-forest" ||
     value === "cerulean" ||
     value === "vermilion" ||
@@ -563,7 +700,15 @@ function parseBattle(value: unknown): JourneyBattleId | null {
     value === "lorelei" ||
     value === "bruno" ||
     value === "agatha" ||
-    value === "lance"
+    value === "lance" ||
+    value === "blue-lab" ||
+    value === "blue-route-22" ||
+    value === "blue-cerulean" ||
+    value === "blue-anne" ||
+    value === "blue-tower" ||
+    value === "blue-silph" ||
+    value === "blue-route-22-league" ||
+    value === "blue-champion"
   ) {
     return value;
   }
