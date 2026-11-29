@@ -43,6 +43,7 @@ export type SwapRecommendationOptions = {
   limit?: number;
   regions?: readonly RegionId[];
   boxIds?: readonly number[] | null;
+  allowIds?: readonly number[] | null;
 };
 
 export type SwapRecommendationResult = {
@@ -154,6 +155,7 @@ export function getSwapRecommendations(
     limit = 15,
     regions = [],
     boxIds = null,
+    allowIds = null,
   } = options;
 
   const { members, weakestMemberId } = evaluateTeamMembers(
@@ -173,9 +175,13 @@ export function getSwapRecommendations(
   const baseTeam = allyTeam.filter((member) => member.id !== outgoing.pokemon.id);
   const excludedIds = new Set(allyTeam.map((member) => member.id));
   const allowedIds = boxIds === null ? null : new Set(boxIds);
+  const journeyIds = allowIds === null ? null : new Set(allowIds);
 
   const candidatePool = filterByRegions(POKEMON_POOL, regions).filter(
-    (pokemon) => !excludedIds.has(pokemon.id) && (allowedIds === null || allowedIds.has(pokemon.id)),
+    (pokemon) =>
+      !excludedIds.has(pokemon.id) &&
+      (allowedIds === null || allowedIds.has(pokemon.id)) &&
+      (journeyIds === null || journeyIds.has(pokemon.id)),
   );
 
   const scoredCandidates = candidatePool.map((candidate) => {

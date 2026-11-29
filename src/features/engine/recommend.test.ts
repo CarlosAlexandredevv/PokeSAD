@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { VIRIDIAN_FOREST_IDS } from "../journey/journey.ts";
 import { getPokemonById } from "../pokemon/pool.ts";
 import { getRecommendations } from "./recommend.ts";
 
@@ -54,6 +55,59 @@ test("cada linha do ranking padrão (15) traz pelo menos três justificativas", 
   for (const row of result.ranking) {
     assert.ok(row.reasons.length >= 3, `${row.pokemon.name} ficou com ${row.reasons.length} justificativas`);
   }
+});
+
+test("marco da Floresta de Viridian restringe o ranking contra o Brock", () => {
+  const geodude = must(74);
+  const onix = must(95);
+  const restricted = getRecommendations(
+    [],
+    [geodude, onix],
+    "opponent",
+    undefined,
+    30,
+    [],
+    null,
+    VIRIDIAN_FOREST_IDS,
+  );
+  const ids = restricted.ranking.map((item) => item.pokemon.id);
+  assert.ok(ids.includes(56), "Mankey entra no ranking");
+  for (const id of ids) {
+    assert.ok(VIRIDIAN_FOREST_IDS.includes(id), `id ${id} fora do marco`);
+  }
+  assert.equal(ids.includes(76), false);
+  assert.equal(ids.includes(26), false);
+  assert.equal(ids.includes(29), false);
+  assert.equal(ids.includes(32), false);
+  assert.ok(
+    restricted.fullTeamPreview?.every((pokemon) => VIRIDIAN_FOREST_IDS.includes(pokemon.id)),
+  );
+
+  const open = getRecommendations([], [geodude, onix], "opponent", undefined, 1025);
+  assert.ok(open.ranking.some((item) => item.pokemon.id === 76));
+  const again = getRecommendations(
+    [],
+    [geodude, onix],
+    "opponent",
+    undefined,
+    30,
+    [],
+    null,
+    VIRIDIAN_FOREST_IDS,
+  );
+  assert.deepEqual(
+    again.ranking.map((item) => item.pokemon.id),
+    ids,
+  );
+});
+
+test("jornada sem espécie não completa o time com a Pokédex", () => {
+  const result = getRecommendations([pikachu], [charizard], "opponent", undefined, 5, [], null, []);
+  assert.deepEqual(result.ranking, []);
+  assert.deepEqual(
+    result.fullTeamPreview?.map((pokemon) => pokemon.id),
+    [pikachu.id],
+  );
 });
 
 test("sem box, Golem e Gyarados contra Charizard mantêm o score obrigatório", () => {

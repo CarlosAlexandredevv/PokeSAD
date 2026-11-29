@@ -17,6 +17,7 @@ import { ArenaSkeleton } from "@/components/loading-skeletons";
 import { authClient } from "@/lib/auth-client";
 import { getTrainer, type TrainerId } from "@/features/trainers/trainers";
 import { type Pokemon, getPokemonById } from "@/features/pokemon/pool";
+import { BROCK_TEAM_IDS, JOURNEY_STORAGE_KEY, parseJourney } from "@/features/journey/journey";
 import type { RegionId } from "@/features/pokemon/generations";
 import { parseShare, serializeShare, type ShareSliders } from "@/features/share/link";
 import { playRetroHopSound } from "@/features/audio/sound-effects";
@@ -183,6 +184,15 @@ export function PokeSadApp({
     playRetroHopSound();
     setMascotIndex((prev) => (prev + 1) % DANCING_POKEMON.length);
   }
+
+  useEffect(() => {
+    if (shared.present) return;
+    const saved = parseJourney(window.localStorage.getItem(JOURNEY_STORAGE_KEY));
+    if (saved.battleId !== "brock") return;
+    const team = pokemonFromIds(BROCK_TEAM_IDS);
+    if (team.length === 0) return;
+    setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }));
+  }, [shared.present]);
 
   useEffect(() => {
     if (!trainer || warned.current || shared.warnings.length === 0) return;
@@ -506,6 +516,9 @@ export function PokeSadApp({
               regions={regions}
               onRegionsChange={setRegions}
               onShare={() => void shareAnalysis()}
+              onApplyOpponent={(team) => {
+                setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }));
+              }}
               onAddPokemonToAlly={(chosen) => {
                 setBattleSetup((prev) => {
                   if (prev.team.length >= 6 || prev.team.some((p) => p.id === chosen.id)) {
@@ -608,6 +621,10 @@ export function PokeSadApp({
           boxIds={visibleBoxIds}
           onOpenBox={() => setBoxOpen(true)}
           onOpenTrainerPicker={() => setTrainerModalOpen(true)}
+          onApplyOpponent={(team) => {
+            setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }));
+          }}
+          restoreJourney={!shared.present}
         />
       </div>
 

@@ -27,6 +27,7 @@ import {
   randomDrawMessage,
 } from "@/features/pokemon/roll-random-team";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
+import { JourneyPanel } from "@/components/journey-panel";
 import type { OpenTeam } from "@/features/teams/types";
 import { useToast } from "@/components/ui/retro-toast";
 
@@ -302,6 +303,14 @@ export function MobileGuidedBuilder({
             </div>
           </div>
         </V3Panel>
+
+        <JourneyPanel
+          tone="cream"
+          onApplyBattle={(team) => {
+            onModeChange("opponent");
+            onOpponentTeamChange(team);
+          }}
+        />
 
         {/* ETAPA 2: EQUIPE INIMIGA */}
         {mode === "opponent" && (

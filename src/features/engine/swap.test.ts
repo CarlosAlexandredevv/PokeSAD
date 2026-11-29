@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { VIRIDIAN_FOREST_IDS } from "../journey/journey.ts";
 import { getPokemonById, type Pokemon } from "../pokemon/pool.ts";
 import { evaluateTeamMembers, getSwapRecommendations } from "./swap.ts";
 
@@ -92,6 +93,22 @@ test("getSwapRecommendations respeita outgoingId manual mantendo weakestMemberId
   assert.equal(fallback.weakestMemberId, caterpie.id);
   assert.equal(fallback.outgoing?.pokemon.id, caterpie.id);
   assert.match(fallback.ranking[0].reasons[0], /^Substituir CATERPIE/i);
+});
+
+test("getSwapRecommendations respeita o allowlist da jornada", () => {
+  const team = [charizard, blastoise, alakazam, golem, snorlax, dragonite];
+  const result = getSwapRecommendations(team, [must(74), must(95)], "opponent", undefined, {
+    allowIds: VIRIDIAN_FOREST_IDS,
+    limit: 30,
+  });
+  assert.ok(result.ranking.length > 0);
+  for (const row of result.ranking) {
+    assert.ok(VIRIDIAN_FOREST_IDS.includes(row.pokemon.id), `id ${row.pokemon.id} fora do marco`);
+  }
+  assert.equal(
+    result.ranking.some((row) => row.pokemon.id === 26),
+    false,
+  );
 });
 
 test("getSwapRecommendations aplica filtros de regions e boxIds em conjunto", () => {

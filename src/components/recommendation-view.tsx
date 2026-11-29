@@ -27,6 +27,9 @@ import {
 } from "@/features/engine/swap";
 import { type Weights } from "@/features/engine/scoring";
 import { type ShareSliders } from "@/features/share/link";
+import { allowlistFor, JOURNEY_EMPTY_MESSAGE } from "@/features/journey/journey";
+import { useJourney } from "@/features/journey/use-journey";
+import { JourneyPanel } from "@/components/journey-panel";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
 import { FullTeamSkeleton, RankingSkeleton } from "@/components/loading-skeletons";
 import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
@@ -45,6 +48,7 @@ type RecommendationViewProps = {
   regions: RegionId[];
   onRegionsChange: (regions: RegionId[]) => void;
   onShare: () => void;
+  onApplyOpponent: (team: Pokemon[]) => void;
 };
 
 type SnapshotState = {
@@ -134,7 +138,10 @@ export function RecommendationView({
   regions,
   onRegionsChange,
   onShare,
+  onApplyOpponent,
 }: RecommendationViewProps) {
+  const journey = useJourney();
+  const allowIds = allowlistFor(journey);
   const mode = initialMode;
   const isSwapMode = allyTeam.length >= PARTY_SIZE;
   const [selectedOutgoingId, setSelectedOutgoingId] = useState<number | null>(null);
@@ -198,6 +205,7 @@ export function RecommendationView({
         regions,
         useBox,
         boxIds,
+        allowIds,
       }),
     [
       mode,
@@ -209,6 +217,7 @@ export function RecommendationView({
       regions,
       useBox,
       boxIds,
+      allowIds,
     ],
   );
 
@@ -230,6 +239,7 @@ export function RecommendationView({
               limit: 15,
               regions,
               boxIds: useBox ? boxIds : null,
+              allowIds,
             },
           ),
         });
@@ -244,6 +254,7 @@ export function RecommendationView({
             15,
             regions,
             useBox ? boxIds : null,
+            allowIds,
           ),
           swap: null,
         });
@@ -261,6 +272,7 @@ export function RecommendationView({
     regions,
     useBox,
     boxIds,
+    allowIds,
   ]);
 
   const missingOpponent = mode === "opponent" && opponentTeam.length === 0;
@@ -522,6 +534,8 @@ export function RecommendationView({
               </button>
             </div>
           </section>
+
+          <JourneyPanel tone="night" onApplyBattle={onApplyOpponent} />
         </aside>
 
         {/* Área Principal Direita */}
@@ -664,6 +678,10 @@ export function RecommendationView({
                       ABRIR POKÉ PC
                     </Button>
                   </div>
+                </V3Panel>
+              ) : ranking.length === 0 && allowIds ? (
+                <V3Panel tone="cream" className="p-8 text-center">
+                  <p className="v3-body text-v3-ink-2">{JOURNEY_EMPTY_MESSAGE}</p>
                 </V3Panel>
               ) : ranking.length === 0 && useBox ? (
                 <V3Panel tone="cream" className="p-8 text-center">

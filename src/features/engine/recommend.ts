@@ -38,10 +38,15 @@ function candidates(
   excluded: ReadonlySet<number>,
   regions: readonly RegionId[],
   boxIds: readonly number[] | null,
+  allowIds: readonly number[] | null,
 ): Pokemon[] {
   const allowed = boxIds === null ? null : new Set(boxIds);
+  const journey = allowIds === null ? null : new Set(allowIds);
   return filterByRegions(POKEMON_POOL, regions).filter(
-    (pokemon) => !excluded.has(pokemon.id) && (allowed === null || allowed.has(pokemon.id)),
+    (pokemon) =>
+      !excluded.has(pokemon.id) &&
+      (allowed === null || allowed.has(pokemon.id)) &&
+      (journey === null || journey.has(pokemon.id)),
   );
 }
 
@@ -53,9 +58,10 @@ export function getRecommendations(
   limit: number = 15,
   regions: readonly RegionId[] = [],
   boxIds: readonly number[] | null = null,
+  allowIds: readonly number[] | null = null,
 ): RecommendationResult {
   const excludedIds = new Set(allyTeam.map((p) => p.id));
-  const candidatePool = candidates(excludedIds, regions, boxIds);
+  const candidatePool = candidates(excludedIds, regions, boxIds, allowIds);
 
   const scoredList = candidatePool.map((candidate) => {
     const components =
@@ -100,7 +106,7 @@ export function getRecommendations(
     const currentTeam = [...allyTeam];
     while (currentTeam.length < 6) {
       const currentExcluded = new Set(currentTeam.map((p) => p.id));
-      const nextPool = candidates(currentExcluded, regions, boxIds);
+      const nextPool = candidates(currentExcluded, regions, boxIds, allowIds);
 
       if (nextPool.length === 0) break;
 

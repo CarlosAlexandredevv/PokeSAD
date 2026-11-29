@@ -34,6 +34,9 @@ import { type Weights } from "@/features/engine/scoring";
 import { type ShareSliders } from "@/features/share/link";
 import { type RegionId } from "@/features/pokemon/generations";
 import { RegionFilter } from "@/components/region-filter";
+import { JourneyPanel } from "@/components/journey-panel";
+import { allowlistFor, JOURNEY_EMPTY_MESSAGE } from "@/features/journey/journey";
+import { useJourney } from "@/features/journey/use-journey";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
 
 export type MobileRecommendationsProps = {
@@ -49,6 +52,7 @@ export type MobileRecommendationsProps = {
   onReplacePokemonInAlly: (outgoingId: number, incoming: Pokemon) => void;
   onBack: () => void;
   onShare: () => void;
+  onApplyOpponent: (team: Pokemon[]) => void;
 };
 
 export function MobileRecommendations({
@@ -64,7 +68,10 @@ export function MobileRecommendations({
   onReplacePokemonInAlly,
   onBack,
   onShare,
+  onApplyOpponent,
 }: MobileRecommendationsProps) {
+  const journey = useJourney();
+  const allowIds = allowlistFor(journey);
   const [showWeightsDrawer, setShowWeightsDrawer] = useState(false);
   const [expandedCardId, setExpandedCardId] = useState<number | null>(null);
   const [selectedOutgoingId, setSelectedOutgoingId] = useState<number | null>(null);
@@ -109,6 +116,7 @@ export function MobileRecommendations({
       15,
       regions,
       useBox ? boxIds : null,
+      allowIds,
     );
   }, [
     isTeamFull,
@@ -120,6 +128,7 @@ export function MobileRecommendations({
     regions,
     useBox,
     boxIds,
+    allowIds,
   ]);
 
   const swapResult = useMemo(() => {
@@ -129,6 +138,7 @@ export function MobileRecommendations({
       limit: 15,
       regions,
       boxIds: useBox ? boxIds : null,
+      allowIds,
     });
   }, [
     isTeamFull,
@@ -141,6 +151,7 @@ export function MobileRecommendations({
     regions,
     useBox,
     boxIds,
+    allowIds,
   ]);
 
   const candidates: readonly (ScoredPokemon | ScoredSwapCandidate)[] = isTeamFull
@@ -225,6 +236,8 @@ export function MobileRecommendations({
           </p>
         </div>
 
+        <JourneyPanel tone="cream" onApplyBattle={onApplyOpponent} />
+
         {missingOpponent ? (
           <div className="flex flex-col items-center justify-center rounded-none border-4 border-v3-ink bg-v3-cream p-6 text-center text-v3-ink">
             <p className="v3-font-pixel text-[1rem] font-bold uppercase text-v3-red [overflow-wrap:anywhere]">
@@ -265,7 +278,9 @@ export function MobileRecommendations({
                   Nenhum Pokémon disponível
                 </p>
                 <p className="v3-caption mt-1 max-w-xs text-v3-ink-2">
-                  Verifique os filtros de região ou desligue o filtro da Box.
+                  {allowIds
+                    ? JOURNEY_EMPTY_MESSAGE
+                    : "Verifique os filtros de região ou desligue o filtro da Box."}
                 </p>
                 <Button
                   type="button"

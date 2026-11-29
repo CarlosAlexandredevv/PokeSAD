@@ -269,6 +269,9 @@ export function MobilePokeSadApp({
               setActiveStep?.("arena");
             }}
             onShare={onShare}
+            onApplyOpponent={(team) =>
+              setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }))
+            }
           />
         )}
 

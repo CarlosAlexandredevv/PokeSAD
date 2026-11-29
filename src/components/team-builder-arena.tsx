@@ -17,11 +17,13 @@ import { TeamPanel } from "@/components/team-panel";
 import { ArenaHeader } from "@/components/arena-header";
 import { ArenaDialogs } from "@/components/arena-dialogs";
 import { ArenaTour } from "@/components/arena-tour";
+import { JourneyPanel } from "@/components/journey-panel";
 import { TrainerSprite } from "@/components/trainer-sprite";
 import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { CommandMenu } from "@/components/ui/8bit/command-menu";
 import { Button } from "@/components/ui/8bit/button";
 import { type Pokemon, getPokemonById, POKEMON_POOL } from "@/features/pokemon/pool";
+import { BROCK_TEAM_IDS, JOURNEY_STORAGE_KEY, parseJourney } from "@/features/journey/journey";
 import {
   drawableCount,
   openRandomSlots,
@@ -88,6 +90,8 @@ type TeamBuilderArenaProps = {
   boxIds?: number[];
   onOpenBox: () => void;
   onOpenTrainerPicker?: () => void;
+  onApplyOpponent?: (team: Pokemon[]) => void;
+  restoreJourney?: boolean;
 };
 
 export function TeamBuilderArena({
@@ -106,6 +110,8 @@ export function TeamBuilderArena({
   boxIds = [],
   onOpenBox,
   onOpenTrainerPicker,
+  onApplyOpponent,
+  restoreJourney = true,
 }: TeamBuilderArenaProps) {
   const [allyTeam, setAllyTeam] = useState<Pokemon[]>(() => {
     if (initialAllyTeam && initialAllyTeam.length > 0) return initialAllyTeam;
@@ -113,12 +119,25 @@ export function TeamBuilderArena({
     return pika ? [pika] : [];
   });
   const [opponentTeam, setOpponentTeam] = useState<Pokemon[]>(() => {
+    if (restoreJourney && typeof window !== "undefined") {
+      const saved = parseJourney(window.localStorage.getItem(JOURNEY_STORAGE_KEY));
+      if (saved.battleId === "brock") {
+        const team = pokemonFromIds(BROCK_TEAM_IDS);
+        if (team.length > 0) return team;
+      }
+    }
     if (initialOpponentTeam && initialOpponentTeam.length > 0) return initialOpponentTeam;
     const charizard = getPokemonById(6);
     return charizard ? [charizard] : [];
   });
 
-  const [mode, setMode] = useState<"complement" | "opponent">(initialMode);
+  const [mode, setMode] = useState<"complement" | "opponent">(() => {
+    if (restoreJourney && typeof window !== "undefined") {
+      const saved = parseJourney(window.localStorage.getItem(JOURNEY_STORAGE_KEY));
+      if (saved.battleId === "brock") return "opponent";
+    }
+    return initialMode;
+  });
   const showOpponent = mode === "opponent";
   const [picker, setPicker] = useState<Picker | null>(null);
   const [allyRandomCount, setAllyRandomCount] = useState(3);
@@ -360,6 +379,15 @@ export function TeamBuilderArena({
         {/* Área Principal da Arena */}
         <div className="@container flex min-w-0 flex-1 flex-col gap-4">
           <ArenaHeader mode={mode} onModeChange={setMode} />
+
+          <JourneyPanel
+            tone="cream"
+            onApplyBattle={(team) => {
+              setOpponentTeam(team);
+              setMode("opponent");
+              onApplyOpponent?.(team);
+            }}
+          />
 
           {showOpponent ? (
             /* Página 3: Modo Oponente — faixas empilhadas com divisor VS */
