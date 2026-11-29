@@ -9,6 +9,8 @@ import { TeamBuilderArena } from "@/components/team-builder-arena";
 import { BoxPc } from "@/components/box-pc";
 import { RecommendationView } from "@/components/recommendation-view";
 import { MobilePokeSadApp } from "@/components/mobile/mobile-pokesad-app";
+import { BattleLobby } from "@/components/battle/battle-lobby";
+import { BattleArena } from "@/components/battle/battle-arena";
 import { V3TopBar } from "@/components/v3-top-bar";
 import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { getBox } from "@/actions/box/get";
@@ -131,9 +133,10 @@ export function PokeSadApp({
   const [sharedTeam] = useState(() =>
     shared.present ? ABSENT_TEAM_SHARE : parseTeamShare(shareQuery, knownPokemon),
   );
-  const [activeStep, setActiveStep] = useState<"arena" | "decision">(
+  const [activeStep, setActiveStep] = useState<"arena" | "decision" | "battle">(
     shared.present ? "decision" : "arena",
   );
+  const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
   const [mascotIndex, setMascotIndex] = useState(0);
   const [openTeam, setOpenTeam] = useState<OpenTeam | null>(null);
   const [suggestedTeamName, setSuggestedTeamName] = useState<string | null>(sharedTeam.name);
@@ -303,7 +306,7 @@ export function PokeSadApp({
     setAppliedAllyKey((key) => key + 1);
   }
 
-  function handleStepChange(step: "arena" | "decision") {
+  function handleStepChange(step: "arena" | "decision" | "battle") {
     if (step === "arena") {
       window.history.replaceState(null, "", window.location.pathname);
     }
@@ -494,6 +497,68 @@ export function PokeSadApp({
     </div>
   ) : null;
 
+  if (activeStep === "battle") {
+    return (
+      <div className="relative z-10 flex h-full min-h-0 w-full min-w-0 flex-col lg:h-auto lg:min-h-full">
+        <V3TopBar
+          authenticated
+          activeStep="battle"
+          onStepChange={handleStepChange}
+          configSlot={configSlot}
+          className="hidden lg:flex"
+        />
+
+        <div className="min-h-0 flex-1 overflow-hidden lg:overflow-visible lg:px-6 lg:py-3">
+          {/* Desktop Battle View */}
+          <div className="hidden lg:block">
+            {activeMatchId ? (
+              <BattleArena
+                matchId={activeMatchId}
+                myUserId={session.user.id}
+                onExit={() => setActiveMatchId(null)}
+              />
+            ) : (
+              <BattleLobby
+                myTeam={battleSetup.team}
+                myTrainerId={trainerId || "red-gen3"}
+                onStartMatch={(matchId) => setActiveMatchId(matchId)}
+                onBackToArena={() => handleStepChange("arena")}
+              />
+            )}
+          </div>
+
+          {/* Mobile Battle View */}
+          <div className="block h-full w-full lg:hidden">
+            <MobilePokeSadApp
+              userName={session.user.name}
+              trainer={trainer}
+              battleSetup={battleSetup}
+              setBattleSetup={setBattleSetup}
+              boxIds={visibleBoxIds}
+              onToggleBox={toggleOwned}
+              openTeam={openTeam}
+              suggestedTeamName={suggestedTeamName}
+              setOpenTeam={handleOpenTeamChange}
+              onApplyTeam={applySavedTeam}
+              sliders={sliders}
+              setSliders={setSliders}
+              regions={regions}
+              setRegions={setRegions}
+              onShare={() => void shareAnalysis()}
+              onOpenTrainerPicker={() => setTrainerModalOpen(true)}
+              onSignOut={() => void authClient.signOut()}
+              activeStep="arena"
+              setActiveStep={handleStepChange}
+            />
+          </div>
+        </div>
+
+        {boxModal}
+        {trainerModal}
+      </div>
+    );
+  }
+
   if (activeStep === "decision") {
     return (
       <div className="relative z-10 flex h-full min-h-0 w-full min-w-0 flex-col lg:h-auto lg:min-h-full">
@@ -520,6 +585,7 @@ export function PokeSadApp({
               regions={regions}
               onRegionsChange={setRegions}
               onShare={() => void shareAnalysis()}
+              onGoToBattle={() => handleStepChange("battle")}
               onApplyOpponent={(team) => {
                 setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }));
               }}
@@ -619,6 +685,10 @@ export function PokeSadApp({
           onAdvanceToDecision={(data) => {
             setBattleSetup(data);
             setActiveStep("decision");
+          }}
+          onGoToBattle={(team) => {
+            setBattleSetup((prev) => ({ ...prev, team }));
+            setActiveStep("battle");
           }}
           onSignOut={() => void authClient.signOut()}
           boxCount={visibleBoxIds.length}

@@ -1,8 +1,8 @@
 "use client";
 
-import { Users, Sparkles, Archive, SlidersHorizontal } from "lucide-react";
+import { Users, Sparkles, Swords, Archive, SlidersHorizontal } from "lucide-react";
 
-export type MobileTab = "team" | "analysis" | "box" | "settings";
+export type MobileTab = "team" | "analysis" | "battle" | "box" | "settings";
 
 export type MobileBottomNavProps = {
   currentTab: MobileTab;
@@ -26,9 +26,15 @@ export function MobileBottomNav({
     },
     {
       id: "analysis" as const,
-      label: "Analisar",
+      label: "Análise",
       icon: Sparkles,
       badge: undefined,
+    },
+    {
+      id: "battle" as const,
+      label: "PVP",
+      icon: Swords,
+      badge: "⚔️",
     },
     {
       id: "box" as const,
@@ -49,7 +55,7 @@ export function MobileBottomNav({
       aria-label="Navegação principal mobile"
       className="relative z-40 shrink-0 border-t-4 border-v3-ink bg-v3-night-2 pb-[max(6px,env(safe-area-inset-bottom))] pt-[6px] lg:hidden"
     >
-      <div className="grid grid-cols-4 gap-1 px-1.5">
+      <div className="grid grid-cols-5 gap-1 px-1">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = currentTab === tab.id;

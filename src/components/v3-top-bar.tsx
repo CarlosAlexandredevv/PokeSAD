@@ -6,10 +6,10 @@ import { playRetroSelectSound } from "@/features/audio/sound-effects";
 import { cn } from "@/lib/utils";
 
 export type V3TopBarProps = {
-  /** Exibe a marca POKESAD e o stepper 1 TIMES ▶ 2 DECISÃO (telas autenticadas). */
+  /** Exibe a marca POKESAD e o stepper 1 TIMES ▶ 2 DECISÃO ▶ 3 BATALHA PVP (telas autenticadas). */
   authenticated?: boolean;
-  activeStep?: "arena" | "decision";
-  onStepChange?: (step: "arena" | "decision") => void;
+  activeStep?: "arena" | "decision" | "battle";
+  onStepChange?: (step: "arena" | "decision" | "battle") => void;
   configSlot?: React.ReactNode;
   className?: string;
 };
@@ -96,6 +96,27 @@ export function V3TopBar({
             )}
           >
             2 DECISÃO
+          </button>
+
+          <span aria-hidden="true" className="text-[0.875rem] text-v3-gold">
+            ▶
+          </span>
+
+          <button
+            type="button"
+            onClick={() => {
+              playRetroSelectSound();
+              onStepChange?.("battle");
+            }}
+            aria-current={activeStep === "battle" ? "step" : undefined}
+            className={cn(
+              "v3-font-pixel cursor-pointer rounded-none border-2 border-v3-ink px-3 py-1.5 text-[0.875rem] font-bold tracking-[0.08em] uppercase whitespace-nowrap transition-colors",
+              activeStep === "battle"
+                ? "bg-v3-gold text-v3-ink"
+                : "border-v3-cream/40 bg-v3-night-2 text-v3-cream hover:border-v3-cream",
+            )}
+          >
+            3 BATALHA PVP
           </button>
         </nav>
       )}

@@ -51,6 +51,7 @@ type RecommendationViewProps = {
   onRegionsChange: (regions: RegionId[]) => void;
   onShare: () => void;
   onApplyOpponent: (team: Pokemon[]) => void;
+  onGoToBattle?: () => void;
 };
 
 type SnapshotState = {
@@ -141,6 +142,7 @@ export function RecommendationView({
   onRegionsChange,
   onShare,
   onApplyOpponent,
+  onGoToBattle,
 }: RecommendationViewProps) {
   const journey = useJourney();
   const allowIds = allowlistFor(journey);
@@ -344,6 +346,17 @@ export function RecommendationView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onGoToBattle && (
+            <Button
+              type="button"
+              v3Tone="night"
+              size="sm"
+              onClick={onGoToBattle}
+              className="border-2 border-v3-ink bg-v3-night text-v3-cream hover:bg-v3-night-2"
+            >
+              <span>⚔️ BATALHA PVP</span>
+            </Button>
+          )}
           <Button type="button" v3Tone="cream" size="sm" onClick={onShare}>
             COMPARTILHAR
           </Button>
