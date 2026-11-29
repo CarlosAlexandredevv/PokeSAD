@@ -121,7 +121,7 @@ export function TeamBuilderArena({
   const [opponentTeam, setOpponentTeam] = useState<Pokemon[]>(() => {
     if (restoreJourney && typeof window !== "undefined") {
       const saved = parseJourney(window.localStorage.getItem(JOURNEY_STORAGE_KEY));
-      const teamIds = teamIdsForBattle(saved.battleId);
+      const teamIds = teamIdsForBattle(saved.battleId, saved.starterId);
       if (teamIds) {
         const team = pokemonFromIds(teamIds);
         if (team.length > 0) return team;
@@ -135,7 +135,7 @@ export function TeamBuilderArena({
   const [mode, setMode] = useState<"complement" | "opponent">(() => {
     if (restoreJourney && typeof window !== "undefined") {
       const saved = parseJourney(window.localStorage.getItem(JOURNEY_STORAGE_KEY));
-      if (teamIdsForBattle(saved.battleId)) return "opponent";
+      if (teamIdsForBattle(saved.battleId, saved.starterId)) return "opponent";
     }
     return initialMode;
   });

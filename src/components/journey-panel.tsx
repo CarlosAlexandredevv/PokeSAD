@@ -9,10 +9,13 @@ import {
   JOURNEY_CHECKPOINTS,
   JOURNEY_GAMES,
   JOURNEY_NONE,
+  JOURNEY_STARTERS,
   clearBattle,
   selectBattle,
   selectCheckpoint,
   selectGame,
+  selectStarter,
+  teamIdsForBattle,
   type JourneySelection,
 } from "@/features/journey/journey";
 import { useJourney, writeJourney } from "@/features/journey/use-journey";
@@ -36,9 +39,11 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
   function chooseBattle(battleId: (typeof JOURNEY_BATTLES)[number]["id"]) {
     const battle = JOURNEY_BATTLES.find((item) => item.id === battleId);
     if (!battle || !selection.gameId) return;
+    const teamIds = teamIdsForBattle(battle.id, selection.starterId);
+    if (!teamIds) return;
     playRetroConfirmSound();
-    writeJourney(selectBattle(battle.id, selection.gameId));
-    onApplyBattle(pokemonFromIds(battle.teamIds));
+    writeJourney({ ...selectBattle(battle.id, selection.gameId), starterId: selection.starterId });
+    onApplyBattle(pokemonFromIds(teamIds));
   }
 
   return (
@@ -82,6 +87,21 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
 
       {selection.gameId ? (
         <>
+          <ChoiceRow label="Meu inicial">
+            {JOURNEY_STARTERS.map((starter) => (
+              <ChoiceButton
+                key={starter.id}
+                night={night}
+                pressed={selection.starterId === starter.id}
+                onClick={() => {
+                  if (selection.starterId === starter.id) return;
+                  choose(selectStarter(selection, starter.id));
+                }}
+              >
+                {starter.label}
+              </ChoiceButton>
+            ))}
+          </ChoiceRow>
           <ChoiceRow label="Onde eu estou">
             <ChoiceButton
               night={night}
@@ -117,7 +137,11 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
                   pressed={selection.battleId === battle.id}
                   onClick={() => chooseBattle(battle.id)}
                   sprite={battle.sprite}
-                  detail={battle.detail}
+                  detail={
+                    battle.id.startsWith("blue-") && !selection.starterId
+                      ? `${battle.detail} · escolha o inicial`
+                      : battle.detail
+                  }
                 >
                   {battle.label}
                 </ChoiceButton>

@@ -43,6 +43,7 @@ import {
   selectBattle,
   selectCheckpoint,
   selectGame,
+  selectStarter,
   serializeJourney,
   teamIdsForBattle,
 } from "./journey.ts";
@@ -65,6 +66,7 @@ test("Brock de FireRed e LeafGreen é Geodude e Onix, e liga o marco da floresta
     gameId: "firered",
     checkpointId: "viridian-forest",
     battleId: "brock",
+    starterId: null,
   });
   assert.deepEqual(allowlistFor(selectBattle("brock")), VIRIDIAN_FOREST_IDS);
   assert.deepEqual(allowlistFor(selectBattle("brock", "leafgreen")), VIRIDIAN_FOREST_IDS);
@@ -88,6 +90,7 @@ test("montar na mão tira a luta e preserva jogo e marco", () => {
     gameId: "firered",
     checkpointId: "viridian-forest",
     battleId: null,
+    starterId: null,
   });
 });
 
@@ -100,6 +103,22 @@ test("localStorage inválido volta para Nenhum e a escolha válida faz a volta",
   const chosen = selectCheckpoint(selectGame("firered"), "viridian-forest");
   assert.deepEqual(parseJourney(serializeJourney(chosen)), chosen);
   assert.equal(serializeJourney(JOURNEY_NONE), "off");
+});
+
+test("o inicial entra na escolha e uma gravação antiga segue sem ele", () => {
+  const withStarter = selectStarter(selectGame("firered"), "charmander");
+  assert.equal(withStarter.starterId, "charmander");
+  assert.equal(withStarter.checkpointId, null);
+  assert.deepEqual(parseJourney(serializeJourney(withStarter)), withStarter);
+  assert.equal(
+    parseJourney(
+      JSON.stringify({ gameId: "leafgreen", checkpointId: "league", battleId: "lance" }),
+    ).starterId,
+    null,
+  );
+  const kept = selectGame("leafgreen", withStarter);
+  assert.equal(kept.starterId, "charmander");
+  assert.equal(kept.gameId, "leafgreen");
 });
 
 test("escolha antiga de FireRed / LeafGreen volta como FireRed", () => {
@@ -115,6 +134,7 @@ test("escolha antiga de FireRed / LeafGreen volta como FireRed", () => {
       gameId: "firered",
       checkpointId: "viridian-forest",
       battleId: "brock",
+      starterId: null,
     },
   );
 });
@@ -125,6 +145,7 @@ test("Misty é Staryu e Starmie, liga Cerulean e conserva a versão", () => {
     gameId: "leafgreen",
     checkpointId: "cerulean",
     battleId: "misty",
+    starterId: null,
   });
   assert.deepEqual(teamIdsForBattle("misty"), MISTY_TEAM_IDS);
   assert.equal(teamIdsForBattle(null), null);
@@ -170,6 +191,7 @@ test("Lt. Surge é Voltorb, Pikachu e Raichu e liga Vermilion", () => {
     gameId: "leafgreen",
     checkpointId: "vermilion",
     battleId: "surge",
+    starterId: null,
   });
   assert.deepEqual(teamIdsForBattle("surge"), SURGE_TEAM_IDS);
 });
@@ -208,6 +230,7 @@ test("Erika é Victreebel, Tangela e Vileplume e liga Celadon", () => {
     gameId: "firered",
     checkpointId: "celadon",
     battleId: "erika",
+    starterId: null,
   });
   assert.deepEqual(teamIdsForBattle("erika"), ERIKA_TEAM_IDS);
 });
@@ -248,6 +271,7 @@ test("Koga repete Koffing e liga Fuchsia", () => {
     gameId: "leafgreen",
     checkpointId: "fuchsia",
     battleId: "koga",
+    starterId: null,
   });
   assert.deepEqual(teamIdsForBattle("koga"), KOGA_TEAM_IDS);
 });
@@ -280,6 +304,7 @@ test("Sabrina é Kadabra, Mr. Mime, Venomoth e Alakazam e liga Saffron", () => {
     gameId: "firered",
     checkpointId: "saffron",
     battleId: "sabrina",
+    starterId: null,
   });
   assert.deepEqual(teamIdsForBattle("sabrina"), SABRINA_TEAM_IDS);
 });
@@ -320,6 +345,7 @@ test("Blaine é Growlithe, Ponyta, Rapidash e Arcanine e liga Cinnabar", () => {
     gameId: "leafgreen",
     checkpointId: "cinnabar",
     battleId: "blaine",
+    starterId: null,
   });
   assert.deepEqual(teamIdsForBattle("blaine"), BLAINE_TEAM_IDS);
 });
@@ -356,6 +382,7 @@ test("Giovanni repete Rhyhorn e liga o ginásio de Viridian", () => {
     gameId: "firered",
     checkpointId: "viridian-gym",
     battleId: "giovanni",
+    starterId: null,
   });
   assert.deepEqual(teamIdsForBattle("giovanni"), GIOVANNI_TEAM_IDS);
 });
@@ -394,6 +421,7 @@ test("Lorelei é Dewgong, Cloyster, Slowbro, Jynx e Lapras e liga a Liga", () =>
     gameId: "leafgreen",
     checkpointId: "league",
     battleId: "lorelei",
+    starterId: null,
   });
   assert.deepEqual(teamIdsForBattle("lorelei"), LORELEI_TEAM_IDS);
   assert.deepEqual(
@@ -408,6 +436,7 @@ test("Bruno repete Onix e liga a Liga", () => {
     gameId: "firered",
     checkpointId: "league",
     battleId: "bruno",
+    starterId: null,
   });
   assert.deepEqual(teamIdsForBattle("bruno"), BRUNO_TEAM_IDS);
 });
@@ -418,6 +447,7 @@ test("Agatha repete Gengar e liga a Liga", () => {
     gameId: "leafgreen",
     checkpointId: "league",
     battleId: "agatha",
+    starterId: null,
   });
   assert.deepEqual(teamIdsForBattle("agatha"), AGATHA_TEAM_IDS);
 });
@@ -428,6 +458,7 @@ test("Lance é Gyarados, dois Dragonair, Aerodactyl e Dragonite e liga a Liga", 
     gameId: "firered",
     checkpointId: "league",
     battleId: "lance",
+    starterId: null,
   });
   assert.deepEqual(teamIdsForBattle("lance"), LANCE_TEAM_IDS);
 });
@@ -475,6 +506,71 @@ test("o interior do Mt. Ember abre o Slugma e deixa o Moltres e as ilhas seguint
   assert.deepEqual(parseJourney(serializeJourney(firered)), firered);
 });
 
+test("o Blue no laboratório depende do inicial e não libera espécie", () => {
+  assert.deepEqual(teamIdsForBattle("blue-lab", "bulbasaur"), [4]);
+  assert.deepEqual(teamIdsForBattle("blue-lab", "charmander"), [7]);
+  assert.deepEqual(teamIdsForBattle("blue-lab", "squirtle"), [1]);
+  assert.equal(teamIdsForBattle("blue-lab", null), null);
+  assert.deepEqual(allowlistFor(selectBattle("blue-lab", "firered")), []);
+  assert.deepEqual(allowlistFor(selectBattle("blue-lab", "leafgreen")), []);
+});
+
+test("o Blue na primeira Rota 22 liga a floresta", () => {
+  assert.deepEqual(teamIdsForBattle("blue-route-22", "bulbasaur"), [16, 4]);
+  assert.deepEqual(teamIdsForBattle("blue-route-22", "charmander"), [16, 7]);
+  assert.deepEqual(teamIdsForBattle("blue-route-22", "squirtle"), [16, 1]);
+  assert.equal(selectBattle("blue-route-22").checkpointId, "viridian-forest");
+});
+
+test("o Blue em Cerulean depende do inicial e liga o marco de Cerulean", () => {
+  assert.deepEqual(teamIdsForBattle("blue-cerulean", "bulbasaur"), [17, 63, 19, 4]);
+  assert.deepEqual(teamIdsForBattle("blue-cerulean", "charmander"), [17, 63, 19, 7]);
+  assert.deepEqual(teamIdsForBattle("blue-cerulean", "squirtle"), [17, 63, 19, 1]);
+  assert.equal(teamIdsForBattle("blue-cerulean", null), null);
+  assert.deepEqual(selectBattle("blue-cerulean", "firered"), {
+    gameId: "firered",
+    checkpointId: "cerulean",
+    battleId: "blue-cerulean",
+    starterId: null,
+  });
+});
+
+test("o Blue no navio liga Vermilion", () => {
+  assert.deepEqual(teamIdsForBattle("blue-anne", "bulbasaur"), [17, 20, 64, 5]);
+  assert.deepEqual(teamIdsForBattle("blue-anne", "charmander"), [17, 20, 64, 8]);
+  assert.deepEqual(teamIdsForBattle("blue-anne", "squirtle"), [17, 20, 64, 2]);
+  assert.equal(selectBattle("blue-anne", "leafgreen").checkpointId, "vermilion");
+});
+
+test("o Blue na torre liga Fuchsia", () => {
+  assert.deepEqual(teamIdsForBattle("blue-tower", "bulbasaur"), [17, 102, 130, 64, 5]);
+  assert.deepEqual(teamIdsForBattle("blue-tower", "charmander"), [17, 58, 102, 64, 8]);
+  assert.deepEqual(teamIdsForBattle("blue-tower", "squirtle"), [17, 130, 58, 64, 2]);
+  assert.equal(selectBattle("blue-tower").checkpointId, "fuchsia");
+});
+
+test("o Blue na Silph Co. liga Saffron", () => {
+  assert.deepEqual(teamIdsForBattle("blue-silph", "bulbasaur"), [18, 102, 130, 65, 6]);
+  assert.deepEqual(teamIdsForBattle("blue-silph", "charmander"), [18, 58, 102, 65, 9]);
+  assert.deepEqual(teamIdsForBattle("blue-silph", "squirtle"), [18, 130, 58, 65, 3]);
+  assert.equal(selectBattle("blue-silph").checkpointId, "saffron");
+});
+
+test("o Blue na segunda Rota 22 liga a Liga", () => {
+  assert.deepEqual(teamIdsForBattle("blue-route-22-league", "bulbasaur"), [18, 111, 102, 130, 65, 6]);
+  assert.deepEqual(teamIdsForBattle("blue-route-22-league", "charmander"), [18, 111, 58, 102, 65, 9]);
+  assert.deepEqual(teamIdsForBattle("blue-route-22-league", "squirtle"), [18, 111, 130, 58, 65, 3]);
+  assert.equal(selectBattle("blue-route-22-league").checkpointId, "league");
+});
+
+test("a primeira final do Blue liga a Liga", () => {
+  assert.deepEqual(teamIdsForBattle("blue-champion", "bulbasaur"), [18, 65, 112, 103, 130, 6]);
+  assert.deepEqual(teamIdsForBattle("blue-champion", "charmander"), [18, 65, 112, 59, 103, 9]);
+  assert.deepEqual(teamIdsForBattle("blue-champion", "squirtle"), [18, 65, 112, 130, 59, 3]);
+  assert.equal(teamIdsForBattle("blue-champion", null), null);
+  assert.equal(selectBattle("blue-champion", "leafgreen").checkpointId, "league");
+});
+
 test("cada luta mostra a foto do líder", () => {
   assert.deepEqual(
     JOURNEY_BATTLES.map((battle) => [battle.id, battle.sprite]),
@@ -491,6 +587,14 @@ test("cada luta mostra a foto do líder", () => {
       ["bruno", "/journey/bruno.png"],
       ["agatha", "/journey/agatha.png"],
       ["lance", "/journey/lance.png"],
+      ["blue-lab", "/journey/blue.png"],
+      ["blue-route-22", "/journey/blue.png"],
+      ["blue-cerulean", "/journey/blue.png"],
+      ["blue-anne", "/journey/blue.png"],
+      ["blue-tower", "/journey/blue.png"],
+      ["blue-silph", "/journey/blue.png"],
+      ["blue-route-22-league", "/journey/blue.png"],
+      ["blue-champion", "/journey/blue.png"],
     ],
   );
   for (const battle of JOURNEY_BATTLES) {
