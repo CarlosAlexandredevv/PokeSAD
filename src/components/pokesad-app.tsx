@@ -17,7 +17,7 @@ import { ArenaSkeleton } from "@/components/loading-skeletons";
 import { authClient } from "@/lib/auth-client";
 import { getTrainer, type TrainerId } from "@/features/trainers/trainers";
 import { type Pokemon, getPokemonById } from "@/features/pokemon/pool";
-import { BROCK_TEAM_IDS, JOURNEY_STORAGE_KEY, parseJourney } from "@/features/journey/journey";
+import { JOURNEY_STORAGE_KEY, parseJourney, teamIdsForBattle } from "@/features/journey/journey";
 import type { RegionId } from "@/features/pokemon/generations";
 import { parseShare, serializeShare, type ShareSliders } from "@/features/share/link";
 import { playRetroHopSound } from "@/features/audio/sound-effects";
@@ -188,10 +188,14 @@ export function PokeSadApp({
   useEffect(() => {
     if (shared.present) return;
     const saved = parseJourney(window.localStorage.getItem(JOURNEY_STORAGE_KEY));
-    if (saved.battleId !== "brock") return;
-    const team = pokemonFromIds(BROCK_TEAM_IDS);
+    const teamIds = teamIdsForBattle(saved.battleId);
+    if (!teamIds) return;
+    const team = pokemonFromIds(teamIds);
     if (team.length === 0) return;
-    setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }));
+    // Depois da hidratação: o time da luta só existe no localStorage.
+    queueMicrotask(() => {
+      setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }));
+    });
   }, [shared.present]);
 
   useEffect(() => {

@@ -23,7 +23,7 @@ import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { CommandMenu } from "@/components/ui/8bit/command-menu";
 import { Button } from "@/components/ui/8bit/button";
 import { type Pokemon, getPokemonById, POKEMON_POOL } from "@/features/pokemon/pool";
-import { BROCK_TEAM_IDS, JOURNEY_STORAGE_KEY, parseJourney } from "@/features/journey/journey";
+import { JOURNEY_STORAGE_KEY, parseJourney, teamIdsForBattle } from "@/features/journey/journey";
 import {
   drawableCount,
   openRandomSlots,
@@ -121,8 +121,9 @@ export function TeamBuilderArena({
   const [opponentTeam, setOpponentTeam] = useState<Pokemon[]>(() => {
     if (restoreJourney && typeof window !== "undefined") {
       const saved = parseJourney(window.localStorage.getItem(JOURNEY_STORAGE_KEY));
-      if (saved.battleId === "brock") {
-        const team = pokemonFromIds(BROCK_TEAM_IDS);
+      const teamIds = teamIdsForBattle(saved.battleId);
+      if (teamIds) {
+        const team = pokemonFromIds(teamIds);
         if (team.length > 0) return team;
       }
     }
@@ -134,7 +135,7 @@ export function TeamBuilderArena({
   const [mode, setMode] = useState<"complement" | "opponent">(() => {
     if (restoreJourney && typeof window !== "undefined") {
       const saved = parseJourney(window.localStorage.getItem(JOURNEY_STORAGE_KEY));
-      if (saved.battleId === "brock") return "opponent";
+      if (teamIdsForBattle(saved.battleId)) return "opponent";
     }
     return initialMode;
   });

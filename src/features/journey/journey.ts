@@ -3,9 +3,9 @@ export const JOURNEY_STORAGE_KEY = "pokesad-journey";
 export const JOURNEY_EMPTY_MESSAGE =
   "Nenhum Pokémon disponível nesse ponto da jornada entra nesse ranking.";
 
-export type JourneyGameId = "firered-leafgreen";
-export type JourneyCheckpointId = "viridian-forest";
-export type JourneyBattleId = "brock";
+export type JourneyGameId = "firered" | "leafgreen";
+export type JourneyCheckpointId = "viridian-forest" | "cerulean";
+export type JourneyBattleId = "brock" | "misty";
 
 export type JourneySelection = {
   gameId: JourneyGameId | null;
@@ -24,52 +24,108 @@ export const VIRIDIAN_FOREST_IDS: readonly number[] = [
   10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 25, 56, 57,
 ];
 
+/**
+ * Grama da Rota 3, do Monte Moon, da Rota 4 e das Rotas 24 e 25,
+ * mais evolução por nível e por Pedra da Lua, e o Magikarp comprado.
+ * Sem Gyarados, troca, Pedra da Folha, Pedra do Sol, amizade, pesca ou surfe.
+ */
+const CERULEAN_SHARED_IDS: readonly number[] = [
+  29, 30, 31, 32, 33, 34, 35, 36, 39, 40, 41, 42, 46, 47, 63, 64, 74, 75, 129,
+];
+
+function sortedUnique(ids: readonly number[]): readonly number[] {
+  return [...new Set(ids)].sort((a, b) => a - b);
+}
+
+/** FireRed: Ekans, Arbok, Oddish e Gloom. */
+export const CERULEAN_FIRERED_IDS: readonly number[] = sortedUnique([
+  ...VIRIDIAN_FOREST_IDS,
+  ...CERULEAN_SHARED_IDS,
+  23, 24, 43, 44,
+]);
+
+/** LeafGreen: Sandshrew, Sandslash, Bellsprout e Weepinbell. */
+export const CERULEAN_LEAFGREEN_IDS: readonly number[] = sortedUnique([
+  ...VIRIDIAN_FOREST_IDS,
+  ...CERULEAN_SHARED_IDS,
+  27, 28, 69, 70,
+]);
+
 /** Primeira luta do ginásio de Pewter em FireRed e LeafGreen. */
 export const BROCK_TEAM_IDS: readonly number[] = [74, 95];
 
+/** Primeira luta do ginásio de Cerulean em FireRed e LeafGreen. */
+export const MISTY_TEAM_IDS: readonly number[] = [120, 121];
+
 export const JOURNEY_GAMES: readonly { id: JourneyGameId; label: string }[] = [
-  { id: "firered-leafgreen", label: "FireRed / LeafGreen" },
+  { id: "firered", label: "FireRed" },
+  { id: "leafgreen", label: "LeafGreen" },
 ];
 
 export const JOURNEY_CHECKPOINTS: readonly {
   id: JourneyCheckpointId;
-  gameId: JourneyGameId;
   label: string;
-  speciesIds: readonly number[];
+  speciesByGame: Record<JourneyGameId, readonly number[]>;
 }[] = [
   {
     id: "viridian-forest",
-    gameId: "firered-leafgreen",
     label: "Até a Floresta de Viridian",
-    speciesIds: VIRIDIAN_FOREST_IDS,
+    speciesByGame: {
+      firered: VIRIDIAN_FOREST_IDS,
+      leafgreen: VIRIDIAN_FOREST_IDS,
+    },
+  },
+  {
+    id: "cerulean",
+    label: "Até Cerulean",
+    speciesByGame: {
+      firered: CERULEAN_FIRERED_IDS,
+      leafgreen: CERULEAN_LEAFGREEN_IDS,
+    },
   },
 ];
 
 export const JOURNEY_BATTLES: readonly {
   id: JourneyBattleId;
-  gameId: JourneyGameId;
   label: string;
   detail: string;
   teamIds: readonly number[];
   checkpointId: JourneyCheckpointId;
+  sprite: string;
 }[] = [
   {
     id: "brock",
-    gameId: "firered-leafgreen",
     label: "Brock",
     detail: "Ginásio de Pewter",
     teamIds: BROCK_TEAM_IDS,
     checkpointId: "viridian-forest",
+    sprite: "/journey/brock.png",
+  },
+  {
+    id: "misty",
+    label: "Misty",
+    detail: "Ginásio de Cerulean",
+    teamIds: MISTY_TEAM_IDS,
+    checkpointId: "cerulean",
+    sprite: "/journey/misty.png",
   },
 ];
 
+const GAMES = new Set<JourneyGameId>(JOURNEY_GAMES.map((game) => game.id));
+
 export function allowlistFor(selection: JourneySelection): readonly number[] | null {
-  if (!selection.checkpointId) return null;
+  if (!selection.gameId || !selection.checkpointId) return null;
   const checkpoint = JOURNEY_CHECKPOINTS.find((item) => item.id === selection.checkpointId);
-  return checkpoint?.speciesIds ?? null;
+  return checkpoint?.speciesByGame[selection.gameId] ?? null;
 }
 
-export function selectGame(gameId: JourneyGameId): JourneySelection {
+export function selectGame(
+  gameId: JourneyGameId,
+  current: JourneySelection = JOURNEY_NONE,
+): JourneySelection {
+  if (current.gameId && GAMES.has(current.gameId) && GAMES.has(gameId)) {
+    return { ...current, gameId };
+  }
   return { gameId, checkpointId: null, battleId: null };
 }
 
@@ -77,21 +133,21 @@ export function selectCheckpoint(
   current: JourneySelection,
   checkpointId: JourneyCheckpointId | null,
 ): JourneySelection {
-  const checkpoint = checkpointId
-    ? JOURNEY_CHECKPOINTS.find((item) => item.id === checkpointId)
-    : undefined;
   return {
-    gameId: checkpoint?.gameId ?? current.gameId,
+    gameId: current.gameId,
     checkpointId,
     battleId: current.battleId,
   };
 }
 
-export function selectBattle(battleId: JourneyBattleId): JourneySelection {
+export function selectBattle(
+  battleId: JourneyBattleId,
+  gameId: JourneyGameId | null = "firered",
+): JourneySelection {
   const battle = JOURNEY_BATTLES.find((item) => item.id === battleId);
-  if (!battle) return JOURNEY_NONE;
+  if (!battle || !gameId) return JOURNEY_NONE;
   return {
-    gameId: battle.gameId,
+    gameId,
     checkpointId: battle.checkpointId,
     battleId: battle.id,
   };
@@ -101,15 +157,38 @@ export function clearBattle(current: JourneySelection): JourneySelection {
   return { ...current, battleId: null };
 }
 
+export function teamIdsForBattle(battleId: JourneyBattleId | null): readonly number[] | null {
+  if (!battleId) return null;
+  return JOURNEY_BATTLES.find((item) => item.id === battleId)?.teamIds ?? null;
+}
+
+function parseGame(value: unknown): JourneyGameId | null {
+  if (value === "firered" || value === "leafgreen") return value;
+  if (value === "firered-leafgreen") return "firered";
+  return null;
+}
+
+function parseCheckpoint(value: unknown): JourneyCheckpointId | null {
+  if (value === "viridian-forest" || value === "cerulean") return value;
+  return null;
+}
+
+function parseBattle(value: unknown): JourneyBattleId | null {
+  if (value === "brock" || value === "misty") return value;
+  return null;
+}
+
 export function parseJourney(raw: string | null): JourneySelection {
   if (!raw || raw === "off") return JOURNEY_NONE;
   try {
     const data = JSON.parse(raw) as Partial<JourneySelection>;
-    const gameId = data.gameId === "firered-leafgreen" ? data.gameId : null;
+    const gameId = parseGame(data.gameId);
     if (!gameId) return JOURNEY_NONE;
-    const checkpointId = data.checkpointId === "viridian-forest" ? data.checkpointId : null;
-    const battleId = data.battleId === "brock" ? data.battleId : null;
-    return { gameId, checkpointId, battleId };
+    return {
+      gameId,
+      checkpointId: parseCheckpoint(data.checkpointId),
+      battleId: parseBattle(data.battleId),
+    };
   } catch {
     return JOURNEY_NONE;
   }
