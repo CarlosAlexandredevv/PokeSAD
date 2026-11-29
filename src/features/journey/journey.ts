@@ -4,8 +4,14 @@ export const JOURNEY_EMPTY_MESSAGE =
   "Nenhum Pokémon disponível nesse ponto da jornada entra nesse ranking.";
 
 export type JourneyGameId = "firered" | "leafgreen";
-export type JourneyCheckpointId = "viridian-forest" | "cerulean" | "vermilion" | "celadon" | "fuchsia";
-export type JourneyBattleId = "brock" | "misty" | "surge" | "erika" | "koga";
+export type JourneyCheckpointId =
+  | "viridian-forest"
+  | "cerulean"
+  | "vermilion"
+  | "celadon"
+  | "fuchsia"
+  | "saffron";
+export type JourneyBattleId = "brock" | "misty" | "surge" | "erika" | "koga" | "sabrina";
 
 export type JourneySelection = {
   gameId: JourneyGameId | null;
@@ -109,6 +115,28 @@ export const FUCHSIA_LEAFGREEN_IDS: readonly number[] = sortedUnique([
   ...FUCHSIA_SHARED_IDS,
 ]);
 
+/**
+ * Depois da Insígnia da Alma o Surfe abre nas águas já visitadas.
+ * A Silph Co. precisa ser liberada antes do ginásio e entrega o Lapras.
+ * O Mr. Mime é a troca da Rota 2 por um Abra.
+ * Sem Ilhas Espuma do Mar, Dojo, pesca ou evolução por troca.
+ */
+const SAFFRON_SHARED_IDS: readonly number[] = [72, 73, 109, 110, 122, 131];
+
+/** FireRed: Psyduck e Golduck. */
+export const SAFFRON_FIRERED_IDS: readonly number[] = sortedUnique([
+  ...FUCHSIA_FIRERED_IDS,
+  ...SAFFRON_SHARED_IDS,
+  54, 55,
+]);
+
+/** LeafGreen: Slowpoke e Slowbro. */
+export const SAFFRON_LEAFGREEN_IDS: readonly number[] = sortedUnique([
+  ...FUCHSIA_LEAFGREEN_IDS,
+  ...SAFFRON_SHARED_IDS,
+  79, 80,
+]);
+
 /** Primeira luta do ginásio de Pewter em FireRed e LeafGreen. */
 export const BROCK_TEAM_IDS: readonly number[] = [74, 95];
 
@@ -123,6 +151,9 @@ export const ERIKA_TEAM_IDS: readonly number[] = [71, 114, 45];
 
 /** Primeira luta do ginásio de Fuchsia em FireRed e LeafGreen. Koffing entra duas vezes. */
 export const KOGA_TEAM_IDS: readonly number[] = [109, 89, 109, 110];
+
+/** Primeira luta do ginásio de Saffron em FireRed e LeafGreen. */
+export const SABRINA_TEAM_IDS: readonly number[] = [64, 122, 49, 65];
 
 export const JOURNEY_GAMES: readonly { id: JourneyGameId; label: string }[] = [
   { id: "firered", label: "FireRed" },
@@ -174,6 +205,14 @@ export const JOURNEY_CHECKPOINTS: readonly {
       leafgreen: FUCHSIA_LEAFGREEN_IDS,
     },
   },
+  {
+    id: "saffron",
+    label: "Até Saffron",
+    speciesByGame: {
+      firered: SAFFRON_FIRERED_IDS,
+      leafgreen: SAFFRON_LEAFGREEN_IDS,
+    },
+  },
 ];
 
 export const JOURNEY_BATTLES: readonly {
@@ -223,6 +262,14 @@ export const JOURNEY_BATTLES: readonly {
     teamIds: KOGA_TEAM_IDS,
     checkpointId: "fuchsia",
     sprite: "/journey/koga.png",
+  },
+  {
+    id: "sabrina",
+    label: "Sabrina",
+    detail: "Ginásio de Saffron",
+    teamIds: SABRINA_TEAM_IDS,
+    checkpointId: "saffron",
+    sprite: "/journey/sabrina.png",
   },
 ];
 
@@ -289,7 +336,8 @@ function parseCheckpoint(value: unknown): JourneyCheckpointId | null {
     value === "cerulean" ||
     value === "vermilion" ||
     value === "celadon" ||
-    value === "fuchsia"
+    value === "fuchsia" ||
+    value === "saffron"
   ) {
     return value;
   }
@@ -297,7 +345,14 @@ function parseCheckpoint(value: unknown): JourneyCheckpointId | null {
 }
 
 function parseBattle(value: unknown): JourneyBattleId | null {
-  if (value === "brock" || value === "misty" || value === "surge" || value === "erika" || value === "koga") {
+  if (
+    value === "brock" ||
+    value === "misty" ||
+    value === "surge" ||
+    value === "erika" ||
+    value === "koga" ||
+    value === "sabrina"
+  ) {
     return value;
   }
   return null;

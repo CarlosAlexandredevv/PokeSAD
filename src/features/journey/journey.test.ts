@@ -15,6 +15,9 @@ import {
   FUCHSIA_LEAFGREEN_IDS,
   KOGA_TEAM_IDS,
   MISTY_TEAM_IDS,
+  SABRINA_TEAM_IDS,
+  SAFFRON_FIRERED_IDS,
+  SAFFRON_LEAFGREEN_IDS,
   SURGE_TEAM_IDS,
   VERMILION_FIRERED_IDS,
   VERMILION_LEAFGREEN_IDS,
@@ -257,6 +260,46 @@ test("Fuchsia abre a torre e o Snorlax e deixa o Safari e o Koffing de fora", ()
   assert.deepEqual(allowlistFor(selectBattle("koga", "leafgreen")), FUCHSIA_LEAFGREEN_IDS);
 });
 
+test("Sabrina é Kadabra, Mr. Mime, Venomoth e Alakazam e liga Saffron", () => {
+  assert.deepEqual([...SABRINA_TEAM_IDS], [64, 122, 49, 65]);
+  assert.deepEqual(selectBattle("sabrina", "firered"), {
+    gameId: "firered",
+    checkpointId: "saffron",
+    battleId: "sabrina",
+  });
+  assert.deepEqual(teamIdsForBattle("sabrina"), SABRINA_TEAM_IDS);
+});
+
+const SAFFRON_IN = [72, 73, 109, 110, 122, 131];
+const SAFFRON_OUT = [65, 86, 87, 88, 89, 106, 107, 130];
+
+test("Saffron abre o Surfe e o Lapras e deixa o Alakazam de fora", () => {
+  for (const id of FUCHSIA_FIRERED_IDS) {
+    assert.equal(SAFFRON_FIRERED_IDS.includes(id), true, `id ${id} continua no FireRed`);
+  }
+  for (const id of FUCHSIA_LEAFGREEN_IDS) {
+    assert.equal(SAFFRON_LEAFGREEN_IDS.includes(id), true, `id ${id} continua no LeafGreen`);
+  }
+  for (const id of SAFFRON_IN) {
+    assert.equal(SAFFRON_FIRERED_IDS.includes(id), true, `id ${id} entra no FireRed`);
+    assert.equal(SAFFRON_LEAFGREEN_IDS.includes(id), true, `id ${id} entra no LeafGreen`);
+  }
+  for (const id of [54, 55]) {
+    assert.equal(SAFFRON_FIRERED_IDS.includes(id), true, `id ${id} entra no FireRed`);
+    assert.equal(SAFFRON_LEAFGREEN_IDS.includes(id), false, `id ${id} não entra no LeafGreen`);
+  }
+  for (const id of [79, 80]) {
+    assert.equal(SAFFRON_LEAFGREEN_IDS.includes(id), true, `id ${id} entra no LeafGreen`);
+    assert.equal(SAFFRON_FIRERED_IDS.includes(id), false, `id ${id} não entra no FireRed`);
+  }
+  for (const id of SAFFRON_OUT) {
+    assert.equal(SAFFRON_FIRERED_IDS.includes(id), false, `id ${id} fora do FireRed`);
+    assert.equal(SAFFRON_LEAFGREEN_IDS.includes(id), false, `id ${id} fora do LeafGreen`);
+  }
+  assert.deepEqual(allowlistFor(selectBattle("sabrina", "firered")), SAFFRON_FIRERED_IDS);
+  assert.deepEqual(allowlistFor(selectBattle("sabrina", "leafgreen")), SAFFRON_LEAFGREEN_IDS);
+});
+
 test("cada luta mostra a foto do líder", () => {
   assert.deepEqual(
     JOURNEY_BATTLES.map((battle) => [battle.id, battle.sprite]),
@@ -266,6 +309,7 @@ test("cada luta mostra a foto do líder", () => {
       ["surge", "/journey/surge.png"],
       ["erika", "/journey/erika.png"],
       ["koga", "/journey/koga.png"],
+      ["sabrina", "/journey/sabrina.png"],
     ],
   );
   for (const battle of JOURNEY_BATTLES) {
