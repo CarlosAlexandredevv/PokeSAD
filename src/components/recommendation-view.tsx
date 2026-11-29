@@ -535,7 +535,7 @@ export function RecommendationView({
             </div>
           </section>
 
-          <JourneyPanel tone="night" onApplyBattle={onApplyOpponent} />
+          <JourneyPanel tone="night" mode={mode} onApplyBattle={onApplyOpponent} />
         </aside>
 
         {/* Área Principal Direita */}

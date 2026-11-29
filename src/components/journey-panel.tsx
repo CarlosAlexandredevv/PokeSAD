@@ -20,10 +20,11 @@ import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/so
 
 type JourneyPanelProps = {
   tone: "cream" | "night";
+  mode: "complement" | "opponent";
   onApplyBattle: (team: Pokemon[]) => void;
 };
 
-export function JourneyPanel({ tone, onApplyBattle }: JourneyPanelProps) {
+export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
   const selection = useJourney();
   const night = tone === "night";
   const brock = JOURNEY_BATTLES[0];
@@ -97,18 +98,20 @@ export function JourneyPanel({ tone, onApplyBattle }: JourneyPanelProps) {
               {forest.label}
             </ChoiceButton>
           </ChoiceRow>
-          <ChoiceRow label="Contra quem">
-            <ChoiceButton
-              night={night}
-              pressed={selection.battleId === null}
-              onClick={() => choose(clearBattle(selection))}
-            >
-              Montar na mão
-            </ChoiceButton>
-            <ChoiceButton night={night} pressed={selection.battleId === brock.id} onClick={chooseBrock}>
-              {brock.label} · {brock.detail}
-            </ChoiceButton>
-          </ChoiceRow>
+          {mode === "opponent" ? (
+            <ChoiceRow label="Contra quem">
+              <ChoiceButton
+                night={night}
+                pressed={selection.battleId === null}
+                onClick={() => choose(clearBattle(selection))}
+              >
+                Montar na mão
+              </ChoiceButton>
+              <ChoiceButton night={night} pressed={selection.battleId === brock.id} onClick={chooseBrock}>
+                {brock.label} · {brock.detail}
+              </ChoiceButton>
+            </ChoiceRow>
+          ) : null}
         </>
       ) : null}
     </section>
