@@ -9,6 +9,8 @@ import type { TrainerDefinition } from "@/features/trainers/trainers";
 import { useTeamLibrary } from "@/features/teams/use-team-library";
 import { ArenaDialogs } from "@/components/arena-dialogs";
 import { useToast } from "@/components/ui/retro-toast";
+import { BattleLobby } from "@/components/battle/battle-lobby";
+import { BattleArena } from "@/components/battle/battle-arena";
 
 import { MobileBottomNav, type MobileTab } from "./mobile-bottom-nav";
 import { MobileGuidedBuilder } from "./mobile-guided-builder";
@@ -72,6 +74,7 @@ export function MobilePokeSadApp({
     activeStep === "decision" ? "analysis" : "team",
   );
   const [prevActiveStep, setPrevActiveStep] = useState(activeStep);
+  const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
 
   if (prevActiveStep !== activeStep) {
     setPrevActiveStep(activeStep);
@@ -271,6 +274,24 @@ export function MobilePokeSadApp({
               setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }))
             }
           />
+        )}
+
+        {currentTab === "battle" && (
+          <div className="flex-1 overflow-y-auto">
+            {activeMatchId ? (
+              <BattleArena
+                matchId={activeMatchId}
+                onExit={() => setActiveMatchId(null)}
+              />
+            ) : (
+              <BattleLobby
+                myTeam={battleSetup.team}
+                myTrainerId={trainer?.id || "red-gen3"}
+                onStartMatch={(matchId) => setActiveMatchId(matchId)}
+                onBackToArena={() => setCurrentTab("team")}
+              />
+            )}
+          </div>
         )}
 
         {currentTab === "box" && (

@@ -22,6 +22,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   teams         Team[]
+  battleLobby   BattleLobby?
 
   @@unique([email])
   @@map("user")
@@ -87,3 +88,60 @@ model Team {
   @@index([userId])
   @@map("team")
 }
+
+model BattleLobby {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trainerId  String
+  trainerName String
+  pokemonIds Int[]
+  status     String   @default("idle")
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, lastSeenAt])
+  @@map("battle_lobby")
+}
+
+model BattleMatch {
+  id              String   @id @default(cuid())
+  status          String   @default("waiting")
+  hostUserId      String
+  guestUserId     String?
+  hostTrainerId   String
+  guestTrainerId  String?
+  hostTrainerName String
+  guestTrainerName String?
+  hostPokemonIds  Int[]
+  guestPokemonIds Int[]
+  winnerUserId    String?
+  stateJson       String
+  hostActionJson  String?
+  guestActionJson String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([hostUserId])
+  @@index([guestUserId])
+  @@index([status])
+  @@map("battle_match")
+}
+
+model BattleChallenge {
+  id              String   @id @default(cuid())
+  fromUserId      String
+  toUserId        String
+  fromTrainerId   String
+  fromTrainerName String
+  fromPokemonIds  Int[]
+  matchId         String?
+  status          String   @default("pending")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([toUserId, status])
+  @@map("battle_challenge")
+}
+

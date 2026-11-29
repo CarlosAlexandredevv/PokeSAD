@@ -92,6 +92,7 @@ type TeamBuilderArenaProps = {
   onOpenTrainerPicker?: () => void;
   onApplyOpponent?: (team: Pokemon[]) => void;
   restoreJourney?: boolean;
+  onGoToBattle?: (team: Pokemon[]) => void;
 };
 
 export function TeamBuilderArena({
@@ -112,6 +113,7 @@ export function TeamBuilderArena({
   onOpenTrainerPicker,
   onApplyOpponent,
   restoreJourney = true,
+  onGoToBattle,
 }: TeamBuilderArenaProps) {
   const [allyTeam, setAllyTeam] = useState<Pokemon[]>(() => {
     if (initialAllyTeam && initialAllyTeam.length > 0) return initialAllyTeam;
@@ -551,17 +553,36 @@ export function TeamBuilderArena({
               {summaryText}
             </div>
 
-            <Button
-              type="button"
-              v3Tone="gold"
-              size="lg"
-              disabled={!canAdvance}
-              onClick={handleAdvance}
-              className="px-6 py-3"
-            >
-              <span>AVANÇAR PARA A DECISÃO</span>
-              <span aria-hidden="true">▶</span>
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {onGoToBattle && (
+                <Button
+                  type="button"
+                  v3Tone="night"
+                  size="lg"
+                  disabled={allyTeam.length === 0}
+                  onClick={() => {
+                    playRetroConfirmSound();
+                    onGoToBattle(allyTeam);
+                  }}
+                  className="px-5 py-3 border-2 border-v3-ink bg-v3-night text-v3-cream hover:bg-v3-night-2"
+                >
+                  <span>⚔️ BATALHA PVP</span>
+                  <span aria-hidden="true">▶</span>
+                </Button>
+              )}
+
+              <Button
+                type="button"
+                v3Tone="gold"
+                size="lg"
+                disabled={!canAdvance}
+                onClick={handleAdvance}
+                className="px-6 py-3"
+              >
+                <span>AVANÇAR PARA A DECISÃO</span>
+                <span aria-hidden="true">▶</span>
+              </Button>
+            </div>
           </div>
         </div>
         </div>
