@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import { pokemonFromIds } from "@/features/teams/use-team-library";
 import type { Pokemon } from "@/features/pokemon/pool";
@@ -175,10 +175,11 @@ function BlueCarousel({
 }) {
   const selected = BLUE_FIGHTS.findIndex((battle) => battle.id === selection.battleId);
   const [index, setIndex] = useState(selected >= 0 ? selected : 0);
-
-  useEffect(() => {
+  const [trackedBattle, setTrackedBattle] = useState(selection.battleId);
+  if (trackedBattle !== selection.battleId) {
+    setTrackedBattle(selection.battleId);
     if (selected >= 0) setIndex(selected);
-  }, [selected]);
+  }
 
   const fight = BLUE_FIGHTS[index];
   if (!fight) return null;
