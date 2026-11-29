@@ -575,7 +575,7 @@ export const JOURNEY_BATTLES: readonly {
   {
     id: "blue-route-22-league",
     label: "Blue",
-    detail: "Rota 22",
+    detail: "Rota 22 · Liga",
     teamIds: [],
     checkpointId: "league",
     sprite: "/journey/blue.png",
