@@ -13,7 +13,8 @@ export type JourneyCheckpointId =
   | "saffron"
   | "cinnabar"
   | "viridian-gym"
-  | "league";
+  | "league"
+  | "mt-ember";
 export type JourneyBattleId =
   | "brock"
   | "misty"
@@ -200,6 +201,22 @@ export const LEAGUE_FIRERED_IDS: readonly number[] = VIRIDIAN_GYM_FIRERED_IDS;
 
 export const LEAGUE_LEAFGREEN_IDS: readonly number[] = VIRIDIAN_GYM_LEAFGREEN_IDS;
 
+/**
+ * Caminho do Ruby, no interior do Mt. Ember, depois da Liga.
+ * A Equipe Rocket libera a caverna. Sem o Moltres do cume e sem as ilhas Four a Seven.
+ */
+const MT_EMBER_SHARED_IDS: readonly number[] = [218, 219];
+
+export const MT_EMBER_FIRERED_IDS: readonly number[] = sortedUnique([
+  ...LEAGUE_FIRERED_IDS,
+  ...MT_EMBER_SHARED_IDS,
+]);
+
+export const MT_EMBER_LEAFGREEN_IDS: readonly number[] = sortedUnique([
+  ...LEAGUE_LEAFGREEN_IDS,
+  ...MT_EMBER_SHARED_IDS,
+]);
+
 /** Primeira luta do ginásio de Pewter em FireRed e LeafGreen. */
 export const BROCK_TEAM_IDS: readonly number[] = [74, 95];
 
@@ -316,6 +333,14 @@ export const JOURNEY_CHECKPOINTS: readonly {
     speciesByGame: {
       firered: LEAGUE_FIRERED_IDS,
       leafgreen: LEAGUE_LEAFGREEN_IDS,
+    },
+  },
+  {
+    id: "mt-ember",
+    label: "Até o interior do Mt. Ember",
+    speciesByGame: {
+      firered: MT_EMBER_FIRERED_IDS,
+      leafgreen: MT_EMBER_LEAFGREEN_IDS,
     },
   },
 ];
@@ -493,7 +518,8 @@ function parseCheckpoint(value: unknown): JourneyCheckpointId | null {
     value === "saffron" ||
     value === "cinnabar" ||
     value === "viridian-gym" ||
-    value === "league"
+    value === "league" ||
+    value === "mt-ember"
   ) {
     return value;
   }
