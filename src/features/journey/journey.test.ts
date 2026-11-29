@@ -15,6 +15,9 @@ import {
   FUCHSIA_LEAFGREEN_IDS,
   KOGA_TEAM_IDS,
   MISTY_TEAM_IDS,
+  BLAINE_TEAM_IDS,
+  CINNABAR_FIRERED_IDS,
+  CINNABAR_LEAFGREEN_IDS,
   SABRINA_TEAM_IDS,
   SAFFRON_FIRERED_IDS,
   SAFFRON_LEAFGREEN_IDS,
@@ -300,6 +303,42 @@ test("Saffron abre o Surfe e o Lapras e deixa o Alakazam de fora", () => {
   assert.deepEqual(allowlistFor(selectBattle("sabrina", "leafgreen")), SAFFRON_LEAFGREEN_IDS);
 });
 
+test("Blaine é Growlithe, Ponyta, Rapidash e Arcanine e liga Cinnabar", () => {
+  assert.deepEqual([...BLAINE_TEAM_IDS], [58, 77, 78, 59]);
+  assert.deepEqual(selectBattle("blaine", "leafgreen"), {
+    gameId: "leafgreen",
+    checkpointId: "cinnabar",
+    battleId: "blaine",
+  });
+  assert.deepEqual(teamIdsForBattle("blaine"), BLAINE_TEAM_IDS);
+});
+
+const CINNABAR_IN = [86, 87, 88, 89, 98, 99, 114, 116, 117];
+const CINNABAR_OUT = [77, 78, 130, 138, 140, 142, 144, 230];
+
+test("Cinnabar abre a mansão e o Tangela e deixa Ponyta de fora", () => {
+  for (const id of SAFFRON_FIRERED_IDS) {
+    assert.equal(CINNABAR_FIRERED_IDS.includes(id), true, `id ${id} continua no FireRed`);
+  }
+  for (const id of SAFFRON_LEAFGREEN_IDS) {
+    assert.equal(CINNABAR_LEAFGREEN_IDS.includes(id), true, `id ${id} continua no LeafGreen`);
+  }
+  for (const id of CINNABAR_IN) {
+    assert.equal(CINNABAR_FIRERED_IDS.includes(id), true, `id ${id} entra no FireRed`);
+    assert.equal(CINNABAR_LEAFGREEN_IDS.includes(id), true, `id ${id} entra no LeafGreen`);
+  }
+  for (const id of [58, 59]) {
+    assert.equal(CINNABAR_FIRERED_IDS.includes(id), true, `id ${id} continua no FireRed`);
+    assert.equal(CINNABAR_LEAFGREEN_IDS.includes(id), false, `id ${id} continua fora do LeafGreen`);
+  }
+  for (const id of CINNABAR_OUT) {
+    assert.equal(CINNABAR_FIRERED_IDS.includes(id), false, `id ${id} fora do FireRed`);
+    assert.equal(CINNABAR_LEAFGREEN_IDS.includes(id), false, `id ${id} fora do LeafGreen`);
+  }
+  assert.deepEqual(allowlistFor(selectBattle("blaine", "firered")), CINNABAR_FIRERED_IDS);
+  assert.deepEqual(allowlistFor(selectBattle("blaine", "leafgreen")), CINNABAR_LEAFGREEN_IDS);
+});
+
 test("cada luta mostra a foto do líder", () => {
   assert.deepEqual(
     JOURNEY_BATTLES.map((battle) => [battle.id, battle.sprite]),
@@ -310,6 +349,7 @@ test("cada luta mostra a foto do líder", () => {
       ["erika", "/journey/erika.png"],
       ["koga", "/journey/koga.png"],
       ["sabrina", "/journey/sabrina.png"],
+      ["blaine", "/journey/blaine.png"],
     ],
   );
   for (const battle of JOURNEY_BATTLES) {
