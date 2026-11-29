@@ -24,6 +24,8 @@ import {
   LANCE_TEAM_IDS,
   LEAGUE_FIRERED_IDS,
   LEAGUE_LEAFGREEN_IDS,
+  MT_EMBER_FIRERED_IDS,
+  MT_EMBER_LEAFGREEN_IDS,
   LORELEI_TEAM_IDS,
   SABRINA_TEAM_IDS,
   SAFFRON_FIRERED_IDS,
@@ -441,6 +443,36 @@ test("a Liga conserva o marco de Viridian e deixa troca, pesca e fósseis de for
   }
   assert.deepEqual(allowlistFor(selectBattle("lance", "firered")), LEAGUE_FIRERED_IDS);
   assert.deepEqual(allowlistFor(selectBattle("lorelei", "leafgreen")), LEAGUE_LEAFGREEN_IDS);
+});
+
+const MT_EMBER_IN = [218, 219];
+const MT_EMBER_OUT = [146, 194, 220, 246];
+
+test("o interior do Mt. Ember abre o Slugma e deixa o Moltres e as ilhas seguintes de fora", () => {
+  for (const id of LEAGUE_FIRERED_IDS) {
+    assert.equal(MT_EMBER_FIRERED_IDS.includes(id), true, `id ${id} continua no FireRed`);
+  }
+  for (const id of LEAGUE_LEAFGREEN_IDS) {
+    assert.equal(MT_EMBER_LEAFGREEN_IDS.includes(id), true, `id ${id} continua no LeafGreen`);
+  }
+  for (const id of MT_EMBER_IN) {
+    assert.equal(MT_EMBER_FIRERED_IDS.includes(id), true, `id ${id} entra no FireRed`);
+    assert.equal(MT_EMBER_LEAFGREEN_IDS.includes(id), true, `id ${id} entra no LeafGreen`);
+  }
+  for (const id of [123]) {
+    assert.equal(MT_EMBER_FIRERED_IDS.includes(id), true, `id ${id} continua no FireRed`);
+    assert.equal(MT_EMBER_LEAFGREEN_IDS.includes(id), false, `id ${id} continua fora do LeafGreen`);
+  }
+  for (const id of MT_EMBER_OUT) {
+    assert.equal(MT_EMBER_FIRERED_IDS.includes(id), false, `id ${id} fora do FireRed`);
+    assert.equal(MT_EMBER_LEAFGREEN_IDS.includes(id), false, `id ${id} fora do LeafGreen`);
+  }
+  const firered = selectCheckpoint(selectGame("firered"), "mt-ember");
+  const leafgreen = selectCheckpoint(selectGame("leafgreen"), "mt-ember");
+  assert.equal(firered.battleId, null);
+  assert.deepEqual(allowlistFor(firered), MT_EMBER_FIRERED_IDS);
+  assert.deepEqual(allowlistFor(leafgreen), MT_EMBER_LEAFGREEN_IDS);
+  assert.deepEqual(parseJourney(serializeJourney(firered)), firered);
 });
 
 test("cada luta mostra a foto do líder", () => {
