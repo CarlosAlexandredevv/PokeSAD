@@ -271,7 +271,7 @@ export function MobileGuidedBuilder({
                 className="min-h-11 min-w-[min(100%,9rem)] flex-1"
               >
                 <Plus className="size-4" aria-hidden="true" />
-                <span>ADICIONAR</span>
+                <span>Adicionar Pokémon</span>
               </Button>
 
               {onShareTeam && (
