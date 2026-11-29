@@ -1,10 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { pokemonFromIds } from "@/features/teams/use-team-library";
 import type { Pokemon } from "@/features/pokemon/pool";
 import {
-  BROCK_TEAM_IDS,
   JOURNEY_BATTLES,
   JOURNEY_CHECKPOINTS,
   JOURNEY_GAMES,
@@ -27,18 +27,18 @@ type JourneyPanelProps = {
 export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
   const selection = useJourney();
   const night = tone === "night";
-  const brock = JOURNEY_BATTLES[0];
-  const forest = JOURNEY_CHECKPOINTS[0];
 
   function choose(next: JourneySelection) {
     playRetroSelectSound();
     writeJourney(next);
   }
 
-  function chooseBrock() {
+  function chooseBattle(battleId: (typeof JOURNEY_BATTLES)[number]["id"]) {
+    const battle = JOURNEY_BATTLES.find((item) => item.id === battleId);
+    if (!battle || !selection.gameId) return;
     playRetroConfirmSound();
-    writeJourney(selectBattle("brock"));
-    onApplyBattle(pokemonFromIds(BROCK_TEAM_IDS));
+    writeJourney(selectBattle(battle.id, selection.gameId));
+    onApplyBattle(pokemonFromIds(battle.teamIds));
   }
 
   return (
@@ -72,7 +72,7 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
             pressed={selection.gameId === game.id}
             onClick={() => {
               if (selection.gameId === game.id) return;
-              choose(selectGame(game.id));
+              choose(selectGame(game.id, selection));
             }}
           >
             {game.label}
@@ -90,13 +90,16 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
             >
               Pokédex inteira
             </ChoiceButton>
-            <ChoiceButton
-              night={night}
-              pressed={selection.checkpointId === forest.id}
-              onClick={() => choose(selectCheckpoint(selection, forest.id))}
-            >
-              {forest.label}
-            </ChoiceButton>
+            {JOURNEY_CHECKPOINTS.map((checkpoint) => (
+              <ChoiceButton
+                key={checkpoint.id}
+                night={night}
+                pressed={selection.checkpointId === checkpoint.id}
+                onClick={() => choose(selectCheckpoint(selection, checkpoint.id))}
+              >
+                {checkpoint.label}
+              </ChoiceButton>
+            ))}
           </ChoiceRow>
           {mode === "opponent" ? (
             <ChoiceRow label="Contra quem">
@@ -107,9 +110,18 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
               >
                 Montar na mão
               </ChoiceButton>
-              <ChoiceButton night={night} pressed={selection.battleId === brock.id} onClick={chooseBrock}>
-                {brock.label} · {brock.detail}
-              </ChoiceButton>
+              {JOURNEY_BATTLES.map((battle) => (
+                <ChoiceButton
+                  key={battle.id}
+                  night={night}
+                  pressed={selection.battleId === battle.id}
+                  onClick={() => chooseBattle(battle.id)}
+                  sprite={battle.sprite}
+                  detail={battle.detail}
+                >
+                  {battle.label}
+                </ChoiceButton>
+              ))}
             </ChoiceRow>
           ) : null}
         </>
@@ -131,11 +143,15 @@ function ChoiceButton({
   night,
   pressed,
   onClick,
+  sprite,
+  detail,
   children,
 }: {
   night: boolean;
   pressed: boolean;
   onClick: () => void;
+  sprite?: string;
+  detail?: string;
   children: ReactNode;
 }) {
   const face = pressed
@@ -148,9 +164,24 @@ function ChoiceButton({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`v3-font-pixel min-h-11 cursor-pointer rounded-none border-2 px-2.5 py-1.5 text-left text-[0.75rem] font-bold uppercase transition-colors ${face}`}
+      className={`v3-font-pixel flex min-h-11 cursor-pointer items-center gap-2 rounded-none border-2 px-2.5 py-1.5 text-left text-[0.75rem] font-bold uppercase transition-colors ${face}`}
     >
-      {children}
+      {sprite ? (
+        <Image
+          src={sprite}
+          alt=""
+          width={80}
+          height={80}
+          loading="eager"
+          className="pixelated h-20 w-20 shrink-0"
+        />
+      ) : null}
+      <span className="flex flex-col items-start gap-0.5">
+        <span>{children}</span>
+        {detail ? (
+          <span className="text-[0.625rem] font-semibold tracking-normal normal-case">{detail}</span>
+        ) : null}
+      </span>
     </button>
   );
 }

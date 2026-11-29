@@ -1,9 +1,14 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import test from "node:test";
 import {
   BROCK_TEAM_IDS,
+  CERULEAN_FIRERED_IDS,
+  CERULEAN_LEAFGREEN_IDS,
+  JOURNEY_BATTLES,
   JOURNEY_EMPTY_MESSAGE,
   JOURNEY_NONE,
+  MISTY_TEAM_IDS,
   VIRIDIAN_FOREST_IDS,
   allowlistFor,
   clearBattle,
@@ -13,6 +18,7 @@ import {
   selectCheckpoint,
   selectGame,
   serializeJourney,
+  teamIdsForBattle,
 } from "./journey.ts";
 
 const EXCLUDED = [1, 4, 7, 26, 29, 32, 74, 76, 95];
@@ -30,16 +36,17 @@ test("Floresta de Viridian lista quem dá para conseguir e deixa de fora o resto
 test("Brock de FireRed e LeafGreen é Geodude e Onix, e liga o marco da floresta", () => {
   assert.deepEqual([...BROCK_TEAM_IDS], [74, 95]);
   assert.deepEqual(selectBattle("brock"), {
-    gameId: "firered-leafgreen",
+    gameId: "firered",
     checkpointId: "viridian-forest",
     battleId: "brock",
   });
   assert.deepEqual(allowlistFor(selectBattle("brock")), VIRIDIAN_FOREST_IDS);
+  assert.deepEqual(allowlistFor(selectBattle("brock", "leafgreen")), VIRIDIAN_FOREST_IDS);
 });
 
 test("sem jogo o allowlist fica desligado", () => {
   assert.equal(allowlistFor(JOURNEY_NONE), null);
-  assert.equal(allowlistFor(selectGame("firered-leafgreen")), null);
+  assert.equal(allowlistFor(selectGame("firered")), null);
 });
 
 test("desligar o marco depois do Brock mantém a luta e solta a Pokédex", () => {
@@ -52,7 +59,7 @@ test("desligar o marco depois do Brock mantém a luta e solta a Pokédex", () =>
 test("montar na mão tira a luta e preserva jogo e marco", () => {
   const next = clearBattle(selectBattle("brock"));
   assert.deepEqual(next, {
-    gameId: "firered-leafgreen",
+    gameId: "firered",
     checkpointId: "viridian-forest",
     battleId: null,
   });
@@ -64,9 +71,84 @@ test("localStorage inválido volta para Nenhum e a escolha válida faz a volta",
   assert.deepEqual(parseJourney("{"), JOURNEY_NONE);
   assert.deepEqual(parseJourney(JSON.stringify({ gameId: "emerald" })), JOURNEY_NONE);
 
-  const chosen = selectCheckpoint(selectGame("firered-leafgreen"), "viridian-forest");
+  const chosen = selectCheckpoint(selectGame("firered"), "viridian-forest");
   assert.deepEqual(parseJourney(serializeJourney(chosen)), chosen);
   assert.equal(serializeJourney(JOURNEY_NONE), "off");
+});
+
+test("escolha antiga de FireRed / LeafGreen volta como FireRed", () => {
+  assert.deepEqual(
+    parseJourney(
+      JSON.stringify({
+        gameId: "firered-leafgreen",
+        checkpointId: "viridian-forest",
+        battleId: "brock",
+      }),
+    ),
+    {
+      gameId: "firered",
+      checkpointId: "viridian-forest",
+      battleId: "brock",
+    },
+  );
+});
+
+test("Misty é Staryu e Starmie, liga Cerulean e conserva a versão", () => {
+  assert.deepEqual([...MISTY_TEAM_IDS], [120, 121]);
+  assert.deepEqual(selectBattle("misty", "leafgreen"), {
+    gameId: "leafgreen",
+    checkpointId: "cerulean",
+    battleId: "misty",
+  });
+  assert.deepEqual(teamIdsForBattle("misty"), MISTY_TEAM_IDS);
+  assert.equal(teamIdsForBattle(null), null);
+});
+
+test("trocar entre FireRed e LeafGreen conserva marco e luta", () => {
+  const misty = selectBattle("misty", "firered");
+  const leaf = selectGame("leafgreen", misty);
+  assert.equal(leaf.gameId, "leafgreen");
+  assert.equal(leaf.checkpointId, "cerulean");
+  assert.equal(leaf.battleId, "misty");
+  assert.equal(selectGame("firered").checkpointId, null);
+});
+
+const CERULEAN_OUT = [1, 4, 7, 45, 54, 60, 65, 71, 72, 76, 79, 95, 98, 116, 118, 130, 169, 182];
+
+test("Cerulean separa FireRed e LeafGreen e deixa Gyarados de fora", () => {
+  for (const id of VIRIDIAN_FOREST_IDS) {
+    assert.equal(CERULEAN_FIRERED_IDS.includes(id), true, `id ${id} continua no FireRed`);
+    assert.equal(CERULEAN_LEAFGREEN_IDS.includes(id), true, `id ${id} continua no LeafGreen`);
+  }
+  for (const id of [23, 24, 43, 44, 29, 31, 32, 34, 35, 36, 39, 40, 41, 42, 46, 47, 63, 64, 74, 75, 129]) {
+    assert.equal(CERULEAN_FIRERED_IDS.includes(id), true, `id ${id} entra no FireRed`);
+  }
+  for (const id of [27, 28, 69, 70]) {
+    assert.equal(CERULEAN_LEAFGREEN_IDS.includes(id), true, `id ${id} entra no LeafGreen`);
+    assert.equal(CERULEAN_FIRERED_IDS.includes(id), false, `id ${id} não entra no FireRed`);
+  }
+  for (const id of [23, 24, 43, 44]) {
+    assert.equal(CERULEAN_LEAFGREEN_IDS.includes(id), false, `id ${id} não entra no LeafGreen`);
+  }
+  for (const id of CERULEAN_OUT) {
+    assert.equal(CERULEAN_FIRERED_IDS.includes(id), false, `id ${id} fora do FireRed`);
+    assert.equal(CERULEAN_LEAFGREEN_IDS.includes(id), false, `id ${id} fora do LeafGreen`);
+  }
+  assert.deepEqual(allowlistFor(selectBattle("misty", "firered")), CERULEAN_FIRERED_IDS);
+  assert.deepEqual(allowlistFor(selectBattle("misty", "leafgreen")), CERULEAN_LEAFGREEN_IDS);
+});
+
+test("cada luta mostra a foto do líder", () => {
+  assert.deepEqual(
+    JOURNEY_BATTLES.map((battle) => [battle.id, battle.sprite]),
+    [
+      ["brock", "/journey/brock.png"],
+      ["misty", "/journey/misty.png"],
+    ],
+  );
+  for (const battle of JOURNEY_BATTLES) {
+    assert.equal(existsSync(`public${battle.sprite}`), true, battle.sprite);
+  }
 });
 
 test("allowlist esgotado pelo time é verdadeiro só quando ninguém de fora resta", () => {
