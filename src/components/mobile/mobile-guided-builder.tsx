@@ -140,7 +140,7 @@ export function MobileGuidedBuilder({
   }, [mode, opponentTeam.length, allyTeam.length]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto p-[min(1rem,3.5vw)] pb-6 text-v3-cream">
+    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto pt-[min(1rem,3.5vw)] pr-[4.25rem] pb-6 pl-[min(1rem,3.5vw)] text-v3-cream">
       {/* Cabeçalho */}
       <div className="mb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -340,9 +340,9 @@ export function MobileGuidedBuilder({
                   opponentTeam.map((foe, index) => (
                     <div
                       key={`${foe.id}-${index}`}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-none border-2 border-v3-red bg-white p-2.5 text-v3-ink"
+                      className="flex flex-col gap-2 rounded-none border-2 border-v3-red bg-white p-2.5 text-v3-ink"
                     >
-                      <div className="flex min-w-[min(100%,11rem)] flex-1 flex-wrap items-center gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
                         <Image
                           src={foe.sprite}
                           alt=""
@@ -363,24 +363,25 @@ export function MobileGuidedBuilder({
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1.5">
+                      <div className="grid grid-cols-2 gap-1.5">
                         <button
                           type="button"
                           onClick={() => {
                             playRetroSelectSound();
                             onOpenSearch({ grid: "opponent", mode: "replace", index });
                           }}
-                          className="v3-font-pixel min-h-9 cursor-pointer rounded-none border-2 border-v3-ink bg-v3-cream px-2.5 py-1 text-[0.75rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
+                          className="v3-font-pixel min-h-11 cursor-pointer rounded-none border-2 border-v3-ink bg-v3-cream px-2.5 py-1 text-[0.75rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
                         >
                           Trocar
                         </button>
                         <button
                           type="button"
                           onClick={() => removeMember(index, "opponent")}
-                          className="flex size-9 cursor-pointer items-center justify-center rounded-none border-2 border-v3-red bg-white text-v3-red hover:bg-v3-red-soft"
+                          className="v3-font-pixel flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-none border-2 border-v3-red bg-white px-2.5 text-[0.75rem] font-bold uppercase text-v3-red hover:bg-v3-red-soft"
                           aria-label={`Remover ${foe.name}`}
                         >
-                          <Trash2 className="size-4" />
+                          <Trash2 className="size-4" aria-hidden="true" />
+                          Remover
                         </button>
                       </div>
                     </div>
