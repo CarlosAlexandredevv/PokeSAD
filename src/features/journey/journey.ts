@@ -4,8 +4,8 @@ export const JOURNEY_EMPTY_MESSAGE =
   "Nenhum Pokémon disponível nesse ponto da jornada entra nesse ranking.";
 
 export type JourneyGameId = "firered" | "leafgreen";
-export type JourneyCheckpointId = "viridian-forest" | "cerulean" | "vermilion";
-export type JourneyBattleId = "brock" | "misty" | "surge";
+export type JourneyCheckpointId = "viridian-forest" | "cerulean" | "vermilion" | "celadon";
+export type JourneyBattleId = "brock" | "misty" | "surge" | "erika";
 
 export type JourneySelection = {
   gameId: JourneyGameId | null;
@@ -68,6 +68,30 @@ export const VERMILION_LEAFGREEN_IDS: readonly number[] = sortedUnique([
   ...VERMILION_SHARED_IDS,
 ]);
 
+/**
+ * Caminho até Celadon: Rotas 9 e 10, Rock Tunnel, Rotas 8 e 7,
+ * grama da Rota 12 e da Rota 16 antes do Snorlax, mais evolução por nível.
+ * A loja de Celadon vende Pedra do Trovão, do Fogo, da Água e da Folha.
+ * O Eevee é o presente da mansão. Sem Torre Pokémon, Game Corner, Poké Flauta, pesca ou surfe.
+ */
+const CELADON_SHARED_IDS: readonly number[] = [
+  26, 48, 49, 66, 67, 84, 85, 95, 100, 101, 133, 134, 135, 136,
+];
+
+/** FireRed: Growlithe, Arcanine e Vileplume. */
+export const CELADON_FIRERED_IDS: readonly number[] = sortedUnique([
+  ...VERMILION_FIRERED_IDS,
+  ...CELADON_SHARED_IDS,
+  45, 58, 59,
+]);
+
+/** LeafGreen: Vulpix, Ninetales e Victreebel. */
+export const CELADON_LEAFGREEN_IDS: readonly number[] = sortedUnique([
+  ...VERMILION_LEAFGREEN_IDS,
+  ...CELADON_SHARED_IDS,
+  37, 38, 71,
+]);
+
 /** Primeira luta do ginásio de Pewter em FireRed e LeafGreen. */
 export const BROCK_TEAM_IDS: readonly number[] = [74, 95];
 
@@ -76,6 +100,9 @@ export const MISTY_TEAM_IDS: readonly number[] = [120, 121];
 
 /** Primeira luta do ginásio de Vermilion em FireRed e LeafGreen. */
 export const SURGE_TEAM_IDS: readonly number[] = [100, 25, 26];
+
+/** Primeira luta do ginásio de Celadon em FireRed e LeafGreen. */
+export const ERIKA_TEAM_IDS: readonly number[] = [71, 114, 45];
 
 export const JOURNEY_GAMES: readonly { id: JourneyGameId; label: string }[] = [
   { id: "firered", label: "FireRed" },
@@ -111,6 +138,14 @@ export const JOURNEY_CHECKPOINTS: readonly {
       leafgreen: VERMILION_LEAFGREEN_IDS,
     },
   },
+  {
+    id: "celadon",
+    label: "Até Celadon",
+    speciesByGame: {
+      firered: CELADON_FIRERED_IDS,
+      leafgreen: CELADON_LEAFGREEN_IDS,
+    },
+  },
 ];
 
 export const JOURNEY_BATTLES: readonly {
@@ -144,6 +179,14 @@ export const JOURNEY_BATTLES: readonly {
     teamIds: SURGE_TEAM_IDS,
     checkpointId: "vermilion",
     sprite: "/journey/surge.png",
+  },
+  {
+    id: "erika",
+    label: "Erika",
+    detail: "Ginásio de Celadon",
+    teamIds: ERIKA_TEAM_IDS,
+    checkpointId: "celadon",
+    sprite: "/journey/erika.png",
   },
 ];
 
@@ -205,12 +248,12 @@ function parseGame(value: unknown): JourneyGameId | null {
 }
 
 function parseCheckpoint(value: unknown): JourneyCheckpointId | null {
-  if (value === "viridian-forest" || value === "cerulean" || value === "vermilion") return value;
+  if (value === "viridian-forest" || value === "cerulean" || value === "vermilion" || value === "celadon") return value;
   return null;
 }
 
 function parseBattle(value: unknown): JourneyBattleId | null {
-  if (value === "brock" || value === "misty" || value === "surge") return value;
+  if (value === "brock" || value === "misty" || value === "surge" || value === "erika") return value;
   return null;
 }
 
