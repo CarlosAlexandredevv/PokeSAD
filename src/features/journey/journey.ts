@@ -4,8 +4,8 @@ export const JOURNEY_EMPTY_MESSAGE =
   "Nenhum Pokémon disponível nesse ponto da jornada entra nesse ranking.";
 
 export type JourneyGameId = "firered" | "leafgreen";
-export type JourneyCheckpointId = "viridian-forest" | "cerulean" | "vermilion" | "celadon";
-export type JourneyBattleId = "brock" | "misty" | "surge" | "erika";
+export type JourneyCheckpointId = "viridian-forest" | "cerulean" | "vermilion" | "celadon" | "fuchsia";
+export type JourneyBattleId = "brock" | "misty" | "surge" | "erika" | "koga";
 
 export type JourneySelection = {
   gameId: JourneyGameId | null;
@@ -92,6 +92,23 @@ export const CELADON_LEAFGREEN_IDS: readonly number[] = sortedUnique([
   37, 38, 71,
 ]);
 
+/**
+ * Caminho até Fuchsia: Torre Pokémon, Snorlax com a Poké Flauta,
+ * Rotas 13, 14 e 15 e a estrada de ciclismo (17 e 18).
+ * Sem Safari, troca do Lickitung, Mansão Pokémon, pesca ou surfe.
+ */
+const FUCHSIA_SHARED_IDS: readonly number[] = [92, 93, 104, 105, 132, 143];
+
+export const FUCHSIA_FIRERED_IDS: readonly number[] = sortedUnique([
+  ...CELADON_FIRERED_IDS,
+  ...FUCHSIA_SHARED_IDS,
+]);
+
+export const FUCHSIA_LEAFGREEN_IDS: readonly number[] = sortedUnique([
+  ...CELADON_LEAFGREEN_IDS,
+  ...FUCHSIA_SHARED_IDS,
+]);
+
 /** Primeira luta do ginásio de Pewter em FireRed e LeafGreen. */
 export const BROCK_TEAM_IDS: readonly number[] = [74, 95];
 
@@ -103,6 +120,9 @@ export const SURGE_TEAM_IDS: readonly number[] = [100, 25, 26];
 
 /** Primeira luta do ginásio de Celadon em FireRed e LeafGreen. */
 export const ERIKA_TEAM_IDS: readonly number[] = [71, 114, 45];
+
+/** Primeira luta do ginásio de Fuchsia em FireRed e LeafGreen. Koffing entra duas vezes. */
+export const KOGA_TEAM_IDS: readonly number[] = [109, 89, 109, 110];
 
 export const JOURNEY_GAMES: readonly { id: JourneyGameId; label: string }[] = [
   { id: "firered", label: "FireRed" },
@@ -146,6 +166,14 @@ export const JOURNEY_CHECKPOINTS: readonly {
       leafgreen: CELADON_LEAFGREEN_IDS,
     },
   },
+  {
+    id: "fuchsia",
+    label: "Até Fuchsia",
+    speciesByGame: {
+      firered: FUCHSIA_FIRERED_IDS,
+      leafgreen: FUCHSIA_LEAFGREEN_IDS,
+    },
+  },
 ];
 
 export const JOURNEY_BATTLES: readonly {
@@ -187,6 +215,14 @@ export const JOURNEY_BATTLES: readonly {
     teamIds: ERIKA_TEAM_IDS,
     checkpointId: "celadon",
     sprite: "/journey/erika.png",
+  },
+  {
+    id: "koga",
+    label: "Koga",
+    detail: "Ginásio de Fuchsia",
+    teamIds: KOGA_TEAM_IDS,
+    checkpointId: "fuchsia",
+    sprite: "/journey/koga.png",
   },
 ];
 
@@ -248,12 +284,22 @@ function parseGame(value: unknown): JourneyGameId | null {
 }
 
 function parseCheckpoint(value: unknown): JourneyCheckpointId | null {
-  if (value === "viridian-forest" || value === "cerulean" || value === "vermilion" || value === "celadon") return value;
+  if (
+    value === "viridian-forest" ||
+    value === "cerulean" ||
+    value === "vermilion" ||
+    value === "celadon" ||
+    value === "fuchsia"
+  ) {
+    return value;
+  }
   return null;
 }
 
 function parseBattle(value: unknown): JourneyBattleId | null {
-  if (value === "brock" || value === "misty" || value === "surge" || value === "erika") return value;
+  if (value === "brock" || value === "misty" || value === "surge" || value === "erika" || value === "koga") {
+    return value;
+  }
   return null;
 }
 

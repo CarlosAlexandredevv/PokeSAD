@@ -278,13 +278,15 @@ export function TeamBuilderArena({
     const currentTeam = isAlly ? allyTeam : opponentTeam;
     const setTeam = isAlly ? setAllyTeam : setOpponentTeam;
 
+    const replacingIndex = picker.mode === "replace" ? picker.index : -1;
+    if (isAlly && currentTeam.some((item, index) => item.id === pokemon.id && index !== replacingIndex)) {
+      toast.error(`${pokemon.name} já está na equipe!`);
+      return;
+    }
+
     if (picker.mode === "add") {
       if (currentTeam.length >= 6) {
         toast.info("A equipe já possui o limite máximo de 6 Pokémon.");
-        return;
-      }
-      if (currentTeam.some((item) => item.id === pokemon.id)) {
-        toast.error(`${pokemon.name} já está na equipe!`);
         return;
       }
       setTeam((prev) => [...prev, pokemon]);
@@ -574,9 +576,9 @@ export function TeamBuilderArena({
               ? "ADICIONAR À EQUIPE INIMIGA"
               : "ADICIONAR AO SEU TIME"
           }
-          blockedIds={(picker?.grid === "opponent" ? opponentTeam : allyTeam).map(
-            (pokemon) => pokemon.id,
-          )}
+          blockedIds={
+            picker?.grid === "opponent" ? [] : allyTeam.map((pokemon) => pokemon.id)
+          }
           markedIds={boxIds}
           teamColor={picker?.grid === "opponent" ? "red" : "blue"}
           closeOnSelect={picker?.mode === "replace"}

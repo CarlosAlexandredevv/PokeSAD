@@ -59,6 +59,7 @@ export function takePartyIds(
   isKnown: (id: number) => boolean,
   label: string,
   warnings: string[],
+  allowDuplicates = false,
 ): number[] {
   if (!raw) return [];
   const ids: number[] = [];
@@ -71,7 +72,7 @@ export function takePartyIds(
       invalid += 1;
       continue;
     }
-    if (ids.includes(id)) continue;
+    if (!allowDuplicates && ids.includes(id)) continue;
     if (ids.length >= PARTY_LIMIT) {
       overflow += 1;
       continue;
@@ -133,7 +134,7 @@ export function parseShare(search: string, isKnown: (id: number) => boolean): Pa
     present: true,
     mode,
     teamIds: takePartyIds(params.get("t"), isKnown, "Seu time", warnings),
-    opponentIds: takePartyIds(params.get("o"), isKnown, "Oponente", warnings),
+    opponentIds: takePartyIds(params.get("o"), isKnown, "Oponente", warnings, true),
     sliders: takeSliders(params.get("w"), warnings),
     regions: takeRegions(params.get("r"), warnings),
     warnings,

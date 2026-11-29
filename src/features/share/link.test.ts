@@ -33,9 +33,10 @@ test("id inválido e o que passa de 6 são ignorados com aviso", () => {
   ]);
 });
 
-test("id repetido entra uma vez, sem aviso", () => {
-  const parsed = parseShare("m=complement&t=1,1,2", isKnown);
+test("id repetido no seu time entra uma vez e no oponente permanece", () => {
+  const parsed = parseShare("m=opponent&t=1,1,2&o=3,4,3", isKnown);
   assert.deepEqual(parsed.teamIds, [1, 2]);
+  assert.deepEqual(parsed.opponentIds, [3, 4, 3]);
   assert.deepEqual(parsed.warnings, []);
 });
 

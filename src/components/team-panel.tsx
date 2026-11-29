@@ -175,7 +175,7 @@ export function TeamPanel({
             const pokemon = team[index] ?? null;
             return (
               <TeamSlot
-                key={pokemon?.id ?? `empty-${tone}-${index}`}
+                key={`${tone}-${index}`}
                 pokemon={pokemon}
                 index={index}
                 tone={tone}
