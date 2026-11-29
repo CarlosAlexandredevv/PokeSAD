@@ -306,6 +306,7 @@ export function MobileGuidedBuilder({
 
         <JourneyPanel
           tone="cream"
+          mode={mode}
           onApplyBattle={(team) => {
             onModeChange("opponent");
             onOpponentTeamChange(team);

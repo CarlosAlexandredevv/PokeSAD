@@ -236,7 +236,7 @@ export function MobileRecommendations({
           </p>
         </div>
 
-        <JourneyPanel tone="cream" onApplyBattle={onApplyOpponent} />
+        <JourneyPanel tone="cream" mode={mode} onApplyBattle={onApplyOpponent} />
 
         {missingOpponent ? (
           <div className="flex flex-col items-center justify-center rounded-none border-4 border-v3-ink bg-v3-cream p-6 text-center text-v3-ink">

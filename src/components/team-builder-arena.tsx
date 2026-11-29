@@ -382,6 +382,7 @@ export function TeamBuilderArena({
 
           <JourneyPanel
             tone="cream"
+            mode={mode}
             onApplyBattle={(team) => {
               setOpponentTeam(team);
               setMode("opponent");
