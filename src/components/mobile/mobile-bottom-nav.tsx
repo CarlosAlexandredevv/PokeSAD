@@ -60,17 +60,18 @@ export function MobileBottomNav({
               type="button"
               onClick={() => onSelectTab(tab.id)}
               aria-current={isActive ? "page" : undefined}
-              className={`relative flex min-h-[50px] min-w-0 cursor-pointer flex-col items-center justify-center gap-[3px] overflow-hidden rounded-none border-2 px-1 py-1 transition-colors ${
+              aria-label={tab.badge ? `${tab.label}, ${tab.badge}` : tab.label}
+              className={`relative flex min-h-11 min-w-0 cursor-pointer flex-col items-center justify-center gap-[3px] overflow-visible rounded-none border-2 px-1 py-1 transition-colors ${
                 isActive
                   ? "border-v3-ink bg-v3-gold text-v3-ink"
                   : "border-transparent bg-transparent text-v3-cream/85 hover:bg-v3-night hover:text-v3-cream"
               }`}
             >
-              <div className="flex max-w-full items-center justify-center gap-1">
+              <span className="relative inline-flex">
                 <Icon className="size-[18px] shrink-0" aria-hidden="true" />
-                {tab.badge && (
+                {tab.badge ? (
                   <span
-                    className={`v3-font-mono inline-flex shrink-0 items-center justify-center rounded-none border border-v3-ink px-1 py-[1px] text-[10px] leading-none font-bold tabular-nums ${
+                    className={`v3-font-mono absolute -top-1.5 -right-1.5 z-10 inline-flex min-h-4 translate-x-1/2 items-center justify-center border border-v3-ink px-0.5 text-[9px] leading-none font-bold tabular-nums ${
                       isActive
                         ? "bg-v3-ink text-v3-cream"
                         : "bg-v3-blue text-white"
@@ -78,8 +79,8 @@ export function MobileBottomNav({
                   >
                     {tab.badge}
                   </span>
-                )}
-              </div>
+                ) : null}
+              </span>
               <span className="v3-font-pixel max-w-full truncate text-[11px] leading-tight font-bold uppercase">
                 {tab.label}
               </span>
