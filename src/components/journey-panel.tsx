@@ -284,7 +284,7 @@ function ChoiceButton({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`v3-font-pixel flex min-h-11 cursor-pointer items-center gap-2 rounded-none border-2 px-2.5 py-1.5 text-left text-[0.75rem] font-bold uppercase transition-colors ${face}`}
+      className={`v3-font-pixel flex min-h-11 cursor-pointer items-center gap-2 rounded-none border-2 px-2.5 py-1.5 text-left text-[0.75rem] font-bold uppercase transition-colors ${sprite ? "w-full" : ""} ${face}`}
     >
       {sprite ? (
         <Image
