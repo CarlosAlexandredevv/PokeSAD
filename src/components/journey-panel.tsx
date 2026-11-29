@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import { pokemonFromIds } from "@/features/teams/use-team-library";
 import type { Pokemon } from "@/features/pokemon/pool";
@@ -40,7 +40,10 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
     const battle = JOURNEY_BATTLES.find((item) => item.id === battleId);
     if (!battle || !selection.gameId) return;
     const teamIds = teamIdsForBattle(battle.id, selection.starterId);
-    if (!teamIds) return;
+    if (!teamIds) {
+      playRetroSelectSound();
+      return;
+    }
     playRetroConfirmSound();
     writeJourney({ ...selectBattle(battle.id, selection.gameId), starterId: selection.starterId });
     onApplyBattle(pokemonFromIds(teamIds));
@@ -95,7 +98,11 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
                 pressed={selection.starterId === starter.id}
                 onClick={() => {
                   if (selection.starterId === starter.id) return;
-                  choose(selectStarter(selection, starter.id));
+                  const next = selectStarter(selection, starter.id);
+                  choose(next);
+                  if (!next.battleId) return;
+                  const teamIds = teamIdsForBattle(next.battleId, next.starterId);
+                  if (teamIds && teamIds.length > 0) onApplyBattle(pokemonFromIds(teamIds));
                 }}
               >
                 {starter.label}
@@ -130,27 +137,116 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
               >
                 Montar na mão
               </ChoiceButton>
-              {JOURNEY_BATTLES.map((battle) => (
+              {JOURNEY_BATTLES.filter((battle) => !battle.id.startsWith("blue-")).map((battle) => (
                 <ChoiceButton
                   key={battle.id}
                   night={night}
                   pressed={selection.battleId === battle.id}
                   onClick={() => chooseBattle(battle.id)}
                   sprite={battle.sprite}
-                  detail={
-                    battle.id.startsWith("blue-") && !selection.starterId
-                      ? `${battle.detail} · escolha o inicial`
-                      : battle.detail
-                  }
+                  detail={battle.detail}
                 >
                   {battle.label}
                 </ChoiceButton>
               ))}
+              <BlueCarousel
+                night={night}
+                selection={selection}
+                onFight={chooseBattle}
+              />
             </ChoiceRow>
           ) : null}
         </>
       ) : null}
     </section>
+  );
+}
+
+const BLUE_FIGHTS = JOURNEY_BATTLES.filter((battle) => battle.id.startsWith("blue-"));
+
+function BlueCarousel({
+  night,
+  selection,
+  onFight,
+}: {
+  night: boolean;
+  selection: JourneySelection;
+  onFight: (battleId: (typeof JOURNEY_BATTLES)[number]["id"]) => void;
+}) {
+  const selected = BLUE_FIGHTS.findIndex((battle) => battle.id === selection.battleId);
+  const [index, setIndex] = useState(selected >= 0 ? selected : 0);
+  const [trackedBattle, setTrackedBattle] = useState(selection.battleId);
+  if (trackedBattle !== selection.battleId) {
+    setTrackedBattle(selection.battleId);
+    if (selected >= 0) setIndex(selected);
+  }
+
+  const fight = BLUE_FIGHTS[index];
+  if (!fight) return null;
+  const pressed = selection.battleId === fight.id;
+  const face = pressed
+    ? "border-v3-ink bg-v3-gold text-v3-ink"
+    : night
+      ? "border-v3-cream/25 bg-v3-night text-v3-cream"
+      : "border-v3-ink/30 bg-white text-v3-ink";
+  const arrow = night
+    ? "border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
+    : "border-v3-ink/30 bg-white text-v3-ink hover:border-v3-ink";
+
+  function step(direction: -1 | 1) {
+    playRetroSelectSound();
+    setIndex((current) => (current + direction + BLUE_FIGHTS.length) % BLUE_FIGHTS.length);
+  }
+
+  return (
+    <div className="basis-full">
+      <div className="mt-1 flex items-stretch gap-1.5">
+        <button
+          type="button"
+          aria-label="Luta anterior do Blue"
+          onClick={() => step(-1)}
+          className={`v3-font-pixel flex min-h-11 w-11 shrink-0 cursor-pointer items-center justify-center border-2 text-[1rem] ${arrow}`}
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          aria-pressed={pressed}
+          onClick={() => onFight(fight.id)}
+          className={`v3-font-pixel flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 border-2 px-2.5 py-1.5 text-left text-[0.75rem] font-bold uppercase ${face}`}
+        >
+          <Image
+            src={fight.sprite}
+            alt=""
+            width={80}
+            height={80}
+            className="pixelated pointer-events-none h-20 w-20 shrink-0"
+          />
+          <span className="flex min-w-0 flex-col items-start gap-0.5">
+            <span>Blue</span>
+            <span className="text-[0.625rem] font-semibold tracking-normal normal-case">
+              {fight.detail}
+            </span>
+            <span className="text-[0.625rem] font-semibold tracking-normal normal-case">
+              {index + 1} de {BLUE_FIGHTS.length}
+            </span>
+            {selection.starterId ? null : (
+              <span className="text-[0.625rem] font-semibold tracking-normal normal-case">
+                Escolha o inicial para usar esta luta.
+              </span>
+            )}
+          </span>
+        </button>
+        <button
+          type="button"
+          aria-label="Próxima luta do Blue"
+          onClick={() => step(1)}
+          className={`v3-font-pixel flex min-h-11 w-11 shrink-0 cursor-pointer items-center justify-center border-2 text-[1rem] ${arrow}`}
+        >
+          ›
+        </button>
+      </div>
+    </div>
   );
 }
 
