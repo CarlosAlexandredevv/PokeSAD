@@ -12,7 +12,8 @@ export type JourneyCheckpointId =
   | "fuchsia"
   | "saffron"
   | "cinnabar"
-  | "viridian-gym";
+  | "viridian-gym"
+  | "league";
 export type JourneyBattleId =
   | "brock"
   | "misty"
@@ -21,7 +22,11 @@ export type JourneyBattleId =
   | "koga"
   | "sabrina"
   | "blaine"
-  | "giovanni";
+  | "giovanni"
+  | "lorelei"
+  | "bruno"
+  | "agatha"
+  | "lance";
 
 export type JourneySelection = {
   gameId: JourneyGameId | null;
@@ -186,6 +191,15 @@ export const VIRIDIAN_GYM_LEAFGREEN_IDS: readonly number[] = sortedUnique([
   126, 127,
 ]);
 
+/**
+ * Rota 22, Rota 23 e Rota da Vitória, no caminho da Liga.
+ * As espécies selvagens já estavam no marco do ginásio de Viridian.
+ * Sem troca, pesca, fósseis, Dojo, lendários ou o interior do Mt. Ember.
+ */
+export const LEAGUE_FIRERED_IDS: readonly number[] = VIRIDIAN_GYM_FIRERED_IDS;
+
+export const LEAGUE_LEAFGREEN_IDS: readonly number[] = VIRIDIAN_GYM_LEAFGREEN_IDS;
+
 /** Primeira luta do ginásio de Pewter em FireRed e LeafGreen. */
 export const BROCK_TEAM_IDS: readonly number[] = [74, 95];
 
@@ -209,6 +223,18 @@ export const BLAINE_TEAM_IDS: readonly number[] = [58, 77, 78, 59];
 
 /** Primeira luta do ginásio de Viridian em FireRed e LeafGreen. Rhyhorn entra duas vezes. */
 export const GIOVANNI_TEAM_IDS: readonly number[] = [111, 51, 31, 34, 111];
+
+/** Primeira luta da Lorelei em FireRed e LeafGreen. */
+export const LORELEI_TEAM_IDS: readonly number[] = [87, 91, 80, 124, 131];
+
+/** Primeira luta do Bruno em FireRed e LeafGreen. Onix entra duas vezes. */
+export const BRUNO_TEAM_IDS: readonly number[] = [95, 107, 106, 95, 68];
+
+/** Primeira luta da Agatha em FireRed e LeafGreen. Gengar entra duas vezes. */
+export const AGATHA_TEAM_IDS: readonly number[] = [94, 42, 93, 24, 94];
+
+/** Primeira luta do Lance em FireRed e LeafGreen. Dragonair entra duas vezes. */
+export const LANCE_TEAM_IDS: readonly number[] = [130, 148, 148, 142, 149];
 
 export const JOURNEY_GAMES: readonly { id: JourneyGameId; label: string }[] = [
   { id: "firered", label: "FireRed" },
@@ -282,6 +308,14 @@ export const JOURNEY_CHECKPOINTS: readonly {
     speciesByGame: {
       firered: VIRIDIAN_GYM_FIRERED_IDS,
       leafgreen: VIRIDIAN_GYM_LEAFGREEN_IDS,
+    },
+  },
+  {
+    id: "league",
+    label: "Até a Liga",
+    speciesByGame: {
+      firered: LEAGUE_FIRERED_IDS,
+      leafgreen: LEAGUE_LEAFGREEN_IDS,
     },
   },
 ];
@@ -358,6 +392,38 @@ export const JOURNEY_BATTLES: readonly {
     checkpointId: "viridian-gym",
     sprite: "/journey/giovanni.png",
   },
+  {
+    id: "lorelei",
+    label: "Lorelei",
+    detail: "Liga Pokémon",
+    teamIds: LORELEI_TEAM_IDS,
+    checkpointId: "league",
+    sprite: "/journey/lorelei.png",
+  },
+  {
+    id: "bruno",
+    label: "Bruno",
+    detail: "Liga Pokémon",
+    teamIds: BRUNO_TEAM_IDS,
+    checkpointId: "league",
+    sprite: "/journey/bruno.png",
+  },
+  {
+    id: "agatha",
+    label: "Agatha",
+    detail: "Liga Pokémon",
+    teamIds: AGATHA_TEAM_IDS,
+    checkpointId: "league",
+    sprite: "/journey/agatha.png",
+  },
+  {
+    id: "lance",
+    label: "Lance",
+    detail: "Liga Pokémon",
+    teamIds: LANCE_TEAM_IDS,
+    checkpointId: "league",
+    sprite: "/journey/lance.png",
+  },
 ];
 
 const GAMES = new Set<JourneyGameId>(JOURNEY_GAMES.map((game) => game.id));
@@ -426,7 +492,8 @@ function parseCheckpoint(value: unknown): JourneyCheckpointId | null {
     value === "fuchsia" ||
     value === "saffron" ||
     value === "cinnabar" ||
-    value === "viridian-gym"
+    value === "viridian-gym" ||
+    value === "league"
   ) {
     return value;
   }
@@ -442,7 +509,11 @@ function parseBattle(value: unknown): JourneyBattleId | null {
     value === "koga" ||
     value === "sabrina" ||
     value === "blaine" ||
-    value === "giovanni"
+    value === "giovanni" ||
+    value === "lorelei" ||
+    value === "bruno" ||
+    value === "agatha" ||
+    value === "lance"
   ) {
     return value;
   }

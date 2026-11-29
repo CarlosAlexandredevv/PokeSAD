@@ -18,7 +18,13 @@ import {
   BLAINE_TEAM_IDS,
   CINNABAR_FIRERED_IDS,
   CINNABAR_LEAFGREEN_IDS,
+  AGATHA_TEAM_IDS,
+  BRUNO_TEAM_IDS,
   GIOVANNI_TEAM_IDS,
+  LANCE_TEAM_IDS,
+  LEAGUE_FIRERED_IDS,
+  LEAGUE_LEAFGREEN_IDS,
+  LORELEI_TEAM_IDS,
   SABRINA_TEAM_IDS,
   SAFFRON_FIRERED_IDS,
   SAFFRON_LEAFGREEN_IDS,
@@ -380,6 +386,63 @@ test("o ginásio de Viridian abre a Safari e a Kindle Road", () => {
   assert.deepEqual(allowlistFor(selectBattle("giovanni", "leafgreen")), VIRIDIAN_GYM_LEAFGREEN_IDS);
 });
 
+test("Lorelei é Dewgong, Cloyster, Slowbro, Jynx e Lapras e liga a Liga", () => {
+  assert.deepEqual([...LORELEI_TEAM_IDS], [87, 91, 80, 124, 131]);
+  assert.deepEqual(selectBattle("lorelei", "leafgreen"), {
+    gameId: "leafgreen",
+    checkpointId: "league",
+    battleId: "lorelei",
+  });
+  assert.deepEqual(teamIdsForBattle("lorelei"), LORELEI_TEAM_IDS);
+  assert.deepEqual(
+    parseJourney(serializeJourney(selectBattle("lorelei", "firered"))),
+    selectBattle("lorelei", "firered"),
+  );
+});
+
+test("Bruno repete Onix e liga a Liga", () => {
+  assert.deepEqual([...BRUNO_TEAM_IDS], [95, 107, 106, 95, 68]);
+  assert.deepEqual(selectBattle("bruno", "firered"), {
+    gameId: "firered",
+    checkpointId: "league",
+    battleId: "bruno",
+  });
+  assert.deepEqual(teamIdsForBattle("bruno"), BRUNO_TEAM_IDS);
+});
+
+test("Agatha repete Gengar e liga a Liga", () => {
+  assert.deepEqual([...AGATHA_TEAM_IDS], [94, 42, 93, 24, 94]);
+  assert.deepEqual(selectBattle("agatha", "leafgreen"), {
+    gameId: "leafgreen",
+    checkpointId: "league",
+    battleId: "agatha",
+  });
+  assert.deepEqual(teamIdsForBattle("agatha"), AGATHA_TEAM_IDS);
+});
+
+test("Lance é Gyarados, dois Dragonair, Aerodactyl e Dragonite e liga a Liga", () => {
+  assert.deepEqual([...LANCE_TEAM_IDS], [130, 148, 148, 142, 149]);
+  assert.deepEqual(selectBattle("lance", "firered"), {
+    gameId: "firered",
+    checkpointId: "league",
+    battleId: "lance",
+  });
+  assert.deepEqual(teamIdsForBattle("lance"), LANCE_TEAM_IDS);
+});
+
+const LEAGUE_OUT = [68, 76, 91, 94, 106, 107, 124, 130, 142, 146, 147, 148, 149];
+
+test("a Liga conserva o marco de Viridian e deixa troca, pesca e fósseis de fora", () => {
+  assert.deepEqual(LEAGUE_FIRERED_IDS, VIRIDIAN_GYM_FIRERED_IDS);
+  assert.deepEqual(LEAGUE_LEAFGREEN_IDS, VIRIDIAN_GYM_LEAFGREEN_IDS);
+  for (const id of LEAGUE_OUT) {
+    assert.equal(LEAGUE_FIRERED_IDS.includes(id), false, `id ${id} fora do FireRed`);
+    assert.equal(LEAGUE_LEAFGREEN_IDS.includes(id), false, `id ${id} fora do LeafGreen`);
+  }
+  assert.deepEqual(allowlistFor(selectBattle("lance", "firered")), LEAGUE_FIRERED_IDS);
+  assert.deepEqual(allowlistFor(selectBattle("lorelei", "leafgreen")), LEAGUE_LEAFGREEN_IDS);
+});
+
 test("cada luta mostra a foto do líder", () => {
   assert.deepEqual(
     JOURNEY_BATTLES.map((battle) => [battle.id, battle.sprite]),
@@ -392,6 +455,10 @@ test("cada luta mostra a foto do líder", () => {
       ["sabrina", "/journey/sabrina.png"],
       ["blaine", "/journey/blaine.png"],
       ["giovanni", "/journey/giovanni.png"],
+      ["lorelei", "/journey/lorelei.png"],
+      ["bruno", "/journey/bruno.png"],
+      ["agatha", "/journey/agatha.png"],
+      ["lance", "/journey/lance.png"],
     ],
   );
   for (const battle of JOURNEY_BATTLES) {
