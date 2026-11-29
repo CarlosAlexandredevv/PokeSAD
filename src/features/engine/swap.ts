@@ -1,4 +1,4 @@
-import { speciesEvolves } from "../pokemon/evolutions.ts";
+import { isEvolution } from "../pokemon/evolutions.ts";
 import { filterByRegions, type RegionId } from "../pokemon/generations.ts";
 import { POKEMON_POOL, type Pokemon } from "../pokemon/pool.ts";
 import { teamSwapImpact } from "./coverage.ts";
@@ -185,7 +185,7 @@ export function getSwapRecommendations(
       !excludedIds.has(pokemon.id) &&
       (allowedIds === null || allowedIds.has(pokemon.id)) &&
       (journeyIds === null || journeyIds.has(pokemon.id)) &&
-      (!withoutEvolutions || !speciesEvolves(pokemon.id)),
+      (!withoutEvolutions || !isEvolution(pokemon.id)),
   );
 
   const scoredCandidates = candidatePool.map((candidate) => {

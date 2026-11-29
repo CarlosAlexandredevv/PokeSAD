@@ -1,4 +1,4 @@
-import { speciesEvolves } from "../pokemon/evolutions.ts";
+import { isEvolution } from "../pokemon/evolutions.ts";
 import { filterByRegions, type RegionId } from "../pokemon/generations.ts";
 import { POKEMON_POOL, type Pokemon } from "../pokemon/pool.ts";
 import {
@@ -49,7 +49,7 @@ function candidates(
       !excluded.has(pokemon.id) &&
       (allowed === null || allowed.has(pokemon.id)) &&
       (journey === null || journey.has(pokemon.id)) &&
-      (!withoutEvolutions || !speciesEvolves(pokemon.id)),
+      (!withoutEvolutions || !isEvolution(pokemon.id)),
   );
 }
 

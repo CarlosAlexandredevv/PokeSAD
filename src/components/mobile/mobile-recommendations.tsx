@@ -293,7 +293,7 @@ export function MobileRecommendations({
                   {allowIds
                     ? JOURNEY_EMPTY_MESSAGE
                     : withoutEvolutions
-                      ? "Nenhum Pokémon sem evolução entra nesse ranking."
+                      ? "Nenhum Pokémon de primeira forma entra nesse ranking."
                       : "Verifique os filtros de região ou desligue o filtro da Box."}
                 </p>
                 <Button
@@ -690,7 +690,7 @@ export function MobileRecommendations({
                     Sem evoluções
                   </span>
                   <span className="v3-caption text-[0.75rem] text-v3-ink-2">
-                    Só espécies que não evoluem
+                    Só a primeira forma
                   </span>
                 </div>
                 <input

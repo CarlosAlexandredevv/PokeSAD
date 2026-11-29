@@ -31,6 +31,7 @@ import { allowlistFor, JOURNEY_EMPTY_MESSAGE } from "@/features/journey/journey"
 import { useJourney } from "@/features/journey/use-journey";
 import { useNoEvolutionPreference } from "@/features/pokemon/use-no-evolution";
 import { JourneyPanel } from "@/components/journey-panel";
+import { FilterCarousel } from "@/components/filter-carousel";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
 import { FullTeamSkeleton, RankingSkeleton } from "@/components/loading-skeletons";
 import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
@@ -496,7 +497,11 @@ export function RecommendationView({
               REGIÃO
             </h2>
 
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,6.5rem),1fr))] gap-1.5">
+            <div className="flex flex-col gap-1.5">
+              <FilterCarousel
+                label="região"
+                arrowClassName="border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
+              >
               <button
                 type="button"
                 aria-pressed={regions.length === 0}
@@ -504,7 +509,7 @@ export function RecommendationView({
                   playRetroSelectSound();
                   onRegionsChange([]);
                 }}
-                className={`v3-font-pixel cursor-pointer rounded-none border-2 px-2 py-1.5 text-center text-[0.75rem] font-bold uppercase transition-colors ${
+                className={`v3-font-pixel shrink-0 snap-start cursor-pointer rounded-none border-2 px-2 py-1.5 text-center text-[0.75rem] font-bold uppercase whitespace-nowrap transition-colors ${
                   regions.length === 0
                     ? "border-v3-ink bg-v3-gold text-v3-ink"
                     : "border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
@@ -521,7 +526,7 @@ export function RecommendationView({
                     type="button"
                     aria-pressed={active}
                     onClick={() => toggleRegion(region.id)}
-                    className={`v3-font-pixel cursor-pointer rounded-none border-2 px-2 py-1.5 text-center text-[0.75rem] font-bold uppercase transition-colors ${
+                    className={`v3-font-pixel shrink-0 snap-start cursor-pointer rounded-none border-2 px-2 py-1.5 text-center text-[0.75rem] font-bold uppercase whitespace-nowrap transition-colors ${
                       active
                         ? "border-v3-ink bg-v3-gold text-v3-ink"
                         : "border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
@@ -531,12 +536,13 @@ export function RecommendationView({
                   </button>
                 );
               })}
+              </FilterCarousel>
 
               <button
                 type="button"
                 aria-pressed={useBox}
                 onClick={toggleUseBox}
-                className={`v3-font-pixel col-span-full mt-1 cursor-pointer rounded-none border-2 px-2 py-1.5 text-center text-[0.75rem] font-bold uppercase transition-colors ${
+                className={`v3-font-pixel mt-1 cursor-pointer rounded-none border-2 px-2 py-1.5 text-center text-[0.75rem] font-bold uppercase transition-colors ${
                   useBox
                     ? "border-v3-ink bg-v3-blue text-white"
                     : "border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
@@ -549,7 +555,8 @@ export function RecommendationView({
                 type="button"
                 aria-pressed={withoutEvolutions}
                 onClick={toggleNoEvolution}
-                className={`v3-font-pixel col-span-full cursor-pointer rounded-none border-2 px-2 py-1.5 text-center text-[0.75rem] font-bold uppercase transition-colors ${
+                title="Só a primeira forma. Charmander entra; Charmeleon e Charizard saem."
+                className={`v3-font-pixel cursor-pointer rounded-none border-2 px-2 py-1.5 text-center text-[0.75rem] font-bold uppercase transition-colors ${
                   withoutEvolutions
                     ? "border-v3-ink bg-v3-gold text-v3-ink"
                     : "border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
@@ -717,7 +724,7 @@ export function RecommendationView({
               ) : ranking.length === 0 && withoutEvolutions ? (
                 <V3Panel tone="cream" className="p-8 text-center">
                   <p className="v3-body text-v3-ink-2">
-                    Nenhum Pokémon sem evolução entra nesse ranking.
+                    Nenhum Pokémon de primeira forma entra nesse ranking.
                   </p>
                 </V3Panel>
               ) : ranking.length === 0 ? (

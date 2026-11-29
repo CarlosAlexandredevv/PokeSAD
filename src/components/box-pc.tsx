@@ -473,6 +473,7 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
 
               <button
                 type="button"
+                title="Só a primeira forma. Charmander entra; Charmeleon e Charizard saem."
                 aria-pressed={withoutEvolutions}
                 onClick={() => {
                   playRetroSelectSound();

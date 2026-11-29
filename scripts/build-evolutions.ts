@@ -45,9 +45,11 @@ function speciesId(url: string): number {
   return Number(match[1]);
 }
 
-function collectEvolving(link: EvolutionLink, evolves: Set<number>) {
-  if (link.evolves_to.length > 0) evolves.add(speciesId(link.species.url));
-  for (const next of link.evolves_to) collectEvolving(next, evolves);
+function collectEvolved(link: EvolutionLink, evolved: Set<number>) {
+  for (const next of link.evolves_to) {
+    evolved.add(speciesId(next.species.url));
+    collectEvolved(next, evolved);
+  }
 }
 
 async function listChains(): Promise<string[]> {
@@ -64,7 +66,7 @@ async function listChains(): Promise<string[]> {
 
 async function buildEvolutions() {
   const urls = await listChains();
-  const evolves = new Set<number>();
+  const evolved = new Set<number>();
   const batchSize = 20;
 
   for (let index = 0; index < urls.length; index += batchSize) {
@@ -72,24 +74,24 @@ async function buildEvolutions() {
     const chains = await Promise.all(
       batch.map((url) => fetchJson<EvolutionChain>(url)),
     );
-    for (const chain of chains) collectEvolving(chain.chain, evolves);
+    for (const chain of chains) collectEvolved(chain.chain, evolved);
     console.log(`Cadeias lidas: ${Math.min(index + batchSize, urls.length)}/${urls.length}`);
     if (index + batchSize < urls.length) await delay(150);
   }
 
-  const ids = [...evolves].sort((a, b) => a - b);
-  const mustEvolve = [1, 2, 4, 5, 25, 74, 75, 129, 133, 172];
-  const mustNotEvolve = [3, 6, 26, 76, 128, 130, 134];
-  for (const id of mustEvolve) {
-    if (!evolves.has(id)) throw new Error(`Espécie ${id} deveria evoluir.`);
+  const ids = [...evolved].sort((a, b) => a - b);
+  const mustBeEvolution = [2, 3, 5, 6, 25, 26, 75, 76, 130, 134];
+  const mustBeBase = [1, 4, 74, 128, 129, 132, 133, 172];
+  for (const id of mustBeEvolution) {
+    if (!evolved.has(id)) throw new Error(`Espécie ${id} deveria ser uma evolução.`);
   }
-  for (const id of mustNotEvolve) {
-    if (evolves.has(id)) throw new Error(`Espécie ${id} não deveria evoluir.`);
+  for (const id of mustBeBase) {
+    if (evolved.has(id)) throw new Error(`Espécie ${id} deveria ser a primeira forma.`);
   }
 
-  const outPath = path.join(process.cwd(), "data", "evolves.json");
+  const outPath = path.join(process.cwd(), "data", "evolved.json");
   await fs.writeFile(outPath, `${JSON.stringify(ids, null, 2)}\n`, "utf-8");
-  console.log(`Salvas ${ids.length} espécies que evoluem em data/evolves.json`);
+  console.log(`Salvas ${ids.length} espécies que já são evolução em data/evolved.json`);
 }
 
 buildEvolutions().catch((error) => {

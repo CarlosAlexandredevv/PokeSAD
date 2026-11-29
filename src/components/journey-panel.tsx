@@ -20,6 +20,7 @@ import {
 } from "@/features/journey/journey";
 import { useJourney, writeJourney } from "@/features/journey/use-journey";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
+import { FilterCarousel } from "@/components/filter-carousel";
 
 type JourneyPanelProps = {
   tone: "cream" | "night";
@@ -65,7 +66,7 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
       >
         Jornada
       </h2>
-      <ChoiceRow label="Jogo">
+      <ChoiceRow label="Jogo" night={night}>
         <ChoiceButton
           night={night}
           pressed={selection.gameId === null}
@@ -90,7 +91,7 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
 
       {selection.gameId ? (
         <>
-          <ChoiceRow label="Meu inicial">
+          <ChoiceRow label="Meu inicial" night={night}>
             {JOURNEY_STARTERS.map((starter) => (
               <ChoiceButton
                 key={starter.id}
@@ -109,7 +110,7 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
               </ChoiceButton>
             ))}
           </ChoiceRow>
-          <ChoiceRow label="Onde eu estou">
+          <ChoiceRow label="Onde eu estou" night={night}>
             <ChoiceButton
               night={night}
               pressed={selection.checkpointId === null}
@@ -129,32 +130,35 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
             ))}
           </ChoiceRow>
           {mode === "opponent" ? (
-            <ChoiceRow label="Contra quem">
+            <>
+              <ChoiceRow label="Contra quem" night={night}>
               <ChoiceButton
                 night={night}
+                wide
                 pressed={selection.battleId === null}
                 onClick={() => choose(clearBattle(selection))}
               >
                 Montar na mão
               </ChoiceButton>
-              {JOURNEY_BATTLES.filter((battle) => !battle.id.startsWith("blue-")).map((battle) => (
-                <ChoiceButton
-                  key={battle.id}
-                  night={night}
-                  pressed={selection.battleId === battle.id}
-                  onClick={() => chooseBattle(battle.id)}
-                  sprite={battle.sprite}
-                  detail={battle.detail}
-                >
-                  {battle.label}
-                </ChoiceButton>
-              ))}
+                {JOURNEY_BATTLES.filter((battle) => !battle.id.startsWith("blue-")).map((battle) => (
+                  <ChoiceButton
+                    key={battle.id}
+                    night={night}
+                    pressed={selection.battleId === battle.id}
+                    onClick={() => chooseBattle(battle.id)}
+                    sprite={battle.sprite}
+                    detail={battle.detail}
+                  >
+                    {battle.label}
+                  </ChoiceButton>
+                ))}
+              </ChoiceRow>
               <BlueCarousel
                 night={night}
                 selection={selection}
                 onFight={chooseBattle}
               />
-            </ChoiceRow>
+            </>
           ) : null}
         </>
       ) : null}
@@ -250,11 +254,24 @@ function BlueCarousel({
   );
 }
 
-function ChoiceRow({ label, children }: { label: string; children: ReactNode }) {
+function ChoiceRow({
+  label,
+  night,
+  children,
+}: {
+  label: string;
+  night: boolean;
+  children: ReactNode;
+}) {
+  const arrow = night
+    ? "border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream"
+    : "border-v3-ink/30 bg-white text-v3-ink hover:border-v3-ink";
   return (
-    <div className="mt-2.5 flex flex-col gap-1.5">
+    <div className="mt-2.5 flex min-w-0 flex-col gap-1.5">
       <span className="v3-caption text-[0.75rem] font-semibold uppercase">{label}</span>
-      <div className="flex flex-wrap gap-1.5">{children}</div>
+      <FilterCarousel label={label} arrowClassName={arrow}>
+        {children}
+      </FilterCarousel>
     </div>
   );
 }
@@ -265,6 +282,7 @@ function ChoiceButton({
   onClick,
   sprite,
   detail,
+  wide = false,
   children,
 }: {
   night: boolean;
@@ -272,6 +290,7 @@ function ChoiceButton({
   onClick: () => void;
   sprite?: string;
   detail?: string;
+  wide?: boolean;
   children: ReactNode;
 }) {
   const face = pressed
@@ -284,7 +303,7 @@ function ChoiceButton({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`v3-font-pixel flex min-h-11 cursor-pointer items-center gap-2 rounded-none border-2 px-2.5 py-1.5 text-left text-[0.75rem] font-bold uppercase transition-colors ${sprite ? "w-full" : ""} ${face}`}
+      className={`v3-font-pixel flex min-h-11 shrink-0 snap-start cursor-pointer items-center gap-2 rounded-none border-2 px-2.5 py-1.5 text-left text-[0.75rem] font-bold uppercase transition-colors ${sprite || wide ? "min-w-full basis-full" : ""} ${face}`}
     >
       {sprite ? (
         <Image
