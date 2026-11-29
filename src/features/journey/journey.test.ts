@@ -18,6 +18,7 @@ import {
   BLAINE_TEAM_IDS,
   CINNABAR_FIRERED_IDS,
   CINNABAR_LEAFGREEN_IDS,
+  GIOVANNI_TEAM_IDS,
   SABRINA_TEAM_IDS,
   SAFFRON_FIRERED_IDS,
   SAFFRON_LEAFGREEN_IDS,
@@ -25,6 +26,8 @@ import {
   VERMILION_FIRERED_IDS,
   VERMILION_LEAFGREEN_IDS,
   VIRIDIAN_FOREST_IDS,
+  VIRIDIAN_GYM_FIRERED_IDS,
+  VIRIDIAN_GYM_LEAFGREEN_IDS,
   allowlistFor,
   clearBattle,
   journeyExhausted,
@@ -339,6 +342,44 @@ test("Cinnabar abre a mansão e o Tangela e deixa Ponyta de fora", () => {
   assert.deepEqual(allowlistFor(selectBattle("blaine", "leafgreen")), CINNABAR_LEAFGREEN_IDS);
 });
 
+test("Giovanni repete Rhyhorn e liga o ginásio de Viridian", () => {
+  assert.deepEqual([...GIOVANNI_TEAM_IDS], [111, 51, 31, 34, 111]);
+  assert.deepEqual(selectBattle("giovanni", "firered"), {
+    gameId: "firered",
+    checkpointId: "viridian-gym",
+    battleId: "giovanni",
+  });
+  assert.deepEqual(teamIdsForBattle("giovanni"), GIOVANNI_TEAM_IDS);
+});
+
+const VIRIDIAN_GYM_IN = [77, 78, 102, 103, 111, 112, 113, 115, 128, 206];
+const VIRIDIAN_GYM_OUT = [144, 218, 246];
+
+test("o ginásio de Viridian abre a Safari e a Kindle Road", () => {
+  for (const id of CINNABAR_FIRERED_IDS) {
+    assert.equal(VIRIDIAN_GYM_FIRERED_IDS.includes(id), true, `id ${id} continua no FireRed`);
+  }
+  for (const id of CINNABAR_LEAFGREEN_IDS) {
+    assert.equal(VIRIDIAN_GYM_LEAFGREEN_IDS.includes(id), true, `id ${id} continua no LeafGreen`);
+  }
+  for (const id of VIRIDIAN_GYM_IN) {
+    assert.equal(VIRIDIAN_GYM_FIRERED_IDS.includes(id), true, `id ${id} entra no FireRed`);
+    assert.equal(VIRIDIAN_GYM_LEAFGREEN_IDS.includes(id), true, `id ${id} entra no LeafGreen`);
+  }
+  assert.equal(VIRIDIAN_GYM_FIRERED_IDS.includes(123), true);
+  assert.equal(VIRIDIAN_GYM_LEAFGREEN_IDS.includes(123), false);
+  assert.equal(VIRIDIAN_GYM_LEAFGREEN_IDS.includes(126), true);
+  assert.equal(VIRIDIAN_GYM_LEAFGREEN_IDS.includes(127), true);
+  assert.equal(VIRIDIAN_GYM_FIRERED_IDS.includes(126), false);
+  assert.equal(VIRIDIAN_GYM_FIRERED_IDS.includes(127), false);
+  for (const id of VIRIDIAN_GYM_OUT) {
+    assert.equal(VIRIDIAN_GYM_FIRERED_IDS.includes(id), false, `id ${id} fora do FireRed`);
+    assert.equal(VIRIDIAN_GYM_LEAFGREEN_IDS.includes(id), false, `id ${id} fora do LeafGreen`);
+  }
+  assert.deepEqual(allowlistFor(selectBattle("giovanni", "firered")), VIRIDIAN_GYM_FIRERED_IDS);
+  assert.deepEqual(allowlistFor(selectBattle("giovanni", "leafgreen")), VIRIDIAN_GYM_LEAFGREEN_IDS);
+});
+
 test("cada luta mostra a foto do líder", () => {
   assert.deepEqual(
     JOURNEY_BATTLES.map((battle) => [battle.id, battle.sprite]),
@@ -350,6 +391,7 @@ test("cada luta mostra a foto do líder", () => {
       ["koga", "/journey/koga.png"],
       ["sabrina", "/journey/sabrina.png"],
       ["blaine", "/journey/blaine.png"],
+      ["giovanni", "/journey/giovanni.png"],
     ],
   );
   for (const battle of JOURNEY_BATTLES) {
