@@ -227,6 +227,7 @@ export function PokemonSearchModal({
 
               <button
                 type="button"
+                title="Só a primeira forma. Charmander entra; Charmeleon e Charizard saem."
                 aria-pressed={withoutEvolutions}
                 onClick={() => {
                   playRetroSelectSound();

@@ -68,9 +68,14 @@ test("combina busca, tipo e região", () => {
   assert.equal(result[0].name, "charizard");
 });
 
-test("sem evoluções deixa só quem não evolui", () => {
+test("sem evoluções deixa a primeira forma e tira quem já é evolução", () => {
   const result = filterPokemon(pool, { withoutEvolutions: true });
-  assert.deepEqual(result.map((pokemon) => pokemon.name), ["charizard"]);
+  assert.deepEqual(result.map((pokemon) => pokemon.name), [
+    "bulbasaur",
+    "charmander",
+    "squirtle",
+    "chikorita",
+  ]);
 });
 
 test("sem evoluções desligado mantém quem ainda evolui", () => {

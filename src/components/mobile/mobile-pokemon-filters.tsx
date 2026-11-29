@@ -1,6 +1,7 @@
 "use client";
 
 import { Filter } from "lucide-react";
+import { FilterCarousel } from "@/components/filter-carousel";
 import { REGIONS, type RegionId } from "@/features/pokemon/generations";
 import { TYPE_COLORS } from "@/features/pokemon/types";
 
@@ -60,6 +61,7 @@ export function MobilePokemonFilters({
             className="size-4 shrink-0 accent-v3-blue"
           />
           Sem evoluções
+          <span className="text-v3-ink-2">· primeira forma</span>
         </label>
         <fieldset className="mt-4 min-w-0">
           <legend className="v3-font-pixel text-[0.8125rem] font-bold uppercase text-v3-ink">
@@ -68,11 +70,15 @@ export function MobilePokemonFilters({
           <p className="v3-caption mt-1 text-[0.75rem] text-v3-ink-2">
             Nenhuma marcada inclui todas as regiões.
           </p>
-          <div className="mt-2 grid grid-cols-2 gap-x-3">
+          <FilterCarousel
+            label="regiões"
+            className="mt-2"
+            arrowClassName="border-v3-ink bg-white text-v3-ink hover:bg-v3-cream-2"
+          >
             {REGIONS.map((region) => (
               <label
                 key={region.id}
-                className="v3-font-mono flex min-h-11 min-w-0 cursor-pointer items-center gap-2 text-[0.8125rem] text-v3-ink"
+                className="v3-font-mono flex min-h-11 shrink-0 snap-start cursor-pointer items-center gap-2 px-1 text-[0.8125rem] whitespace-nowrap text-v3-ink"
               >
                 <input
                   type="checkbox"
@@ -86,10 +92,10 @@ export function MobilePokemonFilters({
                   }
                   className="size-4 shrink-0 accent-v3-blue"
                 />
-                <span className="min-w-0 break-words">{region.label}</span>
+                <span>{region.label}</span>
               </label>
             ))}
-          </div>
+          </FilterCarousel>
         </fieldset>
         {count > 0 && (
           <button

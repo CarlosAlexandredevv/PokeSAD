@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { VIRIDIAN_FOREST_IDS } from "../journey/journey.ts";
-import { speciesEvolves } from "../pokemon/evolutions.ts";
+import { isEvolution } from "../pokemon/evolutions.ts";
 import { getPokemonById } from "../pokemon/pool.ts";
 import { getRecommendations } from "./recommend.ts";
 
@@ -111,7 +111,7 @@ test("jornada sem espécie não completa o time com a Pokédex", () => {
   );
 });
 
-test("sem evoluções tira quem ainda evolui do ranking e do time completo", () => {
+test("sem evoluções recomenda a primeira forma e tira quem já é evolução", () => {
   const result = getRecommendations(
     [],
     [charizard],
@@ -123,12 +123,15 @@ test("sem evoluções tira quem ainda evolui do ranking e do time completo", () 
     null,
     true,
   );
-  assert.equal(result.ranking.some((row) => row.pokemon.id === 4), false);
-  assert.equal(result.ranking.some((row) => row.pokemon.id === golem.id), true);
+  assert.equal(result.ranking.some((row) => row.pokemon.id === 4), true);
+  assert.equal(result.ranking.some((row) => row.pokemon.id === 5), false);
+  assert.equal(result.ranking.some((row) => row.pokemon.id === 6), false);
+  assert.equal(result.ranking.some((row) => row.pokemon.id === golem.id), false);
+  assert.equal(result.ranking.some((row) => row.pokemon.id === 74), true);
   for (const row of result.ranking) {
-    assert.equal(speciesEvolves(row.pokemon.id), false, row.pokemon.name);
+    assert.equal(isEvolution(row.pokemon.id), false, row.pokemon.name);
   }
-  assert.ok(result.fullTeamPreview?.every((pokemon) => !speciesEvolves(pokemon.id)));
+  assert.ok(result.fullTeamPreview?.every((pokemon) => !isEvolution(pokemon.id)));
 });
 
 test("sem box, Golem e Gyarados contra Charizard mantêm o score obrigatório", () => {
