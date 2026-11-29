@@ -29,16 +29,26 @@ export type JourneyBattleId =
   | "agatha"
   | "lance";
 
+export type JourneyStarterId = "bulbasaur" | "charmander" | "squirtle";
+
+export const JOURNEY_STARTERS: readonly { id: JourneyStarterId; label: string }[] = [
+  { id: "bulbasaur", label: "Bulbasaur" },
+  { id: "charmander", label: "Charmander" },
+  { id: "squirtle", label: "Squirtle" },
+];
+
 export type JourneySelection = {
   gameId: JourneyGameId | null;
   checkpointId: JourneyCheckpointId | null;
   battleId: JourneyBattleId | null;
+  starterId: JourneyStarterId | null;
 };
 
 export const JOURNEY_NONE: JourneySelection = {
   gameId: null,
   checkpointId: null,
   battleId: null,
+  starterId: null,
 };
 
 /** Grama das rotas 1, 2 e 22 e da Floresta de Viridian, mais evolução por nível. */
@@ -466,7 +476,7 @@ export function selectGame(
   if (current.gameId && GAMES.has(current.gameId) && GAMES.has(gameId)) {
     return { ...current, gameId };
   }
-  return { gameId, checkpointId: null, battleId: null };
+  return { gameId, checkpointId: null, battleId: null, starterId: null };
 }
 
 export function selectCheckpoint(
@@ -477,6 +487,7 @@ export function selectCheckpoint(
     gameId: current.gameId,
     checkpointId,
     battleId: current.battleId,
+    starterId: current.starterId,
   };
 }
 
@@ -490,7 +501,15 @@ export function selectBattle(
     gameId,
     checkpointId: battle.checkpointId,
     battleId: battle.id,
+    starterId: null,
   };
+}
+
+export function selectStarter(
+  current: JourneySelection,
+  starterId: JourneyStarterId,
+): JourneySelection {
+  return { ...current, starterId };
 }
 
 export function clearBattle(current: JourneySelection): JourneySelection {
@@ -526,6 +545,11 @@ function parseCheckpoint(value: unknown): JourneyCheckpointId | null {
   return null;
 }
 
+function parseStarter(value: unknown): JourneyStarterId | null {
+  if (value === "bulbasaur" || value === "charmander" || value === "squirtle") return value;
+  return null;
+}
+
 function parseBattle(value: unknown): JourneyBattleId | null {
   if (
     value === "brock" ||
@@ -556,6 +580,7 @@ export function parseJourney(raw: string | null): JourneySelection {
       gameId,
       checkpointId: parseCheckpoint(data.checkpointId),
       battleId: parseBattle(data.battleId),
+      starterId: parseStarter(data.starterId),
     };
   } catch {
     return JOURNEY_NONE;
