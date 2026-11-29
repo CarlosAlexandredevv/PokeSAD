@@ -6,6 +6,8 @@ import {
   DEFAULT_VLIBRAS_OPTIONS,
   isVLibrasElementMounted,
   buildVLibrasOptions,
+  pinVLibrasToCorner,
+  VLIBRAS_CORNER_STYLE,
 } from "./vlibras.ts";
 
 test("URL do script oficial do VLibras", () => {
@@ -34,6 +36,32 @@ test("buildVLibrasOptions aplica overrides sem vazar dados", () => {
   assert.equal(custom.position, "L");
   assert.equal(custom.avatar, "hosana");
   assert.equal(custom.rootPath, "https://vlibras.gov.br/app");
+});
+
+test("o botão do VLibras vai para o canto inferior uma única vez", () => {
+  assert.match(VLIBRAS_CORNER_STYLE, /bottom: 1rem/);
+  assert.match(VLIBRAS_CORNER_STYLE, /5rem \+ env\(safe-area-inset-bottom/);
+
+  const appended: { id: string; text: string }[] = [];
+  const shadow = {
+    getElementById: (id: string) => appended.find((node) => node.id === id) ?? null,
+    appendChild: (node: { id: string; textContent: string }) => {
+      appended.push({ id: node.id, text: node.textContent });
+    },
+  };
+  const doc = {
+    getElementById: (id: string) =>
+      id === "vlibras-access-wrapper" ? { shadowRoot: shadow } : null,
+    createElement: () => ({ id: "", textContent: "" }),
+  } as unknown as Document;
+
+  assert.equal(pinVLibrasToCorner(doc), true);
+  assert.equal(appended.length, 1);
+  assert.equal(appended[0]?.id, "vlibras-corner-style");
+  assert.match(appended[0]?.text ?? "", /bottom: 1rem/);
+  assert.equal(pinVLibrasToCorner(doc), true);
+  assert.equal(appended.length, 1);
+  assert.equal(pinVLibrasToCorner({ getElementById: () => null } as unknown as Document), false);
 });
 
 test("isVLibrasElementMounted detecta ausência e presença do wrapper", () => {

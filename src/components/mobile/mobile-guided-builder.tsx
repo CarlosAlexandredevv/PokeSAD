@@ -140,7 +140,7 @@ export function MobileGuidedBuilder({
   }, [mode, opponentTeam.length, allyTeam.length]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto pt-[min(1rem,3.5vw)] pr-[4.25rem] pb-6 pl-[min(1rem,3.5vw)] text-v3-cream">
+    <div className="flex min-h-0 flex-1 flex-col overflow-x-clip overflow-y-auto p-[min(1rem,3.5vw)] pb-20 text-v3-cream">
       {/* Cabeçalho */}
       <div className="mb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
