@@ -96,6 +96,7 @@ scripts/build-pool.ts       gera data/pool.json a partir da PokéAPI
 - **RN13** Pool de candidatos: todas as espécies da Pokédex nacional (ids 1 até o total de `pokemon-species` na PokéAPI). Formas alternativas ficam de fora.
 - **RN14** No time azul, o sorteio aleatório aceita o filtro **DA BOX**. Desligado, a fonte é a Pokédex. Ligado, a fonte é a interseção da box com o pool. A escolha fica em `localStorage` na chave `pokesad-random-box` (`"on"` ou `"off"`) e começa desligada. O time vermelho continua na Pokédex inteira. Box vazia, ou box já toda no time sem substituir, não altera o time e avisa.
 - **RN15** Com o time aliado completo (6 Pokémon), o motor avalia cada membro em Leave-One-Out sobre os outros 5 usando a mesma fórmula do modo ativo e pesos atuais, aponta automaticamente o elo mais fraco (menor score; desempate: menor BST, depois maior ID) e permite ao usuário escolher qualquer membro para simular trocas 1-por-1. Os 6 membros atuais ficam excluídos do ranking de substitutos (`RN02`), e cada sugestão informa o delta de score e o impacto real 6-vs-6 (incluindo cobertura perdida).
+- **RN16** A jornada é opcional. Sem jogo escolhido, o pool de candidatos continua a Pokédex nacional (`RN13`), respeitando região e box. Com o marco FireRed / LeafGreen até a Floresta de Viridian, o pool da recomendação e da troca é a interseção desse marco com os filtros já ativos. O marco contém as espécies da grama das rotas 1, 2 e 22 e da Floresta de Viridian, mais as evoluções por nível dessas espécies. Evolução por pedra, troca, pesca, surfe e os iniciais ficam de fora. Escolher a luta do Brock preenche o time adversário com Geodude e Onix, nessa ordem, ativa o modo oponente e liga esse marco. A escolha fica em `localStorage` na chave `pokesad-journey` e começa desligada (`"off"`). Se o marco não deixar candidato, a tela avisa e não altera o time.
 
 ## Modelo de pontuação
 
@@ -276,10 +277,10 @@ During the current user request, retain anonymized facts as feedback candidates 
 - Missing, unclear, or conflicting documentation
 - Unexpected CLI, codemod, Skill, or upgrade behavior and non-obvious workarounds
 
-Continue the current user request without reporting immediately. Ignore routine debugging and unverified changes. Never retain code, logs, paths, URLs, secrets, personal information, or project-specific data.
+Continue the current user request without reporting immediately. Routine debugging is not feedback. Verify changes before retaining them as feedback candidates. Never retain code, logs, paths, URLs, secrets, personal information, or project-specific data.
 
-Keep a qualifying candidate through the reporting pass even if you resolve or work around it. A successful fix changes the report outcome; it does not erase the friction that qualified it.
+Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
 
-Before the final response, run one reporting pass. If candidates remain, from this file's directory run `node node_modules/next/dist/bin/next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
+Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
