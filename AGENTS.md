@@ -96,7 +96,28 @@ scripts/build-pool.ts       gera data/pool.json a partir da PokéAPI
 - **RN13** Pool de candidatos: todas as espécies da Pokédex nacional (ids 1 até o total de `pokemon-species` na PokéAPI). Formas alternativas ficam de fora.
 - **RN14** No time azul, o sorteio aleatório aceita o filtro **DA BOX**. Desligado, a fonte é a Pokédex. Ligado, a fonte é a interseção da box com o pool. A escolha fica em `localStorage` na chave `pokesad-random-box` (`"on"` ou `"off"`) e começa desligada. O time vermelho continua na Pokédex inteira. Box vazia, ou box já toda no time sem substituir, não altera o time e avisa.
 - **RN15** Com o time aliado completo (6 Pokémon), o motor avalia cada membro em Leave-One-Out sobre os outros 5 usando a mesma fórmula do modo ativo e pesos atuais, aponta automaticamente o elo mais fraco (menor score; desempate: menor BST, depois maior ID) e permite ao usuário escolher qualquer membro para simular trocas 1-por-1. Os 6 membros atuais ficam excluídos do ranking de substitutos (`RN02`), e cada sugestão informa o delta de score e o impacto real 6-vs-6 (incluindo cobertura perdida).
-- **RN16** A jornada é opcional. Sem jogo escolhido, o pool de candidatos continua a Pokédex nacional (`RN13`), respeitando região e box. Com o marco FireRed / LeafGreen até a Floresta de Viridian, o pool da recomendação e da troca é a interseção desse marco com os filtros já ativos. O marco contém as espécies da grama das rotas 1, 2 e 22 e da Floresta de Viridian, mais as evoluções por nível dessas espécies. Evolução por pedra, troca, pesca, surfe e os iniciais ficam de fora. Escolher a luta do Brock preenche o time adversário com Geodude e Onix, nessa ordem, ativa o modo oponente e liga esse marco. A escolha fica em `localStorage` na chave `pokesad-journey` e começa desligada (`"off"`). Se o marco não deixar candidato, a tela avisa e não altera o time.
+- **RN16** A jornada é opcional. Sem jogo escolhido, o pool de candidatos continua a Pokédex nacional (`RN13`), respeitando região e box. Com o marco FireRed / LeafGreen até a Floresta de Viridian, o pool da recomendação e da troca é a interseção desse marco com os filtros já ativos. O marco contém as espécies da grama das rotas 1, 2 e 22 e da Floresta de Viridian, mais as evoluções por nível dessas espécies. Evolução por pedra, troca, pesca, surfe e os iniciais ficam de fora. Escolher a luta do Brock preenche o time adversário com Geodude e Onix, nessa ordem, ativa o modo oponente e liga esse marco. A escolha fica em `localStorage` na chave `pokesad-journey` e começa desligada (`"off"`). Se o marco não deixar candidato, a tela avisa e não altera o time. **Contra quem** só aparece no modo oponente. No complementar ficam o jogo e o marco.
+
+## Próximos marcos da jornada
+
+Ainda não implementado. Cada ginásio entra como o Brock: um marco de espécies e uma luta de time fixo, sem mudar a fórmula. **Contra quem** continua só no modo oponente. São os times da primeira luta de FireRed e LeafGreen.
+
+O próximo corte é a **Misty** (Cerulean): Staryu e Starmie. O marco **Até Cerulean** soma a Floresta de Viridian com a Rota 3, o Monte Moon, a Rota 4 e as Rotas 24 e 25. A partir daqui FireRed e LeafGreen se separam (Oddish/Bellsprout, Ekans/Sandshrew). A Pedra da Lua entra, então Nidorino e Nidorina podem virar Nidoking e Nidoqueen. O Magikarp do vendedor do Centro Pokémon está nesse trecho. Como o modelo ignora nível, incluir esse Magikarp também inclui o Gyarados. Essa inclusão se decide na task da Misty.
+
+| Ordem | Líder | Marco | Time |
+| --- | --- | --- | --- |
+| 3 | Lt. Surge, Vermilion | Até Vermilion | Voltorb, Pikachu, Raichu |
+| 4 | Erika, Celadon | Até Celadon | Victreebel, Tangela, Vileplume |
+| 5 | Koga, Fuchsia | Até Fuchsia | Koffing, Muk, Koffing, Weezing |
+| 6 | Sabrina, Saffron | Até Saffron | Kadabra, Mr. Mime, Venomoth, Alakazam |
+| 7 | Blaine, Cinnabar | Até Cinnabar | Growlithe, Ponyta, Rapidash, Arcanine |
+| 8 | Giovanni, Viridian | Até o ginásio de Viridian | Rhyhorn, Dugtrio, Nidoqueen, Nidoking, Rhydon |
+
+O Koga repete Koffing. Antes dessa luta, o time adversário precisa aceitar a mesma espécie mais de uma vez. Hoje a arena recusa id repetido.
+
+Ficam de fora desta fila: golpe, habilidade, item, nível, revancha de ginásio e o rival Blue, cujo time muda com o inicial. Comparar Charmander, Squirtle e Bulbasaur contra Brock e Misty é outra task.
+
+Dois ajustes de tela acompanham a Misty: **Nenhum** desliga o filtro e deixa o time vermelho como está. No celular, o botão do VLibras cobre a lixeira do Onix.
 
 ## Modelo de pontuação
 
