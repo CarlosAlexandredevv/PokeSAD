@@ -10,8 +10,9 @@ export type JourneyCheckpointId =
   | "vermilion"
   | "celadon"
   | "fuchsia"
-  | "saffron";
-export type JourneyBattleId = "brock" | "misty" | "surge" | "erika" | "koga" | "sabrina";
+  | "saffron"
+  | "cinnabar";
+export type JourneyBattleId = "brock" | "misty" | "surge" | "erika" | "koga" | "sabrina" | "blaine";
 
 export type JourneySelection = {
   gameId: JourneyGameId | null;
@@ -137,6 +138,22 @@ export const SAFFRON_LEAFGREEN_IDS: readonly number[] = sortedUnique([
   79, 80,
 ]);
 
+/**
+ * Caminho até Cinnabar: Rotas 19, 20 e 21, Ilhas Espuma do Mar e a Mansão Pokémon,
+ * que guarda a chave do ginásio. Sem pesca, Articuno, fósseis ou Ilhas Sevii.
+ */
+const CINNABAR_SHARED_IDS: readonly number[] = [86, 87, 88, 89, 98, 99, 114, 116, 117];
+
+export const CINNABAR_FIRERED_IDS: readonly number[] = sortedUnique([
+  ...SAFFRON_FIRERED_IDS,
+  ...CINNABAR_SHARED_IDS,
+]);
+
+export const CINNABAR_LEAFGREEN_IDS: readonly number[] = sortedUnique([
+  ...SAFFRON_LEAFGREEN_IDS,
+  ...CINNABAR_SHARED_IDS,
+]);
+
 /** Primeira luta do ginásio de Pewter em FireRed e LeafGreen. */
 export const BROCK_TEAM_IDS: readonly number[] = [74, 95];
 
@@ -154,6 +171,9 @@ export const KOGA_TEAM_IDS: readonly number[] = [109, 89, 109, 110];
 
 /** Primeira luta do ginásio de Saffron em FireRed e LeafGreen. */
 export const SABRINA_TEAM_IDS: readonly number[] = [64, 122, 49, 65];
+
+/** Primeira luta do ginásio de Cinnabar em FireRed e LeafGreen. */
+export const BLAINE_TEAM_IDS: readonly number[] = [58, 77, 78, 59];
 
 export const JOURNEY_GAMES: readonly { id: JourneyGameId; label: string }[] = [
   { id: "firered", label: "FireRed" },
@@ -213,6 +233,14 @@ export const JOURNEY_CHECKPOINTS: readonly {
       leafgreen: SAFFRON_LEAFGREEN_IDS,
     },
   },
+  {
+    id: "cinnabar",
+    label: "Até Cinnabar",
+    speciesByGame: {
+      firered: CINNABAR_FIRERED_IDS,
+      leafgreen: CINNABAR_LEAFGREEN_IDS,
+    },
+  },
 ];
 
 export const JOURNEY_BATTLES: readonly {
@@ -270,6 +298,14 @@ export const JOURNEY_BATTLES: readonly {
     teamIds: SABRINA_TEAM_IDS,
     checkpointId: "saffron",
     sprite: "/journey/sabrina.png",
+  },
+  {
+    id: "blaine",
+    label: "Blaine",
+    detail: "Ginásio de Cinnabar",
+    teamIds: BLAINE_TEAM_IDS,
+    checkpointId: "cinnabar",
+    sprite: "/journey/blaine.png",
   },
 ];
 
@@ -337,7 +373,8 @@ function parseCheckpoint(value: unknown): JourneyCheckpointId | null {
     value === "vermilion" ||
     value === "celadon" ||
     value === "fuchsia" ||
-    value === "saffron"
+    value === "saffron" ||
+    value === "cinnabar"
   ) {
     return value;
   }
@@ -351,7 +388,8 @@ function parseBattle(value: unknown): JourneyBattleId | null {
     value === "surge" ||
     value === "erika" ||
     value === "koga" ||
-    value === "sabrina"
+    value === "sabrina" ||
+    value === "blaine"
   ) {
     return value;
   }
