@@ -41,6 +41,8 @@ export function MobileBoxScreen({
     setSelectedType,
     regions,
     setRegions,
+    withoutEvolutions,
+    setWithoutEvolutions,
     shown,
     loadMore,
   } = usePokemonFilter({
@@ -129,6 +131,8 @@ export function MobileBoxScreen({
           onRegionsChange={setRegions}
           selectedType={selectedType}
           onTypeChange={setSelectedType}
+          withoutEvolutions={withoutEvolutions}
+          onWithoutEvolutionsChange={setWithoutEvolutions}
         />
       </div>
 

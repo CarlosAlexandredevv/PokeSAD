@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { VIRIDIAN_FOREST_IDS } from "../journey/journey.ts";
+import { speciesEvolves } from "../pokemon/evolutions.ts";
 import { getPokemonById } from "../pokemon/pool.ts";
 import { getRecommendations } from "./recommend.ts";
 
@@ -108,6 +109,26 @@ test("jornada sem espécie não completa o time com a Pokédex", () => {
     result.fullTeamPreview?.map((pokemon) => pokemon.id),
     [pikachu.id],
   );
+});
+
+test("sem evoluções tira quem ainda evolui do ranking e do time completo", () => {
+  const result = getRecommendations(
+    [],
+    [charizard],
+    "opponent",
+    undefined,
+    1025,
+    [],
+    null,
+    null,
+    true,
+  );
+  assert.equal(result.ranking.some((row) => row.pokemon.id === 4), false);
+  assert.equal(result.ranking.some((row) => row.pokemon.id === golem.id), true);
+  for (const row of result.ranking) {
+    assert.equal(speciesEvolves(row.pokemon.id), false, row.pokemon.name);
+  }
+  assert.ok(result.fullTeamPreview?.every((pokemon) => !speciesEvolves(pokemon.id)));
 });
 
 test("sem box, Golem e Gyarados contra Charizard mantêm o score obrigatório", () => {

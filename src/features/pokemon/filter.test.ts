@@ -67,3 +67,13 @@ test("combina busca, tipo e região", () => {
   assert.equal(result.length, 1);
   assert.equal(result[0].name, "charizard");
 });
+
+test("sem evoluções deixa só quem não evolui", () => {
+  const result = filterPokemon(pool, { withoutEvolutions: true });
+  assert.deepEqual(result.map((pokemon) => pokemon.name), ["charizard"]);
+});
+
+test("sem evoluções desligado mantém quem ainda evolui", () => {
+  const result = filterPokemon(pool, { withoutEvolutions: false });
+  assert.equal(result.some((pokemon) => pokemon.name === "charmander"), true);
+});

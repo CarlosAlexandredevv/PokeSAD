@@ -9,6 +9,8 @@ type MobilePokemonFiltersProps = {
   onRegionsChange: (regions: RegionId[]) => void;
   selectedType: string | null;
   onTypeChange: (type: string | null) => void;
+  withoutEvolutions: boolean;
+  onWithoutEvolutionsChange: (next: boolean) => void;
 };
 
 /** Filtros secundários recolhidos por padrão para preservar a área dos resultados. */
@@ -17,8 +19,10 @@ export function MobilePokemonFilters({
   onRegionsChange,
   selectedType,
   onTypeChange,
+  withoutEvolutions,
+  onWithoutEvolutionsChange,
 }: MobilePokemonFiltersProps) {
-  const count = regions.length + (selectedType ? 1 : 0);
+  const count = regions.length + (selectedType ? 1 : 0) + (withoutEvolutions ? 1 : 0);
   return (
     <details className="min-w-0 rounded-none border-2 border-v3-ink bg-v3-night text-v3-cream">
       <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-3 py-2 text-[0.875rem] [&::-webkit-details-marker]:hidden">
@@ -29,6 +33,7 @@ export function MobilePokemonFilters({
         <span className="v3-caption text-[0.75rem] text-v3-cream/80">
           {regions.length ? `${regions.length} região(ões)` : "Todas as regiões"}
           {selectedType ? ` · ${TYPE_COLORS[selectedType]?.label ?? selectedType}` : ""}
+          {withoutEvolutions ? " · sem evoluções" : ""}
         </span>
       </summary>
       <div className="max-h-[35dvh] overflow-y-auto overscroll-contain border-t-2 border-v3-ink bg-v3-cream p-3 text-v3-ink">
@@ -46,6 +51,15 @@ export function MobilePokemonFilters({
               </option>
             ))}
           </select>
+        </label>
+        <label className="v3-font-mono mt-4 flex min-h-11 cursor-pointer items-center gap-2 text-[0.8125rem] text-v3-ink">
+          <input
+            type="checkbox"
+            checked={withoutEvolutions}
+            onChange={() => onWithoutEvolutionsChange(!withoutEvolutions)}
+            className="size-4 shrink-0 accent-v3-blue"
+          />
+          Sem evoluções
         </label>
         <fieldset className="mt-4 min-w-0">
           <legend className="v3-font-pixel text-[0.8125rem] font-bold uppercase text-v3-ink">
@@ -83,6 +97,7 @@ export function MobilePokemonFilters({
             onClick={() => {
               onRegionsChange([]);
               onTypeChange(null);
+              onWithoutEvolutionsChange(false);
             }}
             className="v3-font-pixel mt-3 min-h-11 w-full cursor-pointer rounded-none border-2 border-v3-ink bg-white px-3 text-[0.8125rem] font-bold uppercase text-v3-ink hover:bg-v3-cream-2"
           >

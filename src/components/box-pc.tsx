@@ -52,6 +52,8 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
     setSelectedType,
     regions,
     setRegions,
+    withoutEvolutions,
+    toggleWithoutEvolutions,
     listRef,
     filtered,
     shown,
@@ -468,6 +470,22 @@ export function BoxPc({ isOpen, onClose, boxIds, onToggle }: BoxPcProps) {
                 onChange={setRegions}
                 surface="night"
               />
+
+              <button
+                type="button"
+                aria-pressed={withoutEvolutions}
+                onClick={() => {
+                  playRetroSelectSound();
+                  toggleWithoutEvolutions();
+                }}
+                className={`v3-font-pixel w-fit cursor-pointer rounded-none border-2 px-2.5 py-1 text-[0.75rem] font-bold uppercase transition-colors ${
+                  withoutEvolutions
+                    ? 'border-v3-ink bg-v3-gold text-v3-ink'
+                    : 'border-v3-cream/25 bg-v3-night text-v3-cream hover:border-v3-cream'
+                }`}
+              >
+                SEM EVOLUÇÕES
+              </button>
 
               {/* Grade 3 colunas de resultados */}
               {filtered.length === 0 ? (

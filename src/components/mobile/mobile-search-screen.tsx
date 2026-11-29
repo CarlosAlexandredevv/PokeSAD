@@ -43,6 +43,8 @@ export function MobileSearchScreen({
     setSelectedType,
     regions,
     setRegions,
+    withoutEvolutions,
+    setWithoutEvolutions,
     shown,
     filtered,
     loadMore,
@@ -126,6 +128,8 @@ export function MobileSearchScreen({
             onRegionsChange={setRegions}
             selectedType={selectedType}
             onTypeChange={setSelectedType}
+            withoutEvolutions={withoutEvolutions}
+            onWithoutEvolutionsChange={setWithoutEvolutions}
           />
         </div>
 

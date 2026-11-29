@@ -1,3 +1,4 @@
+import { speciesEvolves } from "../pokemon/evolutions.ts";
 import { filterByRegions, type RegionId } from "../pokemon/generations.ts";
 import { POKEMON_POOL, type Pokemon } from "../pokemon/pool.ts";
 import { teamSwapImpact } from "./coverage.ts";
@@ -44,6 +45,7 @@ export type SwapRecommendationOptions = {
   regions?: readonly RegionId[];
   boxIds?: readonly number[] | null;
   allowIds?: readonly number[] | null;
+  withoutEvolutions?: boolean;
 };
 
 export type SwapRecommendationResult = {
@@ -156,6 +158,7 @@ export function getSwapRecommendations(
     regions = [],
     boxIds = null,
     allowIds = null,
+    withoutEvolutions = false,
   } = options;
 
   const { members, weakestMemberId } = evaluateTeamMembers(
@@ -181,7 +184,8 @@ export function getSwapRecommendations(
     (pokemon) =>
       !excludedIds.has(pokemon.id) &&
       (allowedIds === null || allowedIds.has(pokemon.id)) &&
-      (journeyIds === null || journeyIds.has(pokemon.id)),
+      (journeyIds === null || journeyIds.has(pokemon.id)) &&
+      (!withoutEvolutions || !speciesEvolves(pokemon.id)),
   );
 
   const scoredCandidates = candidatePool.map((candidate) => {

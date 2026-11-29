@@ -1,4 +1,5 @@
 import type { Pokemon } from "./pool.ts";
+import { speciesEvolves } from "./evolutions.ts";
 import { filterByRegions, type RegionId } from "./generations.ts";
 
 export type FilterPokemonOptions = {
@@ -6,6 +7,7 @@ export type FilterPokemonOptions = {
   selectedType?: string | null;
   regions?: readonly RegionId[];
   ids?: readonly number[];
+  withoutEvolutions?: boolean;
 };
 
 /**
@@ -42,6 +44,10 @@ export function filterPokemon(
 
   if (options.regions && options.regions.length > 0) {
     list = filterByRegions(list, options.regions);
+  }
+
+  if (options.withoutEvolutions) {
+    list = list.filter((pokemon) => !speciesEvolves(pokemon.id));
   }
 
   return list;
