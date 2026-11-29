@@ -3,11 +3,14 @@ import { existsSync } from "node:fs";
 import test from "node:test";
 import {
   BROCK_TEAM_IDS,
+  CELADON_FIRERED_IDS,
+  CELADON_LEAFGREEN_IDS,
   CERULEAN_FIRERED_IDS,
   CERULEAN_LEAFGREEN_IDS,
   JOURNEY_BATTLES,
   JOURNEY_EMPTY_MESSAGE,
   JOURNEY_NONE,
+  ERIKA_TEAM_IDS,
   MISTY_TEAM_IDS,
   SURGE_TEAM_IDS,
   VERMILION_FIRERED_IDS,
@@ -179,6 +182,46 @@ test("Vermilion soma o caminho até a cidade e deixa Voltorb e Raichu de fora", 
   assert.deepEqual(allowlistFor(selectBattle("surge", "leafgreen")), VERMILION_LEAFGREEN_IDS);
 });
 
+test("Erika é Victreebel, Tangela e Vileplume e liga Celadon", () => {
+  assert.deepEqual([...ERIKA_TEAM_IDS], [71, 114, 45]);
+  assert.deepEqual(selectBattle("erika", "firered"), {
+    gameId: "firered",
+    checkpointId: "celadon",
+    battleId: "erika",
+  });
+  assert.deepEqual(teamIdsForBattle("erika"), ERIKA_TEAM_IDS);
+});
+
+const CELADON_IN = [26, 48, 49, 66, 67, 84, 85, 95, 100, 101, 133, 134, 135, 136];
+const CELADON_OUT = [68, 88, 92, 93, 94, 104, 105, 109, 114, 123, 127, 130, 137, 143, 147, 182, 196, 197, 208];
+
+test("Celadon abre as pedras da loja e deixa a Torre e o Tangela de fora", () => {
+  for (const id of VERMILION_FIRERED_IDS) {
+    assert.equal(CELADON_FIRERED_IDS.includes(id), true, `id ${id} continua no FireRed`);
+  }
+  for (const id of VERMILION_LEAFGREEN_IDS) {
+    assert.equal(CELADON_LEAFGREEN_IDS.includes(id), true, `id ${id} continua no LeafGreen`);
+  }
+  for (const id of CELADON_IN) {
+    assert.equal(CELADON_FIRERED_IDS.includes(id), true, `id ${id} entra no FireRed`);
+    assert.equal(CELADON_LEAFGREEN_IDS.includes(id), true, `id ${id} entra no LeafGreen`);
+  }
+  for (const id of [45, 58, 59]) {
+    assert.equal(CELADON_FIRERED_IDS.includes(id), true, `id ${id} entra no FireRed`);
+    assert.equal(CELADON_LEAFGREEN_IDS.includes(id), false, `id ${id} não entra no LeafGreen`);
+  }
+  for (const id of [37, 38, 71]) {
+    assert.equal(CELADON_LEAFGREEN_IDS.includes(id), true, `id ${id} entra no LeafGreen`);
+    assert.equal(CELADON_FIRERED_IDS.includes(id), false, `id ${id} não entra no FireRed`);
+  }
+  for (const id of CELADON_OUT) {
+    assert.equal(CELADON_FIRERED_IDS.includes(id), false, `id ${id} fora do FireRed`);
+    assert.equal(CELADON_LEAFGREEN_IDS.includes(id), false, `id ${id} fora do LeafGreen`);
+  }
+  assert.deepEqual(allowlistFor(selectBattle("erika", "firered")), CELADON_FIRERED_IDS);
+  assert.deepEqual(allowlistFor(selectBattle("erika", "leafgreen")), CELADON_LEAFGREEN_IDS);
+});
+
 test("cada luta mostra a foto do líder", () => {
   assert.deepEqual(
     JOURNEY_BATTLES.map((battle) => [battle.id, battle.sprite]),
@@ -186,6 +229,7 @@ test("cada luta mostra a foto do líder", () => {
       ["brock", "/journey/brock.png"],
       ["misty", "/journey/misty.png"],
       ["surge", "/journey/surge.png"],
+      ["erika", "/journey/erika.png"],
     ],
   );
   for (const battle of JOURNEY_BATTLES) {
