@@ -11,8 +11,17 @@ export type JourneyCheckpointId =
   | "celadon"
   | "fuchsia"
   | "saffron"
-  | "cinnabar";
-export type JourneyBattleId = "brock" | "misty" | "surge" | "erika" | "koga" | "sabrina" | "blaine";
+  | "cinnabar"
+  | "viridian-gym";
+export type JourneyBattleId =
+  | "brock"
+  | "misty"
+  | "surge"
+  | "erika"
+  | "koga"
+  | "sabrina"
+  | "blaine"
+  | "giovanni";
 
 export type JourneySelection = {
   gameId: JourneyGameId | null;
@@ -154,6 +163,29 @@ export const CINNABAR_LEAFGREEN_IDS: readonly number[] = sortedUnique([
   ...CINNABAR_SHARED_IDS,
 ]);
 
+/**
+ * O ginásio de Viridian só abre depois da busca da Lostelle nas Ilhas Sevii.
+ * Entram a Zona Safari, a Kindle Road e a Berry Forest.
+ * O interior do Mt. Ember, atrás da Equipe Rocket, e as ilhas Four a Seven ficam para depois da Liga.
+ */
+const VIRIDIAN_GYM_SHARED_IDS: readonly number[] = [
+  77, 78, 102, 103, 111, 112, 113, 115, 128, 206,
+];
+
+/** FireRed: Scyther. */
+export const VIRIDIAN_GYM_FIRERED_IDS: readonly number[] = sortedUnique([
+  ...CINNABAR_FIRERED_IDS,
+  ...VIRIDIAN_GYM_SHARED_IDS,
+  123,
+]);
+
+/** LeafGreen: Pinsir e Magmar. */
+export const VIRIDIAN_GYM_LEAFGREEN_IDS: readonly number[] = sortedUnique([
+  ...CINNABAR_LEAFGREEN_IDS,
+  ...VIRIDIAN_GYM_SHARED_IDS,
+  126, 127,
+]);
+
 /** Primeira luta do ginásio de Pewter em FireRed e LeafGreen. */
 export const BROCK_TEAM_IDS: readonly number[] = [74, 95];
 
@@ -174,6 +206,9 @@ export const SABRINA_TEAM_IDS: readonly number[] = [64, 122, 49, 65];
 
 /** Primeira luta do ginásio de Cinnabar em FireRed e LeafGreen. */
 export const BLAINE_TEAM_IDS: readonly number[] = [58, 77, 78, 59];
+
+/** Primeira luta do ginásio de Viridian em FireRed e LeafGreen. Rhyhorn entra duas vezes. */
+export const GIOVANNI_TEAM_IDS: readonly number[] = [111, 51, 31, 34, 111];
 
 export const JOURNEY_GAMES: readonly { id: JourneyGameId; label: string }[] = [
   { id: "firered", label: "FireRed" },
@@ -239,6 +274,14 @@ export const JOURNEY_CHECKPOINTS: readonly {
     speciesByGame: {
       firered: CINNABAR_FIRERED_IDS,
       leafgreen: CINNABAR_LEAFGREEN_IDS,
+    },
+  },
+  {
+    id: "viridian-gym",
+    label: "Até o ginásio de Viridian",
+    speciesByGame: {
+      firered: VIRIDIAN_GYM_FIRERED_IDS,
+      leafgreen: VIRIDIAN_GYM_LEAFGREEN_IDS,
     },
   },
 ];
@@ -307,6 +350,14 @@ export const JOURNEY_BATTLES: readonly {
     checkpointId: "cinnabar",
     sprite: "/journey/blaine.png",
   },
+  {
+    id: "giovanni",
+    label: "Giovanni",
+    detail: "Ginásio de Viridian",
+    teamIds: GIOVANNI_TEAM_IDS,
+    checkpointId: "viridian-gym",
+    sprite: "/journey/giovanni.png",
+  },
 ];
 
 const GAMES = new Set<JourneyGameId>(JOURNEY_GAMES.map((game) => game.id));
@@ -374,7 +425,8 @@ function parseCheckpoint(value: unknown): JourneyCheckpointId | null {
     value === "celadon" ||
     value === "fuchsia" ||
     value === "saffron" ||
-    value === "cinnabar"
+    value === "cinnabar" ||
+    value === "viridian-gym"
   ) {
     return value;
   }
@@ -389,7 +441,8 @@ function parseBattle(value: unknown): JourneyBattleId | null {
     value === "erika" ||
     value === "koga" ||
     value === "sabrina" ||
-    value === "blaine"
+    value === "blaine" ||
+    value === "giovanni"
   ) {
     return value;
   }
