@@ -17,7 +17,8 @@ import { ArenaSkeleton } from "@/components/loading-skeletons";
 import { authClient } from "@/lib/auth-client";
 import { getTrainer, type TrainerId } from "@/features/trainers/trainers";
 import { type Pokemon, getPokemonById } from "@/features/pokemon/pool";
-import { BROCK_TEAM_IDS, JOURNEY_STORAGE_KEY, parseJourney } from "@/features/journey/journey";
+import { BROCK_TEAM_IDS } from "@/features/journey/journey";
+import { useJourney } from "@/features/journey/use-journey";
 import type { RegionId } from "@/features/pokemon/generations";
 import { parseShare, serializeShare, type ShareSliders } from "@/features/share/link";
 import { playRetroHopSound } from "@/features/audio/sound-effects";
@@ -173,6 +174,18 @@ export function PokeSadApp({
       mode: "opponent",
     };
   });
+  const journey = useJourney();
+  const [appliedBattleId, setAppliedBattleId] = useState<string | null>(null);
+  const wantSavedBrock = !shared.present && journey.battleId === "brock";
+  if (wantSavedBrock && appliedBattleId !== "brock") {
+    const team = pokemonFromIds(BROCK_TEAM_IDS);
+    setAppliedBattleId("brock");
+    if (team.length > 0) {
+      setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }));
+    }
+  } else if (!wantSavedBrock && appliedBattleId === "brock") {
+    setAppliedBattleId(null);
+  }
   const warned = useRef(false);
   const lastSwapTeamRef = useRef<Pokemon[] | null>(null);
   const sharedTeamNotified = useRef(false);
@@ -184,15 +197,6 @@ export function PokeSadApp({
     playRetroHopSound();
     setMascotIndex((prev) => (prev + 1) % DANCING_POKEMON.length);
   }
-
-  useEffect(() => {
-    if (shared.present) return;
-    const saved = parseJourney(window.localStorage.getItem(JOURNEY_STORAGE_KEY));
-    if (saved.battleId !== "brock") return;
-    const team = pokemonFromIds(BROCK_TEAM_IDS);
-    if (team.length === 0) return;
-    setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }));
-  }, [shared.present]);
 
   useEffect(() => {
     if (!trainer || warned.current || shared.warnings.length === 0) return;
