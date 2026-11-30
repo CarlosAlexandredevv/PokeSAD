@@ -5,6 +5,14 @@ import Image from "@/components/accessible-image";
 import { Button } from "@/components/ui/8bit/button";
 import { authClient } from "@/lib/auth-client";
 
+export async function startGoogleSignIn(): Promise<string | null> {
+  const result = await authClient.signIn.social({
+    provider: "google",
+    callbackURL: `${window.location.pathname}${window.location.search}`,
+  });
+  return result.error ? "Não foi possível entrar com o Google." : null;
+}
+
 export function GoogleSignIn() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -21,17 +29,12 @@ export function GoogleSignIn() {
         onClick={() => {
           setBusy(true);
           setError(null);
-          void authClient.signIn
-            .social({
-              provider: "google",
-              callbackURL: `${window.location.pathname}${window.location.search}`,
-            })
-            .then((result) => {
-              if (result.error) {
-                setError("Não foi possível entrar com o Google.");
-                setBusy(false);
-              }
-            });
+          void startGoogleSignIn().then((message) => {
+            if (message) {
+              setError(message);
+              setBusy(false);
+            }
+          });
         }}
       >
         <span className="inline-flex size-6 shrink-0 items-center justify-center border-2 border-v3-ink bg-v3-ink p-0.5">

@@ -13,6 +13,12 @@ import {
   writeSoundCookie,
   writeSoundVolume,
 } from "@/features/audio/sound-effects";
+import { startGoogleSignIn } from "@/components/google-sign-in";
+import {
+  GUEST_CHANGE_EVENT,
+  clearGuestState,
+  readGuestState,
+} from "@/features/guest/state";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +38,10 @@ export function RetroBgmPlayer({
   const [sfxLevel, setSfxLevel] = useState(sfxVolume);
   const [bgmLevel, setBgmLevel] = useState(bgmVolume);
   const [open, setOpen] = useState(false);
+  const [guestOn, setGuestOn] = useState(
+    () => typeof window !== "undefined" && readGuestState() !== null,
+  );
+  const [googleError, setGoogleError] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const { data: session } = authClient.useSession();
 
@@ -65,6 +75,15 @@ export function RetroBgmPlayer({
   }, [bgmOn]);
 
   useEffect(() => {
+    function syncGuest() {
+      setGuestOn(readGuestState() !== null);
+    }
+    syncGuest();
+    window.addEventListener(GUEST_CHANGE_EVENT, syncGuest);
+    return () => window.removeEventListener(GUEST_CHANGE_EVENT, syncGuest);
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
 
     const onPointer = (event: PointerEvent) => {
@@ -88,7 +107,7 @@ export function RetroBgmPlayer({
   return (
     <div
       ref={rootRef}
-      className={`relative z-50 shrink-0 justify-end ${session ? "hidden lg:flex" : "flex"}`}
+      className={`relative z-50 shrink-0 justify-end ${session || guestOn ? "hidden lg:flex" : "flex"}`}
     >
       <button
         type="button"
@@ -194,7 +213,7 @@ export function RetroBgmPlayer({
             />
           </div>
 
-          {session ? (
+          {session || guestOn ? (
             <div className="flex flex-col gap-1.5 pt-1 border-t-2 border-v3-ink/20">
               <button
                 type="button"
@@ -207,9 +226,34 @@ export function RetroBgmPlayer({
               >
                 VER TUTORIAL
               </button>
+              {!session && guestOn ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playRetroSelectSound();
+                      setGoogleError(null);
+                      void startGoogleSignIn().then((message) => {
+                        if (message) setGoogleError(message);
+                      });
+                    }}
+                    className="v3-font-pixel inline-flex w-full cursor-pointer items-center justify-center rounded-none border-2 border-v3-ink bg-v3-cream-2 px-3 py-1.5 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-v3-ink hover:bg-v3-gold"
+                  >
+                    ENTRAR COM GOOGLE
+                  </button>
+                  {googleError ? (
+                    <p role="alert" className="v3-caption text-center font-semibold text-v3-red">
+                      {googleError}
+                    </p>
+                  ) : null}
+                </>
+              ) : null}
               <button
                 type="button"
-                onClick={() => void authClient.signOut()}
+                onClick={() => {
+                  if (session) void authClient.signOut();
+                  else clearGuestState();
+                }}
                 className="v3-font-pixel inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-none border-2 border-v3-ink bg-v3-red px-3 py-2 text-[0.8125rem] font-bold uppercase tracking-[0.08em] text-white hover:brightness-110"
               >
                 <LogOut className="size-4" />

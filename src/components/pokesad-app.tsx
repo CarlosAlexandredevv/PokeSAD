@@ -694,6 +694,7 @@ export function PokeSadApp({
               onShare={() => void shareAnalysis()}
               onOpenTrainerPicker={() => setTrainerModalOpen(true)}
               onSignOut={handleSignOut}
+              showGoogleSignIn={!!guest && !session}
               activeStep="arena"
               setActiveStep={handleStepChange}
               teamSource={teamSource}
@@ -794,6 +795,7 @@ export function PokeSadApp({
               onShare={() => void shareAnalysis()}
               onOpenTrainerPicker={() => setTrainerModalOpen(true)}
               onSignOut={handleSignOut}
+              showGoogleSignIn={!!guest && !session}
               activeStep={activeStep}
               setActiveStep={setActiveStep}
               teamSource={teamSource}
@@ -872,6 +874,7 @@ export function PokeSadApp({
           onShare={() => void shareAnalysis()}
           onOpenTrainerPicker={() => setTrainerModalOpen(true)}
           onSignOut={handleSignOut}
+          showGoogleSignIn={!!guest && !session}
           activeStep="arena"
           setActiveStep={setActiveStep}
           teamSource={teamSource}

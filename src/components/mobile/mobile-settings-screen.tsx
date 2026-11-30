@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/8bit/button";
 import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import type { TrainerDefinition } from "@/features/trainers/trainers";
 import { retroBgm } from "@/features/audio/retro-bgm-engine";
+import { startGoogleSignIn } from "@/components/google-sign-in";
 import {
   BGM_COOKIE,
   BGM_VOL_COOKIE,
@@ -33,6 +34,7 @@ export type MobileSettingsScreenProps = {
   trainer?: TrainerDefinition;
   onOpenTrainerPicker?: () => void;
   onSignOut?: () => void;
+  showGoogleSignIn?: boolean;
 };
 
 export function MobileSettingsScreen({
@@ -40,6 +42,7 @@ export function MobileSettingsScreen({
   trainer,
   onOpenTrainerPicker,
   onSignOut,
+  showGoogleSignIn,
 }: MobileSettingsScreenProps) {
   const {
     highContrast,
@@ -63,6 +66,7 @@ export function MobileSettingsScreen({
   const [bgmLevel, setBgmLevel] = useState(() =>
     typeof document !== "undefined" ? readSoundVolume(BGM_VOL_COOKIE) : 100,
   );
+  const [googleError, setGoogleError] = useState<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = retroBgm.subscribe((playing) => {
@@ -342,7 +346,30 @@ export function MobileSettingsScreen({
           </div>
         </V3Panel>
 
-        {/* 5. Logout */}
+        {/* 5. Conta */}
+        {showGoogleSignIn ? (
+          <div className="flex flex-col gap-2">
+            <Button
+              type="button"
+              v3Tone="gold"
+              size="lg"
+              className="w-full"
+              onClick={() => {
+                setGoogleError(null);
+                void startGoogleSignIn().then((message) => {
+                  if (message) setGoogleError(message);
+                });
+              }}
+            >
+              ENTRAR COM GOOGLE
+            </Button>
+            {googleError ? (
+              <p role="alert" className="v3-caption text-center font-semibold text-v3-red">
+                {googleError}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         {onSignOut && (
           <Button
             type="button"

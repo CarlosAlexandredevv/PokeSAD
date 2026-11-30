@@ -44,6 +44,7 @@ export type MobilePokeSadAppProps = {
   onShare: () => void;
   onOpenTrainerPicker: () => void;
   onSignOut: () => void;
+  showGoogleSignIn?: boolean;
   activeStep?: "arena" | "decision";
   setActiveStep?: (step: "arena" | "decision") => void;
   teamSource?: TeamLibrarySource;
@@ -67,6 +68,7 @@ export function MobilePokeSadApp({
   onShare,
   onOpenTrainerPicker,
   onSignOut,
+  showGoogleSignIn,
   activeStep = "arena",
   setActiveStep,
   teamSource,
@@ -327,6 +329,7 @@ export function MobilePokeSadApp({
             trainer={trainer}
             onOpenTrainerPicker={onOpenTrainerPicker}
             onSignOut={onSignOut}
+            showGoogleSignIn={showGoogleSignIn}
           />
         )}
       </div>
