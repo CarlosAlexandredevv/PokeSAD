@@ -5,6 +5,7 @@ import { type Pokemon } from "@/features/pokemon/pool";
 import type { RegionId } from "@/features/pokemon/generations";
 import type { ShareSliders } from "@/features/share/link";
 import type { OpenTeam, SavedTeam } from "@/features/teams/types";
+import type { TeamLibrarySource } from "@/features/teams/library-source";
 import type { TrainerDefinition } from "@/features/trainers/trainers";
 import { useTeamLibrary } from "@/features/teams/use-team-library";
 import { ArenaDialogs } from "@/components/arena-dialogs";
@@ -45,6 +46,7 @@ export type MobilePokeSadAppProps = {
   onSignOut: () => void;
   activeStep?: "arena" | "decision";
   setActiveStep?: (step: "arena" | "decision") => void;
+  teamSource?: TeamLibrarySource;
 };
 
 export function MobilePokeSadApp({
@@ -67,6 +69,7 @@ export function MobilePokeSadApp({
   onSignOut,
   activeStep = "arena",
   setActiveStep,
+  teamSource,
 }: MobilePokeSadAppProps) {
   const toast = useToast();
   const lastSwapTeamRef = useRef<Pokemon[] | null>(null);
@@ -97,6 +100,7 @@ export function MobilePokeSadApp({
     suggestedName: suggestedTeamName,
     onOpenTeamChange: setOpenTeam,
     onApplyTeam,
+    source: teamSource,
   });
 
   const handleSelectPokemon = (pokemon: Pokemon) => {

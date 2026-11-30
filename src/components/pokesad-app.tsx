@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useOptimistic, useRef, useState } from "react";
 import { useModalFocus } from "@/hooks/use-modal-focus";
 import { DANCING_POKEMON, DancingPokemon } from "@/components/dancing-pokemon";
 import { GoogleSignIn } from "@/components/google-sign-in";
@@ -16,8 +16,22 @@ import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { getBox } from "@/actions/box/get";
 import { toggleBoxPokemon } from "@/actions/box/toggle";
 import { ArenaSkeleton } from "@/components/loading-skeletons";
+import { Button } from "@/components/ui/8bit/button";
 import { authClient } from "@/lib/auth-client";
-import { getTrainer, type TrainerId } from "@/features/trainers/trainers";
+import { importGuest } from "@/actions/guest/import";
+import {
+  clearGuestState,
+  emptyGuestState,
+  GUEST_CHANGE_EVENT,
+  readGuestState,
+  toGuestImport,
+  toggleGuestBox,
+  writeGuestState,
+  type GuestState,
+} from "@/features/guest/state";
+import { guestTeamSource } from "@/features/guest/source";
+import { getTrainer, isTrainerId, type TrainerId } from "@/features/trainers/trainers";
+import type { ChooseTrainerResult } from "@/actions/trainer/choose";
 import { type Pokemon, getPokemonById } from "@/features/pokemon/pool";
 import { JOURNEY_STORAGE_KEY, parseJourney, teamIdsForBattle } from "@/features/journey/journey";
 import type { RegionId } from "@/features/pokemon/generations";
@@ -129,6 +143,10 @@ export function PokeSadApp({
 }) {
   const { data: session, isPending, refetch } = authClient.useSession();
   const toast = useToast();
+  const [guest, setGuest] = useState<GuestState | null>(null);
+  const [guestReady, setGuestReady] = useState(false);
+  const importedFor = useRef<string | null>(null);
+  const guestLibrarySource = useMemo(() => guestTeamSource(), []);
   const [shared] = useState(() => parseShare(shareQuery, knownPokemon));
   const [sharedTeam] = useState(() =>
     shared.present ? ABSENT_TEAM_SHARE : parseTeamShare(shareQuery, knownPokemon),
@@ -179,14 +197,84 @@ export function PokeSadApp({
   const warned = useRef(false);
   const lastSwapTeamRef = useRef<Pokemon[] | null>(null);
   const sharedTeamNotified = useRef(false);
-  const trainerId = session?.user.trainer;
+  const trainerId = session?.user.trainer ?? guest?.trainer ?? undefined;
   const trainer = trainerId ? getTrainer(trainerId) : undefined;
+  const displayName = session?.user.name ?? "Convidado";
+  const teamSource = guest && !session ? guestLibrarySource : undefined;
   const currentMascot = DANCING_POKEMON[mascotIndex % DANCING_POKEMON.length];
+
+  const chooseGuestTrainer = useCallback(
+    async (id: string): Promise<ChooseTrainerResult> => {
+      if (!guest) return { ok: false, error: "Não autenticado." };
+      if (!isTrainerId(id)) return { ok: false, error: "Treinador inválido." };
+      const next = { ...guest, trainer: id };
+      const wrote = writeGuestState(next);
+      if (!wrote.ok) return wrote;
+      setGuest(next);
+      return { ok: true, trainer: id };
+    },
+    [guest],
+  );
+
+  const guestChoose = !session && guest ? chooseGuestTrainer : undefined;
+
+  function handleSignOut() {
+    if (session) void authClient.signOut();
+    else {
+      clearGuestState();
+      setGuest(null);
+    }
+  }
+
+  function enterAsGuest() {
+    const state = emptyGuestState();
+    const wrote = writeGuestState(state);
+    if (!wrote.ok) {
+      toast.error(wrote.error);
+      return;
+    }
+    setGuest(emptyGuestState());
+  }
 
   function cycleMascot() {
     playRetroHopSound();
     setMascotIndex((prev) => (prev + 1) % DANCING_POKEMON.length);
   }
+
+  useEffect(() => {
+    setGuest(readGuestState());
+    setGuestReady(true);
+    function sync() {
+      setGuest(readGuestState());
+    }
+    window.addEventListener(GUEST_CHANGE_EVENT, sync);
+    return () => window.removeEventListener(GUEST_CHANGE_EVENT, sync);
+  }, []);
+
+  useEffect(() => {
+    if (!session?.user) return;
+    const stored = readGuestState();
+    if (!stored) return;
+    if (importedFor.current === session.user.id) return;
+    importedFor.current = session.user.id;
+    void importGuest(toGuestImport(stored)).then((result) => {
+      if (result.ok) {
+        clearGuestState();
+        setGuest(null);
+        if (result.notice) toast.success(result.notice);
+        void refetch();
+      } else {
+        importedFor.current = null;
+        toast.error("Não foi possível guardar na conta. Os dados continuam neste navegador.");
+      }
+    });
+  }, [session?.user, refetch, toast]);
+
+  useEffect(() => {
+    if (session?.user) return;
+    if (!guest) return;
+    setBoxIds(guest.boxIds);
+  }, [session?.user, guest]);
 
   useEffect(() => {
     if (shared.present) return;
@@ -259,6 +347,28 @@ export function PokeSadApp({
   }, [session?.user]);
 
   function toggleOwned(id: number) {
+    if (guest && !session) {
+      startTransition(() => {
+        toggleOptimisticBox(id);
+        const result = toggleGuestBox(
+          guest,
+          id,
+          (pokemonId) => getPokemonById(pokemonId) !== undefined,
+        );
+        if (!result.ok) {
+          toast.error(result.error);
+          return;
+        }
+        const wrote = writeGuestState(result.state);
+        if (!wrote.ok) {
+          toast.error(wrote.error);
+          return;
+        }
+        setGuest(result.state);
+        setBoxIds(result.state.boxIds);
+      });
+      return;
+    }
     const write = boxWrite.current.then(() => toggleBoxPokemon(id));
     boxWrite.current = write.then(
       () => undefined,
@@ -313,7 +423,7 @@ export function PokeSadApp({
     setActiveStep(step);
   }
 
-  if (isPending) {
+  if (isPending || !guestReady) {
     return (
       <div className="flex min-h-full w-full flex-col">
         <V3TopBar configSlot={configSlot} />
@@ -325,7 +435,7 @@ export function PokeSadApp({
   }
 
   // Tela de Login (Página 2 do Design System 8-bit v3)
-  if (!session) {
+  if (!session && !guest) {
     return (
       <div className="relative flex min-h-full w-full min-w-0 flex-col">
         <V3TopBar configSlot={configSlot} />
@@ -398,8 +508,18 @@ export function PokeSadApp({
 
             <GoogleSignIn />
 
+            <Button
+              type="button"
+              v3Tone="blue"
+              size="lg"
+              className="w-full py-3.5"
+              onClick={enterAsGuest}
+            >
+              ENTRAR COMO CONVIDADO
+            </Button>
+
             <p className="v3-caption max-w-sm text-v3-ink-2">
-              Usamos sua conta Google só para identificar você e guardar seus times e sua box.
+              O Google guarda seus times e sua box na conta. Como convidado, isso fica só neste navegador.
             </p>
 
             <button
@@ -454,7 +574,7 @@ export function PokeSadApp({
       <div className="relative z-10 flex h-full min-h-0 w-full min-w-0 flex-col">
         <V3TopBar configSlot={configSlot} />
         <div className="flex min-h-0 flex-1 justify-center overflow-x-clip overflow-y-auto p-1 sm:p-4">
-          <TrainerPicker onChosen={() => void refetch()} />
+          <TrainerPicker onChosen={() => void refetch()} choose={guestChoose} />
         </div>
       </div>
     );
@@ -492,12 +612,13 @@ export function PokeSadApp({
             await refetch();
             setTrainerModalOpen(false);
           }}
+          choose={guestChoose}
         />
       </div>
     </div>
   ) : null;
 
-  if (activeStep === "battle") {
+  if (activeStep === "battle" && session) {
     return (
       <div className="relative z-10 flex h-full min-h-0 w-full min-w-0 flex-col lg:h-auto lg:min-h-full">
         <V3TopBar
@@ -530,7 +651,7 @@ export function PokeSadApp({
           {/* Mobile Battle View */}
           <div className="block h-full w-full lg:hidden">
             <MobilePokeSadApp
-              userName={session.user.name}
+              userName={displayName}
               trainer={trainer}
               battleSetup={battleSetup}
               setBattleSetup={setBattleSetup}
@@ -546,9 +667,10 @@ export function PokeSadApp({
               setRegions={setRegions}
               onShare={() => void shareAnalysis()}
               onOpenTrainerPicker={() => setTrainerModalOpen(true)}
-              onSignOut={() => void authClient.signOut()}
+              onSignOut={handleSignOut}
               activeStep="arena"
               setActiveStep={handleStepChange}
+              teamSource={teamSource}
             />
           </div>
         </div>
@@ -629,7 +751,7 @@ export function PokeSadApp({
           {/* Mobile Experience */}
           <div className="block h-full lg:hidden">
             <MobilePokeSadApp
-              userName={session.user.name}
+              userName={displayName}
               trainer={trainer}
               battleSetup={battleSetup}
               setBattleSetup={setBattleSetup}
@@ -645,9 +767,10 @@ export function PokeSadApp({
               setRegions={setRegions}
               onShare={() => void shareAnalysis()}
               onOpenTrainerPicker={() => setTrainerModalOpen(true)}
-              onSignOut={() => void authClient.signOut()}
+              onSignOut={handleSignOut}
               activeStep={activeStep}
               setActiveStep={setActiveStep}
+              teamSource={teamSource}
             />
           </div>
         </div>
@@ -672,7 +795,7 @@ export function PokeSadApp({
       {/* Desktop Arena */}
       <div className="hidden min-h-0 w-full flex-1 flex-col px-3 py-2 sm:px-6 sm:py-3 lg:flex">
         <TeamBuilderArena
-          userName={session.user.name}
+          userName={displayName}
           trainer={trainer}
           initialAllyTeam={battleSetup.team}
           initialOpponentTeam={battleSetup.opponent}
@@ -690,7 +813,7 @@ export function PokeSadApp({
             setBattleSetup((prev) => ({ ...prev, team }));
             setActiveStep("battle");
           }}
-          onSignOut={() => void authClient.signOut()}
+          onSignOut={handleSignOut}
           boxCount={visibleBoxIds.length}
           boxIds={visibleBoxIds}
           onOpenBox={() => setBoxOpen(true)}
@@ -699,13 +822,14 @@ export function PokeSadApp({
             setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }));
           }}
           restoreJourney={!shared.present}
+          teamSource={teamSource}
         />
       </div>
 
       {/* Mobile Experience */}
       <div className="block h-full w-full lg:hidden">
         <MobilePokeSadApp
-          userName={session.user.name}
+          userName={displayName}
           trainer={trainer}
           battleSetup={battleSetup}
           setBattleSetup={setBattleSetup}
@@ -721,9 +845,10 @@ export function PokeSadApp({
           setRegions={setRegions}
           onShare={() => void shareAnalysis()}
           onOpenTrainerPicker={() => setTrainerModalOpen(true)}
-          onSignOut={() => void authClient.signOut()}
-          activeStep={activeStep}
+          onSignOut={handleSignOut}
+          activeStep="arena"
           setActiveStep={setActiveStep}
+          teamSource={teamSource}
         />
       </div>
 

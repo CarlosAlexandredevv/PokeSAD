@@ -34,6 +34,7 @@ import {
 } from "@/features/pokemon/roll-random-team";
 import { swapNeighbor } from "@/features/teams/editor";
 import type { OpenTeam, SavedTeam } from "@/features/teams/types";
+import type { TeamLibrarySource } from "@/features/teams/library-source";
 import { useTeamLibrary, pokemonFromIds } from "@/features/teams/use-team-library";
 import { type TrainerDefinition } from "@/features/trainers/trainers";
 import {
@@ -93,6 +94,7 @@ type TeamBuilderArenaProps = {
   onApplyOpponent?: (team: Pokemon[]) => void;
   restoreJourney?: boolean;
   onGoToBattle?: (team: Pokemon[]) => void;
+  teamSource?: TeamLibrarySource;
 };
 
 export function TeamBuilderArena({
@@ -114,6 +116,7 @@ export function TeamBuilderArena({
   onApplyOpponent,
   restoreJourney = true,
   onGoToBattle,
+  teamSource,
 }: TeamBuilderArenaProps) {
   const [allyTeam, setAllyTeam] = useState<Pokemon[]>(() => {
     if (initialAllyTeam && initialAllyTeam.length > 0) return initialAllyTeam;
@@ -156,6 +159,7 @@ export function TeamBuilderArena({
     suggestedName: suggestedTeamName,
     onOpenTeamChange,
     onApplyTeam,
+    source: teamSource,
   });
 
   const appliedKey = useRef(appliedAllyKey);

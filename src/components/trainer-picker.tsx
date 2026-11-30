@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { chooseTrainer } from "@/actions/trainer/choose";
+import { chooseTrainer, type ChooseTrainerResult } from "@/actions/trainer/choose";
 import { Button } from "@/components/ui/8bit/button";
 import { TrainerSprite } from "@/components/trainer-sprite";
 import { TRAINERS, type TrainerDefinition, type TrainerId } from "@/features/trainers/trainers";
@@ -12,6 +12,7 @@ type TrainerPickerProps = {
   onChosen: () => void;
   onClose?: () => void;
   initialTrainerId?: TrainerId;
+  choose?: (id: string) => Promise<ChooseTrainerResult>;
 };
 
 const REGIONS = ["TODAS", "KANTO", "JOHTO", "HOENN", "SINNOH", "UNOVA", "GALAR"] as const;
@@ -28,7 +29,7 @@ const REGION_HEADER_TONE: Record<string, string> = {
   Galar: "bg-v3-red text-white",
 };
 
-export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPickerProps) {
+export function TrainerPicker({ onChosen, onClose, initialTrainerId, choose }: TrainerPickerProps) {
   const [selectedId, setSelectedId] = useState<TrainerId>(initialTrainerId ?? "red-gen3");
   const [regionFilter, setRegionFilter] = useState<RegionFilterOption>("TODAS");
   const [busyId, setBusyId] = useState<TrainerId | null>(null);
@@ -112,7 +113,7 @@ export function TrainerPicker({ onChosen, onClose, initialTrainerId }: TrainerPi
     setError(null);
     startTransition(async () => {
       try {
-        const result = await chooseTrainer(selectedTrainer.id);
+        const result = await (choose ?? chooseTrainer)(selectedTrainer.id);
         if (!result.ok) {
           setError(result.error);
           return;
