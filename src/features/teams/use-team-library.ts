@@ -8,6 +8,7 @@ import { renameTeam } from "@/actions/team/rename";
 import { updateTeam } from "@/actions/team/update";
 import { useToast } from "@/components/ui/retro-toast";
 import { canSave, leaveChoices, teamStatus, type LeaveChoice } from "@/features/teams/editor";
+import type { TeamLibrarySource } from "@/features/teams/library-source";
 import type { OpenTeam, SavedTeam } from "@/features/teams/types";
 import { validateTeamName } from "@/features/teams/validate";
 import { getPokemonById, type Pokemon } from "@/features/pokemon/pool";
@@ -23,6 +24,7 @@ export type UseTeamLibraryOptions = {
   suggestedName?: string | null;
   onOpenTeamChange: (team: OpenTeam | null) => void;
   onApplyTeam: (team: SavedTeam, pokemon: Pokemon[]) => void;
+  source?: TeamLibrarySource;
 };
 
 export function pokemonFromIds(ids: readonly number[]): Pokemon[] {
@@ -39,7 +41,15 @@ export function useTeamLibrary({
   suggestedName = null,
   onOpenTeamChange,
   onApplyTeam,
+  source,
 }: UseTeamLibraryOptions) {
+  const library = source ?? {
+    list: listTeams,
+    create: createTeam,
+    update: updateTeam,
+    rename: renameTeam,
+    delete: deleteTeam,
+  };
   const [panelOpen, setPanelOpen] = useState(false);
   const [savedTeams, setSavedTeams] = useState<SavedTeam[]>([]);
   const [teamsLoading, setTeamsLoading] = useState(false);
@@ -56,7 +66,7 @@ export function useTeamLibrary({
 
   const refreshTeams = useCallback(async () => {
     setTeamsLoading(true);
-    const result = await listTeams();
+    const result = await library.list();
     setTeamsLoading(false);
     if (!result.ok) {
       toast.error(result.error);
@@ -68,7 +78,7 @@ export function useTeamLibrary({
   // Preload saved teams for header count
   useEffect(() => {
     let cancelled = false;
-    void listTeams().then((result) => {
+    void library.list().then((result) => {
       if (!cancelled && result.ok) {
         setSavedTeams(result.teams);
       }
@@ -113,7 +123,7 @@ export function useTeamLibrary({
   async function persistOpen(): Promise<string | null> {
     if (!openTeam) return "Time não encontrado.";
     if (!canSave(allyIds.length)) return "Time inválido.";
-    const result = await updateTeam(openTeam.id, allyIds);
+    const result = await library.update(openTeam.id, allyIds);
     if (!result.ok) {
       toast.error(result.error);
       return result.error;
@@ -221,7 +231,7 @@ export function useTeamLibrary({
       return;
     }
     setBusy(true);
-    const result = await createTeam({ name: name.name, pokemonIds: allyIds });
+    const result = await library.create({ name: name.name, pokemonIds: allyIds });
     setBusy(false);
     if (!result.ok) {
       setNameError(result.error);
@@ -260,7 +270,7 @@ export function useTeamLibrary({
       return name.error;
     }
     setBusy(true);
-    const result = await renameTeam(openTeam.id, name.name);
+    const result = await library.rename(openTeam.id, name.name);
     setBusy(false);
     if (!result.ok) {
       toast.error(result.error);
@@ -279,7 +289,7 @@ export function useTeamLibrary({
       return name.error;
     }
     setBusy(true);
-    const result = await renameTeam(id, name.name);
+    const result = await library.rename(id, name.name);
     setBusy(false);
     if (!result.ok) {
       toast.error(result.error);
@@ -297,10 +307,10 @@ export function useTeamLibrary({
     setBusy(true);
     const baseName = team.name.slice(0, 16);
     let candidateName = `${baseName} (Cópia)`.slice(0, 24);
-    let result = await createTeam({ name: candidateName, pokemonIds: team.pokemonIds });
+    let result = await library.create({ name: candidateName, pokemonIds: team.pokemonIds });
     if (!result.ok && result.error === "Já existe um time com esse nome.") {
       candidateName = `${baseName} (Cópia 2)`.slice(0, 24);
-      result = await createTeam({ name: candidateName, pokemonIds: team.pokemonIds });
+      result = await library.create({ name: candidateName, pokemonIds: team.pokemonIds });
     }
     setBusy(false);
     if (!result.ok) {
@@ -314,7 +324,7 @@ export function useTeamLibrary({
 
   async function deleteNamed(id: string): Promise<string | null> {
     setBusy(true);
-    const result = await deleteTeam(id);
+    const result = await library.delete(id);
     setBusy(false);
     if (!result.ok) {
       toast.error(result.error);
