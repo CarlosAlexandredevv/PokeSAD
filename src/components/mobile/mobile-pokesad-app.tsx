@@ -12,6 +12,7 @@ import { ArenaDialogs } from "@/components/arena-dialogs";
 import { useToast } from "@/components/ui/retro-toast";
 import { BattleLobby } from "@/components/battle/battle-lobby";
 import { BattleArena } from "@/components/battle/battle-arena";
+import { GuestBattleGate } from "@/components/guest-battle-gate";
 
 import { MobileBottomNav, type MobileTab } from "./mobile-bottom-nav";
 import { MobileGuidedBuilder } from "./mobile-guided-builder";
@@ -45,6 +46,7 @@ export type MobilePokeSadAppProps = {
   onOpenTrainerPicker: () => void;
   onSignOut: () => void;
   showGoogleSignIn?: boolean;
+  guestMode?: boolean;
   activeStep?: "arena" | "decision";
   setActiveStep?: (step: "arena" | "decision") => void;
   teamSource?: TeamLibrarySource;
@@ -69,6 +71,7 @@ export function MobilePokeSadApp({
   onOpenTrainerPicker,
   onSignOut,
   showGoogleSignIn,
+  guestMode,
   activeStep = "arena",
   setActiveStep,
   teamSource,
@@ -289,6 +292,8 @@ export function MobilePokeSadApp({
                 matchId={activeMatchId}
                 onExit={() => setActiveMatchId(null)}
               />
+            ) : guestMode ? (
+              <GuestBattleGate onBack={() => setCurrentTab("team")} />
             ) : (
               <BattleLobby
                 myTeam={battleSetup.team}

@@ -11,6 +11,7 @@ import { RecommendationView } from "@/components/recommendation-view";
 import { MobilePokeSadApp } from "@/components/mobile/mobile-pokesad-app";
 import { BattleLobby } from "@/components/battle/battle-lobby";
 import { BattleArena } from "@/components/battle/battle-arena";
+import { GuestBattleGate } from "@/components/guest-battle-gate";
 import { V3TopBar } from "@/components/v3-top-bar";
 import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { getBox } from "@/actions/box/get";
@@ -695,6 +696,57 @@ export function PokeSadApp({
               onOpenTrainerPicker={() => setTrainerModalOpen(true)}
               onSignOut={handleSignOut}
               showGoogleSignIn={!!guest && !session}
+              guestMode={!session}
+              activeStep="arena"
+              setActiveStep={handleStepChange}
+              teamSource={teamSource}
+            />
+          </div>
+        </div>
+
+        {boxModal}
+        {trainerModal}
+      </div>
+    );
+  }
+
+  if (activeStep === "battle" && !session) {
+    return (
+      <div className="relative z-10 flex h-full min-h-0 w-full min-w-0 flex-col lg:h-auto lg:min-h-full">
+        <V3TopBar
+          authenticated
+          activeStep="battle"
+          onStepChange={handleStepChange}
+          configSlot={configSlot}
+          className="hidden lg:flex"
+        />
+
+        <div className="min-h-0 flex-1 overflow-hidden lg:overflow-visible lg:px-6 lg:py-3">
+          <div className="hidden lg:block">
+            <GuestBattleGate onBack={() => handleStepChange("arena")} />
+          </div>
+
+          <div className="block h-full w-full lg:hidden">
+            <MobilePokeSadApp
+              userName={displayName}
+              trainer={trainer}
+              battleSetup={battleSetup}
+              setBattleSetup={setBattleSetup}
+              boxIds={visibleBoxIds}
+              onToggleBox={toggleOwned}
+              openTeam={openTeam}
+              suggestedTeamName={suggestedTeamName}
+              setOpenTeam={handleOpenTeamChange}
+              onApplyTeam={applySavedTeam}
+              sliders={sliders}
+              setSliders={setSliders}
+              regions={regions}
+              setRegions={setRegions}
+              onShare={() => void shareAnalysis()}
+              onOpenTrainerPicker={() => setTrainerModalOpen(true)}
+              onSignOut={handleSignOut}
+              showGoogleSignIn={!!guest && !session}
+              guestMode={!session}
               activeStep="arena"
               setActiveStep={handleStepChange}
               teamSource={teamSource}
@@ -796,6 +848,7 @@ export function PokeSadApp({
               onOpenTrainerPicker={() => setTrainerModalOpen(true)}
               onSignOut={handleSignOut}
               showGoogleSignIn={!!guest && !session}
+              guestMode={!session}
               activeStep={activeStep}
               setActiveStep={setActiveStep}
               teamSource={teamSource}
@@ -875,6 +928,7 @@ export function PokeSadApp({
           onOpenTrainerPicker={() => setTrainerModalOpen(true)}
           onSignOut={handleSignOut}
           showGoogleSignIn={!!guest && !session}
+          guestMode={!session}
           activeStep="arena"
           setActiveStep={setActiveStep}
           teamSource={teamSource}
