@@ -403,6 +403,57 @@ export function TeamBuilderArena({
             /* Página 3: Modo Oponente — faixas empilhadas com divisor VS */
             <div data-tour="teams" className="flex flex-col gap-3">
               <TeamPanel
+                tone="ally"
+                title="SEU TIME"
+                team={allyTeam}
+                maxSlots={maxSlots}
+                columns={6}
+                replace={allyReplace}
+                onReplaceChange={setAllyReplace}
+                fromBox={allyFromBox}
+                onFromBoxChange={changeAllyFromBox}
+                randomCount={allyRandomCount}
+                onRandomCountChange={setAllyRandomCount}
+                onRandomize={randomizeAlly}
+                onPickSlot={(index, slotMode) => {
+                  playRetroSelectSound();
+                  setPicker(
+                    slotMode === "replace"
+                      ? { grid: "ally", mode: "replace", index }
+                      : { grid: "ally", mode: "add" },
+                  );
+                }}
+                onRemoveSlot={(index) => removeAt(allyTeam, index, setAllyTeam)}
+                onMoveSlotPrevious={(index) => moveTeam(allyTeam, index, "previous", setAllyTeam)}
+                onMoveSlotNext={(index) => moveTeam(allyTeam, index, "next", setAllyTeam)}
+                headerSubBar={
+                  <TeamSaveBar
+                    openName={openTeam?.name ?? null}
+                    status={library.status}
+                    count={allyTeam.length}
+                    busy={library.busy}
+                    onSave={library.askSave}
+                    onCopy={library.askCopy}
+                    onNew={library.askNew}
+                    onRename={library.renameOpen}
+                    onOpenLibrary={library.openDrawer}
+                    onShare={() => void library.shareCurrentTeam()}
+                    error={library.barError}
+                  />
+                }
+                footer={<TeamCoveragePanel team={allyTeam} variant="bar" />}
+              />
+
+              {/* Divisor horizontal com selo VS */}
+              <div className="flex items-center gap-3 py-0.5" aria-hidden="true">
+                <div className="h-0.5 flex-1 bg-v3-cream/25" />
+                <span className="v3-font-pixel inline-flex items-center justify-center rounded-none border-4 border-v3-ink bg-v3-gold px-3 py-0.5 text-[1rem] font-bold text-v3-ink">
+                  VS
+                </span>
+                <div className="h-0.5 flex-1 bg-v3-cream/25" />
+              </div>
+
+              <TeamPanel
                 tone="opponent"
                 title="EQUIPE INIMIGA"
                 team={opponentTeam}
@@ -444,57 +495,6 @@ export function TeamBuilderArena({
                     </button>
                   </div>
                 }
-              />
-
-              {/* Divisor horizontal com selo VS */}
-              <div className="flex items-center gap-3 py-0.5" aria-hidden="true">
-                <div className="h-0.5 flex-1 bg-v3-cream/25" />
-                <span className="v3-font-pixel inline-flex items-center justify-center rounded-none border-4 border-v3-ink bg-v3-gold px-3 py-0.5 text-[1rem] font-bold text-v3-ink">
-                  VS
-                </span>
-                <div className="h-0.5 flex-1 bg-v3-cream/25" />
-              </div>
-
-              <TeamPanel
-                tone="ally"
-                title="SEU TIME"
-                team={allyTeam}
-                maxSlots={maxSlots}
-                columns={6}
-                replace={allyReplace}
-                onReplaceChange={setAllyReplace}
-                fromBox={allyFromBox}
-                onFromBoxChange={changeAllyFromBox}
-                randomCount={allyRandomCount}
-                onRandomCountChange={setAllyRandomCount}
-                onRandomize={randomizeAlly}
-                onPickSlot={(index, slotMode) => {
-                  playRetroSelectSound();
-                  setPicker(
-                    slotMode === "replace"
-                      ? { grid: "ally", mode: "replace", index }
-                      : { grid: "ally", mode: "add" },
-                  );
-                }}
-                onRemoveSlot={(index) => removeAt(allyTeam, index, setAllyTeam)}
-                onMoveSlotPrevious={(index) => moveTeam(allyTeam, index, "previous", setAllyTeam)}
-                onMoveSlotNext={(index) => moveTeam(allyTeam, index, "next", setAllyTeam)}
-                headerSubBar={
-                  <TeamSaveBar
-                    openName={openTeam?.name ?? null}
-                    status={library.status}
-                    count={allyTeam.length}
-                    busy={library.busy}
-                    onSave={library.askSave}
-                    onCopy={library.askCopy}
-                    onNew={library.askNew}
-                    onRename={library.renameOpen}
-                    onOpenLibrary={library.openDrawer}
-                    onShare={() => void library.shareCurrentTeam()}
-                    error={library.barError}
-                  />
-                }
-                footer={<TeamCoveragePanel team={allyTeam} variant="bar" />}
               />
             </div>
           ) : (
