@@ -15,6 +15,11 @@ import { V3TopBar } from "@/components/v3-top-bar";
 import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { getBox } from "@/actions/box/get";
 import { toggleBoxPokemon } from "@/actions/box/toggle";
+import { createTeam } from "@/actions/team/create";
+import { deleteTeam } from "@/actions/team/delete";
+import { listTeams } from "@/actions/team/list";
+import { renameTeam } from "@/actions/team/rename";
+import { updateTeam } from "@/actions/team/update";
 import { ArenaSkeleton } from "@/components/loading-skeletons";
 import { Button } from "@/components/ui/8bit/button";
 import { authClient } from "@/lib/auth-client";
@@ -39,6 +44,7 @@ import { parseShare, serializeShare, type ShareSliders } from "@/features/share/
 import { playRetroHopSound } from "@/features/audio/sound-effects";
 import { ABSENT_TEAM_SHARE, parseTeamShare } from "@/features/share/team-link";
 import { useToast } from "@/components/ui/retro-toast";
+import type { TeamLibrarySource } from "@/features/teams/library-source";
 import type { OpenTeam, SavedTeam } from "@/features/teams/types";
 
 type BattleSetup = {
@@ -146,7 +152,18 @@ export function PokeSadApp({
   const [guest, setGuest] = useState<GuestState | null>(null);
   const [guestReady, setGuestReady] = useState(false);
   const importedFor = useRef<string | null>(null);
+  const [accountLibraryEpoch, setAccountLibraryEpoch] = useState(0);
   const guestLibrarySource = useMemo(() => guestTeamSource(), []);
+  const accountLibrarySource = useMemo((): TeamLibrarySource => {
+    void accountLibraryEpoch;
+    return {
+      list: listTeams,
+      create: createTeam,
+      update: updateTeam,
+      rename: renameTeam,
+      delete: deleteTeam,
+    };
+  }, [accountLibraryEpoch]);
   const [shared] = useState(() => parseShare(shareQuery, knownPokemon));
   const [sharedTeam] = useState(() =>
     shared.present ? ABSENT_TEAM_SHARE : parseTeamShare(shareQuery, knownPokemon),
@@ -200,7 +217,8 @@ export function PokeSadApp({
   const trainerId = session?.user.trainer ?? guest?.trainer ?? undefined;
   const trainer = trainerId ? getTrainer(trainerId) : undefined;
   const displayName = session?.user.name ?? "Convidado";
-  const teamSource = guest && !session ? guestLibrarySource : undefined;
+  const teamSource =
+    guest && !session ? guestLibrarySource : session ? accountLibrarySource : undefined;
   const currentMascot = DANCING_POKEMON[mascotIndex % DANCING_POKEMON.length];
 
   const chooseGuestTrainer = useCallback(
@@ -242,8 +260,10 @@ export function PokeSadApp({
   }
 
   useEffect(() => {
-    setGuest(readGuestState());
-    setGuestReady(true);
+    queueMicrotask(() => {
+      setGuest(readGuestState());
+      setGuestReady(true);
+    });
     function sync() {
       setGuest(readGuestState());
     }
@@ -263,6 +283,10 @@ export function PokeSadApp({
         setGuest(null);
         if (result.notice) toast.success(result.notice);
         void refetch();
+        void getBox().then((box) => {
+          if (box.ok) setBoxIds(box.pokemonIds);
+        });
+        setAccountLibraryEpoch((epoch) => epoch + 1);
       } else {
         importedFor.current = null;
         toast.error("Não foi possível guardar na conta. Os dados continuam neste navegador.");
@@ -273,7 +297,9 @@ export function PokeSadApp({
   useEffect(() => {
     if (session?.user) return;
     if (!guest) return;
-    setBoxIds(guest.boxIds);
+    queueMicrotask(() => {
+      setBoxIds(guest.boxIds);
+    });
   }, [session?.user, guest]);
 
   useEffect(() => {
