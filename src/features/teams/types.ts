@@ -19,6 +19,7 @@ export type TeamErrorMessage =
   | "Nome inválido."
   | "Já existe um time com esse nome."
   | "Time inválido."
-  | "Limite de 12 times.";
+  | "Limite de 12 times."
+  | "Não foi possível guardar neste aparelho.";
 
 export type TeamResult<T> = ({ ok: true } & T) | { ok: false; error: TeamErrorMessage };
