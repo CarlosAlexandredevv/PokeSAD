@@ -23,7 +23,7 @@ test("json ilegível é corrompido e objeto vazio é convidado", () => {
 
 test("falha ao gravar devolve o aviso e não troca o valor anterior", () => {
   const storage = {
-    value: "{\"trainer\":null,\"boxIds\":[],\"teams\":[]}",
+    value: "{\"trainer\":null,\"boxIds\":[],\"teams\":[]}" as string | null,
     setItem() {
       throw new Error("quota");
     },
