@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createTeam } from "@/actions/team/create";
 import { deleteTeam } from "@/actions/team/delete";
 import { listTeams } from "@/actions/team/list";
@@ -43,13 +43,17 @@ export function useTeamLibrary({
   onApplyTeam,
   source,
 }: UseTeamLibraryOptions) {
-  const library = source ?? {
-    list: listTeams,
-    create: createTeam,
-    update: updateTeam,
-    rename: renameTeam,
-    delete: deleteTeam,
-  };
+  const library = useMemo(
+    () =>
+      source ?? {
+        list: listTeams,
+        create: createTeam,
+        update: updateTeam,
+        rename: renameTeam,
+        delete: deleteTeam,
+      },
+    [source],
+  );
   const [panelOpen, setPanelOpen] = useState(false);
   const [savedTeams, setSavedTeams] = useState<SavedTeam[]>([]);
   const [teamsLoading, setTeamsLoading] = useState(false);
@@ -73,7 +77,7 @@ export function useTeamLibrary({
       return;
     }
     setSavedTeams(result.teams);
-  }, [toast]);
+  }, [toast, library]);
 
   // Preload saved teams for header count
   useEffect(() => {
@@ -86,7 +90,7 @@ export function useTeamLibrary({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [library]);
 
   const openDrawer = useCallback(() => {
     setPanelOpen(true);
