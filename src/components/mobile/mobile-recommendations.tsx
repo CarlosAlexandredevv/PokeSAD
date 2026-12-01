@@ -231,7 +231,11 @@ export function MobileRecommendations({
             PASSO 2 · DECISÃO
           </span>
           <h1 className="v3-title-panel mt-1 text-[min(1.125rem,5.2vw)] text-v3-cream">
-            {isTeamFull && activeOutgoing ? "SUBSTITUTOS RECOMENDADOS" : "TOP RECOMENDAÇÕES"}
+            {isTeamFull && activeOutgoing
+              ? swapResult?.hasUpgrade
+                ? "SUBSTITUTOS RECOMENDADOS"
+                : "SIMULAÇÃO DE TROCA"
+              : "TOP RECOMENDAÇÕES"}
           </h1>
           <p className="v3-caption mt-1 text-v3-cream/80 [overflow-wrap:anywhere]">
             {isTeamFull && activeOutgoing ? (
@@ -313,14 +317,24 @@ export function MobileRecommendations({
                   <article
                     data-slot="ranking-card"
                     data-rank={1}
-                    className="flex flex-col gap-3 rounded-none border-4 border-v3-gold bg-v3-cream p-[min(1rem,3vw)] text-v3-ink ring-4 ring-v3-ink"
+                    className={`flex flex-col gap-3 rounded-none border-4 bg-v3-cream p-[min(1rem,3vw)] text-v3-ink ${
+                      !("improvesTeam" in bestChoice) || bestChoice.improvesTeam
+                        ? "border-v3-gold ring-4 ring-v3-ink"
+                        : "border-v3-ink"
+                    }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         data-slot="rank-badge"
-                        className="v3-font-pixel rounded-none border-2 border-v3-ink bg-v3-gold px-2.5 py-0.5 text-[0.875rem] font-bold uppercase text-v3-ink [overflow-wrap:anywhere]"
+                        className={`v3-font-pixel rounded-none border-2 border-v3-ink px-2.5 py-0.5 text-[0.875rem] font-bold uppercase [overflow-wrap:anywhere] ${
+                          !("improvesTeam" in bestChoice) || bestChoice.improvesTeam
+                            ? "bg-v3-gold text-v3-ink"
+                            : "bg-v3-night text-v3-cream"
+                        }`}
                       >
-                        #1 MELHOR ESCOLHA
+                        {!("improvesTeam" in bestChoice) || bestChoice.improvesTeam
+                          ? "#1 MELHOR ESCOLHA"
+                          : "#1 SIMULAÇÃO"}
                       </span>
                       <span className="v3-font-mono text-[0.8125rem] font-semibold tabular-nums text-v3-ink-2">
                         #{bestChoice.pokemon.id} · BST {bestChoice.pokemon.bst}
@@ -391,7 +405,9 @@ export function MobileRecommendations({
                     {isTeamFull && activeOutgoing ? (
                       <Button
                         type="button"
-                        v3Tone="blue"
+                        v3Tone={
+                          "improvesTeam" in bestChoice && bestChoice.improvesTeam ? "blue" : "cream"
+                        }
                         size="lg"
                         aria-label={`Substituir ${activeOutgoing.pokemon.name} por ${bestChoice.pokemon.name}`}
                         onClick={() => {
@@ -485,7 +501,11 @@ export function MobileRecommendations({
                               {isTeamFull && activeOutgoing ? (
                                 <Button
                                   type="button"
-                                  v3Tone="blue"
+                                  v3Tone={
+                                    "improvesTeam" in candidate && candidate.improvesTeam
+                                      ? "blue"
+                                      : "cream"
+                                  }
                                   size="sm"
                                   onClick={() => {
                                     playRetroConfirmSound();

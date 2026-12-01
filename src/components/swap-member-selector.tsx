@@ -188,7 +188,7 @@ export function SwapMemberSelector({
               <span className="font-bold capitalize">
                 {selected.pokemon.name}
               </span>{" "}
-              ({selectedScore} pts) pode elevar esta vaga em até +
+              ({selectedScore} pts na vaga) pode elevar o score do time em até +
               {formattedDelta} pts.
             </>
           ) : hasUpgrade ? (
@@ -196,20 +196,21 @@ export function SwapMemberSelector({
               <span className="font-bold text-v3-green">
                 ▲ UPGRADE DISPONÍVEL:
               </span>{" "}
-              Há opções que superam ligeiramente{" "}
+              Há trocas que elevam ligeiramente o score do time ao substituir{" "}
               <span className="font-bold capitalize">
                 {selected.pokemon.name}
               </span>{" "}
-              ({selectedScore} pts) nesta vaga.
+              ({selectedScore} pts na vaga).
             </>
           ) : (
             <>
-              <span className="font-bold text-v3-blue">✓ VAGA SÓLIDA:</span>{" "}
+              <span className="font-bold text-v3-blue">✓ VAGA ESTÁVEL:</span>{" "}
+              Substituir{" "}
               <span className="font-bold capitalize">
                 {selected.pokemon.name}
               </span>{" "}
-              ({selectedScore} pts) já é difícil de superar nesta vaga com os
-              filtros atuais.
+              ({selectedScore} pts na vaga) mantém ou reduz o score do time com
+              os filtros atuais.
             </>
           )}
         </p>

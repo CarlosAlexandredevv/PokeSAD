@@ -676,7 +676,11 @@ export function RecommendationView({
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="v3-title-panel text-[1.125rem] text-v3-cream sm:text-[1.25rem]">
-                {isSwapMode && activeOutgoing ? "SUBSTITUTOS RECOMENDADOS" : "TOP RECOMENDAÇÕES"}
+                {isSwapMode && activeOutgoing
+                  ? swapResult?.hasUpgrade
+                    ? "SUBSTITUTOS RECOMENDADOS"
+                    : "SIMULAÇÃO DE TROCA"
+                  : "TOP RECOMENDAÇÕES"}
               </h2>
               <span className="v3-caption text-[0.8125rem] text-v3-cream/75">
                 {rankingPending && hasResult ? (
@@ -684,7 +688,10 @@ export function RecommendationView({
                 ) : isSwapMode && activeOutgoing ? (
                   <>
                     Substitutos para{" "}
-                    <span className="capitalize">{activeOutgoing.pokemon.name}</span> · 15 melhores
+                    <span className="capitalize">{activeOutgoing.pokemon.name}</span>
+                    {swapResult?.hasUpgrade
+                      ? " · 15 melhores"
+                      : " · nenhuma eleva o score do time"}
                   </>
                 ) : (
                   "15 melhores"
@@ -754,8 +761,10 @@ export function RecommendationView({
                 </V3Panel>
               ) : (
                 ranking.map((item, idx) => {
-                  const isFirst = idx === 0;
-                  const isExpanded = isFirst || Boolean(expandedIds[item.pokemon.id]);
+                  const isLead = idx === 0;
+                  const isRecommended =
+                    isLead && (!("improvesTeam" in item) || item.improvesTeam);
+                  const isExpanded = isLead || Boolean(expandedIds[item.pokemon.id]);
 
                   return (
                     <article
@@ -763,7 +772,7 @@ export function RecommendationView({
                       data-slot="ranking-card"
                       data-rank={idx + 1}
                       className={`rounded-none bg-v3-cream text-v3-ink ${
-                        isFirst
+                        isRecommended
                           ? "border-4 border-v3-gold ring-4 ring-v3-ink"
                           : "border-4 border-v3-ink v3-bevel-cream"
                       }`}
@@ -775,7 +784,7 @@ export function RecommendationView({
                             <span
                               data-slot="rank-badge"
                               className={`v3-font-pixel inline-flex min-w-[2.75rem] shrink-0 items-center justify-center rounded-none border-2 border-v3-ink px-2.5 py-1 text-[1.125rem] font-bold ${
-                                isFirst
+                                isRecommended
                                   ? "bg-v3-gold text-v3-ink"
                                   : "bg-v3-night text-v3-cream"
                               }`}
@@ -811,7 +820,7 @@ export function RecommendationView({
                                 {"scoreDelta" in item && (
                                   <ScoreDeltaBadge delta={item.scoreDelta} />
                                 )}
-                                {isFirst && (
+                                {isLead && (
                                   <span className="v3-font-mono ml-1 text-[0.8125rem] font-semibold text-v3-ink-2">
                                     BST {item.pokemon.bst}
                                   </span>
@@ -824,7 +833,7 @@ export function RecommendationView({
 
                           {/* Score e Ações */}
                           <div className="flex flex-wrap items-center gap-3">
-                            {isFirst ? (
+                            {isLead ? (
                               <div className="text-left sm:text-right">
                                 <div className="v3-data text-[2.25rem] text-v3-ink sm:text-[2.75rem]">
                                   {item.score.toFixed(1)}
@@ -873,7 +882,7 @@ export function RecommendationView({
                             ) : activeOutgoing ? (
                               <Button
                                 type="button"
-                                v3Tone="blue"
+                                v3Tone={"improvesTeam" in item && item.improvesTeam ? "blue" : "cream"}
                                 size="sm"
                                 onClick={() => {
                                   if (rankingPending) return;

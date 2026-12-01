@@ -11,6 +11,21 @@ function must(id: number): Pokemon {
   return pokemon;
 }
 
+function round2(value: number): number {
+  const rounded = Math.round(value * 100) / 100;
+  return rounded === 0 ? 0 : rounded;
+}
+
+function leaveOneOutSum(
+  team: Pokemon[],
+  opponent: Pokemon[],
+  mode: "complement" | "opponent",
+): number {
+  return round2(
+    evaluateTeamMembers(team, opponent, mode).members.reduce((sum, member) => sum + member.score, 0),
+  );
+}
+
 const charizard = must(6);
 const blastoise = must(9);
 const caterpie = must(10);
@@ -70,9 +85,12 @@ test("getSwapRecommendations exclui os 6 membros atuais (RN02), calcula scoreDel
 
   for (const row of result.ranking) {
     assert.equal(teamIds.has(row.pokemon.id), false, `${row.pokemon.name} já pertence ao time`);
-    const expectedDelta = Math.round((row.score - outgoing.score) * 100) / 100;
+    const swapped = team.map((pokemon) =>
+      pokemon.id === outgoing.pokemon.id ? row.pokemon : pokemon,
+    );
+    const expectedDelta = round2(leaveOneOutSum(swapped, [], "complement") - leaveOneOutSum(team, [], "complement"));
     assert.equal(row.scoreDelta, expectedDelta);
-    assert.equal(row.improvesTeam, row.score > outgoing.score);
+    assert.equal(row.improvesTeam, expectedDelta > 0);
     assert.ok(row.reasons.length >= 3, `${row.pokemon.name} ficou com ${row.reasons.length} justificativas`);
     assert.match(row.reasons[0], /^Substituir CATERPIE/i);
   }
@@ -152,7 +170,7 @@ test("getSwapRecommendations marca hasUpgrade=false quando nenhum candidato supe
   assert.equal(result.ranking[0].pokemon.id, caterpie.id);
   assert.ok(result.ranking[0].scoreDelta < 0);
   assert.equal(result.ranking[0].improvesTeam, false);
-  assert.match(result.ranking[0].reasons[0], /reduz o score da vaga/i);
+  assert.match(result.ranking[0].reasons[0], /reduz o score do time/i);
 });
 
 test("getSwapRecommendations é determinístico (RN12)", () => {
@@ -219,6 +237,53 @@ test("evaluateTeamMembers desempata elo mais fraco por menor BST e depois maior 
   );
   assert.equal(byId.members[0].score, byId.members[1].score);
   assert.equal(byId.weakestMemberId, sameBstHighId.id);
+});
+
+test("subida só da vaga que derruba o time não é opção melhor", () => {
+  const greatTusk = must(984);
+  const virizion = must(640);
+  const team = [charizard, blastoise, pikachu, greatTusk, must(635), must(791)];
+  const result = getSwapRecommendations(team, [], "complement", undefined, {
+    outgoingId: greatTusk.id,
+    boxIds: [virizion.id],
+  });
+
+  const row = result.ranking[0];
+  assert.equal(row.pokemon.id, virizion.id);
+  assert.ok(row.score > result.outgoing!.score);
+  assert.ok(row.scoreDelta < 0);
+  assert.equal(row.improvesTeam, false);
+  assert.equal(result.hasUpgrade, false);
+  assert.match(row.reasons[0], /reduz o score do time/i);
+});
+
+test("aceitar o melhor substituto aumenta a soma do time e a decisão para", () => {
+  let team = [charizard, blastoise, caterpie, pikachu, golem, dragonite];
+  const seen = new Set<string>();
+
+  for (let step = 0; step < 8; step++) {
+    const signature = team
+      .map((pokemon) => pokemon.id)
+      .sort((a, b) => a - b)
+      .join(",");
+    assert.equal(seen.has(signature), false, `ciclo no passo ${step}`);
+    seen.add(signature);
+
+    const result = getSwapRecommendations(team, [], "complement");
+    if (!result.hasUpgrade || !result.outgoing) return;
+
+    const top = result.ranking[0];
+    assert.equal(top.improvesTeam, true);
+    assert.ok(top.scoreDelta > 0);
+    const before = leaveOneOutSum(team, [], "complement");
+    team = team.map((pokemon) =>
+      pokemon.id === result.outgoing!.pokemon.id ? top.pokemon : pokemon,
+    );
+    const after = leaveOneOutSum(team, [], "complement");
+    assert.ok(after > before, `passo ${step}: ${before} -> ${after}`);
+  }
+
+  assert.fail("a decisão não parou em 8 trocas");
 });
 
 test("getSwapRecommendations formata pontuação da headline com vírgula pt-BR", () => {

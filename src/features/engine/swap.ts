@@ -61,6 +61,11 @@ function formatPts(value: number): string {
   return Math.abs(value).toFixed(1).replace(".", ",");
 }
 
+function round2(value: number): number {
+  const rounded = Math.round(value * 100) / 100;
+  return rounded === 0 ? 0 : rounded;
+}
+
 function buildSwapHeadline(
   outgoingName: string,
   before: string,
@@ -69,18 +74,18 @@ function buildSwapHeadline(
 ): string {
   const displayDelta = Math.round(scoreDelta * 10) / 10 || 0;
   if (displayDelta > 0) {
-    return `Substituir ${outgoingName} eleva o score da vaga em +${formatPts(displayDelta)} pts (de ${before} para ${after}).`;
+    return `Substituir ${outgoingName} eleva o score do time em +${formatPts(displayDelta)} pts (de ${before} para ${after}).`;
   }
   if (displayDelta < 0) {
-    return `Substituir ${outgoingName} reduz o score da vaga em -${formatPts(displayDelta)} pts (de ${before} para ${after}).`;
+    return `Substituir ${outgoingName} reduz o score do time em -${formatPts(displayDelta)} pts (de ${before} para ${after}).`;
   }
   if (scoreDelta > 0) {
-    return `Substituir ${outgoingName} eleva ligeiramente o score da vaga (de ${before} para ${after} pts).`;
+    return `Substituir ${outgoingName} eleva ligeiramente o score do time (de ${before} para ${after} pts).`;
   }
   if (scoreDelta < 0) {
-    return `Substituir ${outgoingName} reduz ligeiramente o score da vaga (de ${before} para ${after} pts).`;
+    return `Substituir ${outgoingName} reduz ligeiramente o score do time (de ${before} para ${after} pts).`;
   }
-  return `Substituir ${outgoingName} mantém o mesmo score da vaga (${after} pts).`;
+  return `Substituir ${outgoingName} mantém o mesmo score do time (${after} pts).`;
 }
 
 function scoreMember(
@@ -188,29 +193,41 @@ export function getSwapRecommendations(
       (!withoutEvolutions || !isEvolution(pokemon.id)),
   );
 
+  const currentTeamScore = round2(members.reduce((sum, member) => sum + member.score, 0));
+
   const scoredCandidates = candidatePool.map((candidate) => {
     const components = scoreMember(candidate, baseTeam, opponentTeam, mode, weights);
+    const nextTeam = allyTeam.map((member) =>
+      member.id === outgoing.pokemon.id ? candidate : member,
+    );
+    let nextSum = components.score;
+    for (const member of baseTeam) {
+      const context = nextTeam.filter((pokemon) => pokemon.id !== member.id);
+      nextSum += scoreMember(member, context, opponentTeam, mode, weights).score;
+    }
+    const scoreDelta = round2(round2(nextSum) - currentTeamScore);
     return {
       pokemon: candidate,
       score: components.score,
       components,
+      scoreDelta,
+      improvesTeam: scoreDelta > 0,
     };
   });
 
-  // RN09: maior score, maior BST, menor ID.
+  // Maior soma do time, depois RN09: maior score da vaga, maior BST, menor ID.
   scoredCandidates.sort((a, b) => {
+    if (b.scoreDelta !== a.scoreDelta) return b.scoreDelta - a.scoreDelta;
     if (b.score !== a.score) return b.score - a.score;
     if (b.pokemon.bst !== a.pokemon.bst) return b.pokemon.bst - a.pokemon.bst;
     return a.pokemon.id - b.pokemon.id;
   });
 
   const outgoingName = outgoing.pokemon.name.toUpperCase();
-  const before = formatPts(outgoing.score);
+  const before = formatPts(currentTeamScore);
 
   const ranking: ScoredSwapCandidate[] = scoredCandidates.slice(0, limit).map((item) => {
-    const rawDelta = Math.round((item.score - outgoing.score) * 100) / 100;
-    const scoreDelta = rawDelta === 0 ? 0 : rawDelta;
-    const improvesTeam = item.score > outgoing.score;
+    const { scoreDelta, improvesTeam } = item;
 
     let impact: CandidateImpact;
     if (mode === "complement") {
@@ -226,7 +243,7 @@ export function getSwapRecommendations(
       impact = analyzeCandidateImpact(item.pokemon, "opponent", baseTeam, opponentTeam);
     }
 
-    const after = formatPts(item.score);
+    const after = formatPts(round2(currentTeamScore + scoreDelta));
     const reasons: string[] = [
       buildSwapHeadline(outgoingName, before, after, scoreDelta),
     ];
