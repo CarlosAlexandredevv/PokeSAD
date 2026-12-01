@@ -1,6 +1,5 @@
-import type { Pokemon } from "../pokemon/pool.ts";
 import { getPokemonById } from "../pokemon/pool.ts";
-import { createBattlePokemon, executeTurn, getBotAction } from "./engine.ts";
+import { createBattlePokemon, executeTurn, getBotAction, isLegalBattleAction } from "./engine.ts";
 import type { BattleAction, BattleSide, BattleState } from "./types.ts";
 
 export type OnlineTrainer = {
@@ -48,6 +47,52 @@ const trainers = globalStore.__pokeSadTrainers;
 const challenges = globalStore.__pokeSadChallenges;
 const matches = globalStore.__pokeSadMatches;
 
+export function resetBattleStoreForTests() {
+  trainers.clear();
+  challenges.clear();
+  matches.clear();
+}
+
+const PRESENCE_TTL_MS = 25000;
+const CHALLENGE_TTL_MS = 40000;
+const MAX_BATTLE_TEAM = 6;
+
+export function battleTeamIds(ids: number[]): number[] | null {
+  const unique: number[] = [];
+  for (const id of ids) {
+    if (!Number.isInteger(id) || id <= 0 || unique.includes(id)) continue;
+    if (!getPokemonById(id)) continue;
+    unique.push(id);
+    if (unique.length === MAX_BATTLE_TEAM) break;
+  }
+  return unique.length > 0 ? unique : null;
+}
+
+function pruneTrainers() {
+  const cutoff = Date.now() - PRESENCE_TTL_MS;
+  for (const [id, trainer] of trainers.entries()) {
+    if (trainer.lastSeen < cutoff) trainers.delete(id);
+  }
+}
+
+function pruneChallenges() {
+  const cutoff = Date.now() - CHALLENGE_TTL_MS;
+  for (const [id, challenge] of challenges.entries()) {
+    if (challenge.createdAt < cutoff) challenges.delete(id);
+  }
+}
+
+function markInBattle(userId: string) {
+  const trainer = trainers.get(userId);
+  if (!trainer) return;
+  trainers.set(userId, { ...trainer, status: "in_battle", lastSeen: Date.now() });
+}
+
+export function isTrainerInBattle(userId: string): boolean {
+  pruneTrainers();
+  return trainers.get(userId)?.status === "in_battle";
+}
+
 export function updatePresence(
   userId: string,
   trainerId: string,
@@ -64,26 +109,15 @@ export function updatePresence(
     lastSeen: Date.now(),
   });
 
-  // Prune trainers inactive for > 25 seconds
-  const cutoff = Date.now() - 25000;
-  for (const [id, t] of trainers.entries()) {
-    if (t.lastSeen < cutoff) trainers.delete(id);
-  }
-
-  return Array.from(trainers.values());
+  return getOnlineTrainers();
 }
 
 export function getOnlineTrainers(excludeUserId?: string): OnlineTrainer[] {
-  const cutoff = Date.now() - 25000;
+  pruneTrainers();
   const list: OnlineTrainer[] = [];
-  for (const [id, t] of trainers.entries()) {
-    if (t.lastSeen >= cutoff) {
-      if (!excludeUserId || id !== excludeUserId) {
-        list.push(t);
-      }
-    } else {
-      trainers.delete(id);
-    }
+  for (const [id, trainer] of trainers.entries()) {
+    if (trainer.status === "in_battle") continue;
+    if (!excludeUserId || id !== excludeUserId) list.push(trainer);
   }
   return list;
 }
@@ -94,7 +128,24 @@ export function createChallenge(
   fromTrainerId: string,
   fromTrainerName: string,
   fromPokemonIds: number[],
-): StoredChallenge {
+): StoredChallenge | null {
+  if (fromUserId === toUserId) return null;
+  const pokemonIds = battleTeamIds(fromPokemonIds);
+  if (!pokemonIds) return null;
+
+  pruneTrainers();
+  const sender = trainers.get(fromUserId);
+  const target = trainers.get(toUserId);
+  if (!target || target.status !== "looking") return null;
+  if (sender?.status === "in_battle") return null;
+
+  pruneChallenges();
+  for (const [id, challenge] of challenges.entries()) {
+    if (challenge.fromUserId === fromUserId && challenge.status === "pending") {
+      challenges.delete(id);
+    }
+  }
+
   const id = `ch-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
   const challenge: StoredChallenge = {
     id,
@@ -102,7 +153,7 @@ export function createChallenge(
     toUserId,
     fromTrainerId,
     fromTrainerName,
-    fromPokemonIds,
+    fromPokemonIds: pokemonIds,
     status: "pending",
     createdAt: Date.now(),
   };
@@ -111,54 +162,67 @@ export function createChallenge(
 }
 
 export function getPendingChallengeForUser(userId: string): StoredChallenge | undefined {
-  const cutoff = Date.now() - 40000; // 40s expiration
-  for (const [id, ch] of challenges.entries()) {
-    if (ch.createdAt < cutoff) {
-      challenges.delete(id);
-      continue;
-    }
-    if (ch.toUserId === userId && ch.status === "pending") {
-      return ch;
-    }
+  pruneChallenges();
+  let newest: StoredChallenge | undefined;
+  for (const challenge of challenges.values()) {
+    if (challenge.toUserId !== userId || challenge.status !== "pending") continue;
+    if (!newest || challenge.createdAt >= newest.createdAt) newest = challenge;
   }
-  return undefined;
+  return newest;
+}
+
+export function getPendingChallengeById(
+  userId: string,
+  challengeId: string,
+): StoredChallenge | undefined {
+  pruneChallenges();
+  const challenge = challenges.get(challengeId);
+  if (!challenge || challenge.toUserId !== userId || challenge.status !== "pending") return undefined;
+  return challenge;
 }
 
 export function getOutgoingChallenge(userId: string): StoredChallenge | undefined {
-  const cutoff = Date.now() - 40000;
-  for (const [id, ch] of challenges.entries()) {
-    if (ch.createdAt < cutoff) {
-      challenges.delete(id);
-      continue;
-    }
-    if (ch.fromUserId === userId) {
-      return ch;
+  pruneChallenges();
+  let accepted: StoredChallenge | undefined;
+  let pending: StoredChallenge | undefined;
+  let declined: StoredChallenge | undefined;
+
+  for (const challenge of challenges.values()) {
+    if (challenge.fromUserId !== userId) continue;
+    if (challenge.status === "accepted" && challenge.matchId) {
+      if (!accepted || challenge.createdAt >= accepted.createdAt) accepted = challenge;
+    } else if (challenge.status === "pending") {
+      if (!pending || challenge.createdAt >= pending.createdAt) pending = challenge;
+    } else if (challenge.status === "declined") {
+      if (!declined || challenge.createdAt >= declined.createdAt) declined = challenge;
     }
   }
-  return undefined;
+
+  return accepted ?? pending ?? declined;
 }
 
-function resolvePokemonList(ids: number[]): Pokemon[] {
-  return ids
-    .map((id) => getPokemonById(id))
-    .filter((p): p is Pokemon => p !== undefined);
+function teamFromIds(ids: number[]): BattleSide["team"] | null {
+  const pokemonIds = battleTeamIds(ids);
+  if (!pokemonIds) return null;
+  return pokemonIds.map((id) => createBattlePokemon(getPokemonById(id)!));
 }
 
 export function initMatch(
   hostUser: { id: string; trainerId: string; trainerName: string; pokemonIds: number[] },
   guestUser: { id: string; trainerId: string; trainerName: string; pokemonIds: number[] },
   isSolo = false,
-): StoredMatch {
-  const matchId = `match-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+): StoredMatch | undefined {
+  const hostTeam = teamFromIds(hostUser.pokemonIds);
+  const guestTeam = teamFromIds(guestUser.pokemonIds);
+  if (!hostTeam || !guestTeam) return undefined;
 
-  const hostTeam = resolvePokemonList(hostUser.pokemonIds).map(createBattlePokemon);
-  const guestTeam = resolvePokemonList(guestUser.pokemonIds).map(createBattlePokemon);
+  const matchId = `match-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
 
   const hostSide: BattleSide = {
     userId: hostUser.id,
     trainerId: hostUser.trainerId,
     trainerName: hostUser.trainerName,
-    team: hostTeam.length > 0 ? hostTeam : [createBattlePokemon(getPokemonById(6)!)],
+    team: hostTeam,
     activeIndex: 0,
   };
 
@@ -166,7 +230,7 @@ export function initMatch(
     userId: guestUser.id,
     trainerId: guestUser.trainerId,
     trainerName: guestUser.trainerName,
-    team: guestTeam.length > 0 ? guestTeam : [createBattlePokemon(getPokemonById(9)!)],
+    team: guestTeam,
     activeIndex: 0,
   };
 
@@ -206,6 +270,8 @@ export function initMatch(
   };
 
   matches.set(matchId, match);
+  markInBattle(hostUser.id);
+  markInBattle(guestUser.id);
   return match;
 }
 
@@ -225,12 +291,37 @@ export function submitMatchAction(
   const isGuest = match.state.guest.userId === userId;
 
   if (!isHost && !isGuest) return undefined;
+  if (match.isSolo && !isHost) return undefined;
+
+  const actorSide = isHost ? match.state.host : match.state.guest;
+  if (!isLegalBattleAction(actorSide, action)) return undefined;
+
+  if (action.type === "forfeit") {
+    const winner = isHost ? match.state.guest : match.state.host;
+    const loser = isHost ? match.state.host : match.state.guest;
+    match.state = {
+      ...match.state,
+      status: "finished",
+      winnerUserId: winner.userId,
+      logs: [
+        ...match.state.logs,
+        {
+          id: `forfeit-${match.state.turn}-${loser.userId}`,
+          turn: match.state.turn,
+          text: `${loser.trainerName} desistiu da batalha. ${winner.trainerName} venceu!`,
+          tone: "faint",
+        },
+      ],
+    };
+    match.hostAction = undefined;
+    match.guestAction = undefined;
+    match.updatedAt = Date.now();
+    return { match, turnExecuted: true };
+  }
 
   if (match.isSolo) {
-    // Solo vs Bot: Bot immediately decides action!
     const botAction = getBotAction(match.state.guest, match.state.host);
-    const nextState = executeTurn(match.state, action, botAction);
-    match.state = nextState;
+    match.state = executeTurn(match.state, action, botAction);
     match.hostAction = undefined;
     match.guestAction = undefined;
     match.updatedAt = Date.now();

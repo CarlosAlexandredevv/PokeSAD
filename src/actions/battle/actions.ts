@@ -2,17 +2,26 @@
 
 import { requireUserId } from "@/actions/team/session";
 import {
+  battleTeamIds,
   createChallenge,
   getMatch,
-  getOnlineTrainers,
+  getPendingChallengeById,
   getPendingChallengeForUser,
   getOutgoingChallenge,
   initMatch,
+  isTrainerInBattle,
   submitMatchAction,
   updatePresence,
 } from "@/features/battle/store";
+import { resolveBattleActor } from "@/features/battle/view-state";
 import type { BattleAction, BattleState } from "@/features/battle/types";
 import { getTrainer, type TrainerId } from "@/features/trainers/trainers";
+
+async function battleUserId() {
+  const session = await requireUserId();
+  if (!session.ok) return { ok: false as const, error: "Não autenticado." };
+  return { ok: true as const, userId: session.userId };
+}
 
 export async function heartbeatAction(params: {
   trainerId: string;
@@ -20,8 +29,9 @@ export async function heartbeatAction(params: {
   pokemonIds: number[];
   status?: "idle" | "looking" | "in_battle";
 }) {
-  const session = await requireUserId();
-  const userId = session.ok ? session.userId : "guest-user";
+  const session = await battleUserId();
+  if (!session.ok) return session;
+  const userId = session.userId;
 
   const onlineTrainers = updatePresence(
     userId,
@@ -37,7 +47,7 @@ export async function heartbeatAction(params: {
   return {
     ok: true as const,
     userId,
-    onlineTrainers: onlineTrainers.filter((t) => t.userId !== userId),
+    onlineTrainers: onlineTrainers.filter((trainer) => trainer.userId !== userId),
     pendingIncoming: pendingIncoming || null,
     outgoing: outgoing || null,
   };
@@ -49,16 +59,23 @@ export async function sendChallengeAction(params: {
   trainerName: string;
   pokemonIds: number[];
 }) {
-  const session = await requireUserId();
-  const userId = session.ok ? session.userId : "guest-user";
+  const session = await battleUserId();
+  if (!session.ok) return session;
 
   const challenge = createChallenge(
-    userId,
+    session.userId,
     params.targetUserId,
     params.trainerId,
     params.trainerName,
     params.pokemonIds,
   );
+
+  if (!challenge) {
+    return {
+      ok: false as const,
+      error: "Não foi possível enviar o desafio. Confira o time e se o treinador ainda está na sala.",
+    };
+  }
 
   return { ok: true as const, challenge };
 }
@@ -70,12 +87,12 @@ export async function respondChallengeAction(params: {
   trainerName: string;
   pokemonIds: number[];
 }) {
-  const session = await requireUserId();
-  const userId = session.ok ? session.userId : "guest-user";
+  const session = await battleUserId();
+  if (!session.ok) return { ...session, accepted: false, matchId: null };
 
-  const incoming = getPendingChallengeForUser(userId);
-  if (!incoming || incoming.id !== params.challengeId) {
-    return { ok: false as const, error: "Desafio expirado ou não encontrado." };
+  const incoming = getPendingChallengeById(session.userId, params.challengeId);
+  if (!incoming) {
+    return { ok: false as const, error: "Desafio expirado ou não encontrado.", accepted: false, matchId: null };
   }
 
   if (!params.accept) {
@@ -83,7 +100,26 @@ export async function respondChallengeAction(params: {
     return { ok: true as const, accepted: false, matchId: null };
   }
 
-  incoming.status = "accepted";
+  const pokemonIds = battleTeamIds(params.pokemonIds);
+  if (!pokemonIds) {
+    return {
+      ok: false as const,
+      error: "Monte um time de 1 a 6 Pokémon para batalhar.",
+      accepted: false,
+      matchId: null,
+    };
+  }
+
+  if (isTrainerInBattle(incoming.fromUserId)) {
+    incoming.status = "declined";
+    return {
+      ok: false as const,
+      error: "O desafiante já entrou em outra batalha.",
+      accepted: false,
+      matchId: null,
+    };
+  }
+
   const match = initMatch(
     {
       id: incoming.fromUserId,
@@ -92,14 +128,24 @@ export async function respondChallengeAction(params: {
       pokemonIds: incoming.fromPokemonIds,
     },
     {
-      id: userId,
+      id: session.userId,
       trainerId: params.trainerId,
       trainerName: params.trainerName,
-      pokemonIds: params.pokemonIds,
+      pokemonIds,
     },
     false,
   );
 
+  if (!match) {
+    return {
+      ok: false as const,
+      error: "Não foi possível iniciar a batalha.",
+      accepted: false,
+      matchId: null,
+    };
+  }
+
+  incoming.status = "accepted";
   incoming.matchId = match.id;
 
   return { ok: true as const, accepted: true, matchId: match.id };
@@ -111,21 +157,29 @@ export async function startSoloBattleAction(params: {
   playerTrainerName: string;
   playerPokemonIds: number[];
 }) {
-  const session = await requireUserId();
-  const userId = session.ok ? session.userId : `player-${Date.now()}`;
+  const session = await battleUserId();
+  if (!session.ok) return { ...session, matchId: null, state: null };
+
+  const pokemonIds = battleTeamIds(params.playerPokemonIds);
+  if (!pokemonIds) {
+    return {
+      ok: false as const,
+      error: "Monte um time de 1 a 6 Pokémon para batalhar.",
+      matchId: null,
+      state: null,
+    };
+  }
 
   const botCatalog = getTrainer(params.botTrainerId as TrainerId);
   const botTrainerName = botCatalog ? botCatalog.name : "Treinador Rival";
-
-  // Time padrão do bot caso não especificado
-  const botPokemonIds = [6, 9, 3, 143, 149, 130]; // Charizard, Blastoise, Venusaur, Snorlax, Dragonite, Gyarados
+  const botPokemonIds = [6, 9, 3, 143, 149, 130];
 
   const match = initMatch(
     {
-      id: userId,
+      id: session.userId,
       trainerId: params.playerTrainerId,
       trainerName: params.playerTrainerName,
-      pokemonIds: params.playerPokemonIds.length > 0 ? params.playerPokemonIds : [25, 6, 9],
+      pokemonIds,
     },
     {
       id: `bot-${params.botTrainerId}`,
@@ -133,28 +187,34 @@ export async function startSoloBattleAction(params: {
       trainerName: botTrainerName,
       pokemonIds: botPokemonIds,
     },
-    true, // isSolo
+    true,
   );
+
+  if (!match) {
+    return { ok: false as const, error: "Não foi possível iniciar a batalha.", matchId: null, state: null };
+  }
 
   return { ok: true as const, matchId: match.id, state: match.state };
 }
 
 export async function getBattleStateAction(matchId: string) {
-  const session = await requireUserId();
-  const userId = session.ok ? session.userId : "guest-user";
+  const session = await battleUserId();
+  if (!session.ok) return session;
 
   const match = getMatch(matchId);
-  if (!match) {
+  const actor = match
+    ? resolveBattleActor(session.userId, match.state.host.userId, match.state.guest.userId)
+    : null;
+  if (!match || !actor) {
     return { ok: false as const, error: "Partida não encontrada." };
   }
 
-  const isHost = match.state.host.userId === userId;
-  const isGuest = match.state.guest.userId === userId;
-  const myAction = isHost ? match.hostAction : isGuest ? match.guestAction : undefined;
+  const isHost = match.state.host.userId === actor;
+  const myAction = isHost ? match.hostAction : match.guestAction;
 
   return {
     ok: true as const,
-    state: match.state,
+    state: match.state satisfies BattleState,
     isSolo: match.isSolo,
     isWaitingForOpponent: Boolean(myAction && !match.isSolo),
   };
@@ -164,22 +224,20 @@ export async function submitBattleActionAction(params: {
   matchId: string;
   action: BattleAction;
 }) {
-  const session = await requireUserId();
+  const session = await battleUserId();
+  if (!session.ok) return session;
+
   const match = getMatch(params.matchId);
-  if (!match) {
+  const actor = match
+    ? resolveBattleActor(session.userId, match.state.host.userId, match.state.guest.userId)
+    : null;
+  if (!match || !actor) {
     return { ok: false as const, error: "Partida não encontrada." };
   }
 
-  // Detect user side
-  let actingUserId = session.ok ? session.userId : "";
-  if (!actingUserId || (match.state.host.userId !== actingUserId && match.state.guest.userId !== actingUserId)) {
-    // Fallback: se é solo, assume host
-    actingUserId = match.state.host.userId;
-  }
-
-  const result = submitMatchAction(params.matchId, actingUserId, params.action);
+  const result = submitMatchAction(params.matchId, actor, params.action);
   if (!result) {
-    return { ok: false as const, error: "Não foi possível registrar o turno." };
+    return { ok: false as const, error: "Ação inválida." };
   }
 
   return {

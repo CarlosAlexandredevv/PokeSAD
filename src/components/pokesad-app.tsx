@@ -697,6 +697,7 @@ export function PokeSadApp({
               onSignOut={handleSignOut}
               showGoogleSignIn={!!guest && !session}
               guestMode={!session}
+              userId={session?.user.id}
               activeStep="arena"
               setActiveStep={handleStepChange}
               teamSource={teamSource}
@@ -746,7 +747,7 @@ export function PokeSadApp({
               onOpenTrainerPicker={() => setTrainerModalOpen(true)}
               onSignOut={handleSignOut}
               showGoogleSignIn={!!guest && !session}
-              guestMode={!session}
+              guestMode
               activeStep="arena"
               setActiveStep={handleStepChange}
               teamSource={teamSource}
@@ -857,6 +858,7 @@ export function PokeSadApp({
               onSignOut={handleSignOut}
               showGoogleSignIn={!!guest && !session}
               guestMode={!session}
+              userId={session?.user.id}
               activeStep={activeStep}
               setActiveStep={setActiveStep}
               teamSource={teamSource}
@@ -937,6 +939,7 @@ export function PokeSadApp({
           onSignOut={handleSignOut}
           showGoogleSignIn={!!guest && !session}
           guestMode={!session}
+          userId={session?.user.id}
           activeStep="arena"
           setActiveStep={setActiveStep}
           teamSource={teamSource}

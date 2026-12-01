@@ -47,6 +47,7 @@ export type MobilePokeSadAppProps = {
   onSignOut: () => void;
   showGoogleSignIn?: boolean;
   guestMode?: boolean;
+  userId?: string;
   activeStep?: "arena" | "decision";
   setActiveStep?: (step: "arena" | "decision") => void;
   teamSource?: TeamLibrarySource;
@@ -72,6 +73,7 @@ export function MobilePokeSadApp({
   onSignOut,
   showGoogleSignIn,
   guestMode,
+  userId,
   activeStep = "arena",
   setActiveStep,
   teamSource,
@@ -295,6 +297,7 @@ export function MobilePokeSadApp({
             {activeMatchId ? (
               <BattleArena
                 matchId={activeMatchId}
+                myUserId={userId}
                 onExit={() => setActiveMatchId(null)}
               />
             ) : guestMode ? (

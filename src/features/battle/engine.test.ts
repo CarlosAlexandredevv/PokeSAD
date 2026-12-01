@@ -8,7 +8,41 @@ import {
   isTeamWiped,
 } from "./engine.ts";
 import { getMovesForPokemon } from "./moves.ts";
-import type { BattleState } from "./types.ts";
+import type { BattlePokemon, BattleSide, BattleState } from "./types.ts";
+
+function battleMon(name: string, bst: number, hp: number, accuracy = 100): BattlePokemon {
+  return {
+    id: name.length,
+    name,
+    types: ["normal"],
+    bst,
+    sprite: "/sprites/test.png",
+    currentHp: hp,
+    maxHp: hp,
+    fainted: false,
+    moves: [
+      {
+        id: `move-${name}`,
+        name: "Investida",
+        type: "normal",
+        power: 80,
+        accuracy,
+        category: "physical",
+        description: "Investida de teste.",
+      },
+    ],
+  };
+}
+
+function side(userId: string, trainerName: string, team: BattlePokemon[]): BattleSide {
+  return {
+    userId,
+    trainerId: userId,
+    trainerName,
+    team,
+    activeIndex: 0,
+  };
+}
 
 describe("Battle Engine & Moves", () => {
   it("gera 4 movimentos consistentes com STABs e coberturas", () => {
@@ -83,6 +117,91 @@ describe("Battle Engine & Moves", () => {
 
     assert.equal(nextState.turn, 2);
     assert.ok(nextState.logs.length >= 2, "logs devem registrar as ações");
+  });
+
+  it("não deixa o Pokémon que entra após um nocaute atacar no mesmo turno", () => {
+    const attacker = battleMon("Atacante", 400, 200);
+    const victim = battleMon("Vitima", 100, 1);
+    const reserve = battleMon("Reserva", 100, 180);
+
+    const initialState: BattleState = {
+      roomId: "ko-room",
+      status: "active",
+      turn: 1,
+      logs: [],
+      host: side("host", "Red", [attacker]),
+      guest: side("guest", "Blue", [victim, reserve]),
+    };
+
+    const nextState = executeTurn(
+      initialState,
+      { type: "attack", moveIndex: 0 },
+      { type: "attack", moveIndex: 0 },
+      { deterministic: true },
+    );
+
+    assert.equal(nextState.host.team[0].currentHp, attacker.maxHp);
+    assert.equal(nextState.guest.team[0].fainted, true);
+    assert.equal(nextState.guest.activeIndex, 1);
+    assert.equal(nextState.guest.team[1].currentHp, reserve.maxHp);
+    assert.equal(
+      nextState.logs.some((log) => log.text.includes("Reserva") && log.text.includes("usou")),
+      false,
+    );
+  });
+
+  it("aplica o golpe do oponente no Pokémon que entrou por troca", () => {
+    const attacker = battleMon("Atacante", 100, 200);
+    const outgoing = battleMon("Sai", 100, 200);
+    const incoming = battleMon("Entra", 100, 200);
+
+    const initialState: BattleState = {
+      roomId: "switch-room",
+      status: "active",
+      turn: 1,
+      logs: [],
+      host: side("host", "Red", [attacker]),
+      guest: side("guest", "Blue", [outgoing, incoming]),
+    };
+
+    const nextState = executeTurn(
+      initialState,
+      { type: "attack", moveIndex: 0 },
+      { type: "switch", switchIndex: 1 },
+      { deterministic: true },
+    );
+
+    assert.equal(nextState.guest.activeIndex, 1);
+    assert.equal(nextState.guest.team[0].currentHp, outgoing.maxHp);
+    assert.ok(nextState.guest.team[1].currentHp < incoming.maxHp);
+  });
+
+  it("não aplica dano quando o golpe erra a precisão", () => {
+    const hostMon = battleMon("Atacante", 300, 150, 40);
+    const guestMon = battleMon("Defensor", 300, 150, 40);
+
+    const initialState: BattleState = {
+      roomId: "miss-room",
+      status: "active",
+      turn: 1,
+      logs: [],
+      host: side("host", "Red", [hostMon]),
+      guest: side("guest", "Blue", [guestMon]),
+    };
+
+    const nextState = executeTurn(
+      initialState,
+      { type: "attack", moveIndex: 0 },
+      { type: "attack", moveIndex: 0 },
+      { deterministic: false, rng: () => 0.99 },
+    );
+
+    assert.equal(nextState.host.team[0].currentHp, hostMon.maxHp);
+    assert.equal(nextState.guest.team[0].currentHp, guestMon.maxHp);
+    assert.equal(
+      nextState.logs.filter((log) => log.text.includes("errou")).length,
+      2,
+    );
   });
 
   it("identifica time completamente derrotado", () => {

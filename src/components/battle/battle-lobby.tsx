@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Image from "@/components/accessible-image";
 import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { Button } from "@/components/ui/8bit/button";
@@ -13,6 +13,7 @@ import {
   startSoloBattleAction,
 } from "@/actions/battle/actions";
 import type { OnlineTrainer, StoredChallenge } from "@/features/battle/store";
+import { noticeForOutgoing, type OutgoingSeen } from "@/features/battle/lobby-sync";
 import { TRAINERS, getTrainer, type TrainerId } from "@/features/trainers/trainers";
 import type { Pokemon } from "@/features/pokemon/pool";
 import { getPokemonById } from "@/features/pokemon/pool";
@@ -44,48 +45,58 @@ export function BattleLobby({
 
   const [onlineTrainers, setOnlineTrainers] = useState<OnlineTrainer[]>([]);
   const [incomingChallenge, setIncomingChallenge] = useState<StoredChallenge | null>(null);
-  const [outgoingChallenge, setOutgoingChallenge] = useState<StoredChallenge | null>(null);
   const [sentToUserId, setSentToUserId] = useState<string | null>(null);
 
   const currentTrainer = getTrainer(myTrainerId as TrainerId) || TRAINERS[0];
   const myPokemonIds = myTeam.map((p) => p.id);
+  const pokemonKey = myPokemonIds.join(",");
+  const seenOutgoingRef = useRef<OutgoingSeen>({
+    enteredMatchId: null,
+    declinedId: null,
+    hadOutgoing: false,
+  });
 
   // Heartbeat & Sync Loop
   useEffect(() => {
     let isMounted = true;
+    const pokemonIds = pokemonKey ? pokemonKey.split(",").map((id) => Number(id)) : [];
 
     async function sync() {
       try {
         const res = await heartbeatAction({
           trainerId: currentTrainer.id,
           trainerName: currentTrainer.name,
-          pokemonIds: myPokemonIds,
+          pokemonIds,
           status: "looking",
         });
 
         if (!isMounted || !res.ok) return;
 
         setOnlineTrainers(res.onlineTrainers);
+        setIncomingChallenge(res.pendingIncoming);
 
-        // Se recebemos um desafio pendente
-        if (res.pendingIncoming) {
-          setIncomingChallenge(res.pendingIncoming);
-        } else {
-          setIncomingChallenge(null);
-        }
+        const notice = noticeForOutgoing(
+          res.outgoing
+            ? { id: res.outgoing.id, status: res.outgoing.status, matchId: res.outgoing.matchId }
+            : null,
+          seenOutgoingRef.current,
+        );
+        seenOutgoingRef.current = notice.seen;
 
-        // Se nosso desafio foi aceito e tem matchId!
-        if (res.outgoing && res.outgoing.status === "accepted" && res.outgoing.matchId) {
+        if (notice.notice === "enter" && notice.matchId) {
           playRetroSelectSound();
           toast.success("Desafio aceito! Entrando na arena...");
-          onStartMatch(res.outgoing.matchId);
-        } else if (res.outgoing && res.outgoing.status === "declined") {
-          toast.info("O adversário recusou o desafio.");
-          setOutgoingChallenge(null);
-          setSentToUserId(null);
-        } else {
-          setOutgoingChallenge(res.outgoing);
+          onStartMatch(notice.matchId);
+          return;
         }
+
+        if (notice.notice === "declined") {
+          toast.info("O adversário recusou o desafio.");
+          setSentToUserId(null);
+          return;
+        }
+
+        if (notice.clearSent) setSentToUserId(null);
       } catch {
         // silencioso no polling
       }
@@ -97,7 +108,7 @@ export function BattleLobby({
       isMounted = false;
       clearInterval(interval);
     };
-  }, [currentTrainer, myPokemonIds, onStartMatch, toast]);
+  }, [currentTrainer.id, currentTrainer.name, onStartMatch, pokemonKey, toast]);
 
   function handleSendChallenge(targetTrainer: OnlineTrainer) {
     if (myTeam.length === 0) {
@@ -119,7 +130,7 @@ export function BattleLobby({
       if (res.ok) {
         toast.info(`Desafio enviado para ${targetTrainer.trainerName}! Aguardando resposta...`);
       } else {
-        toast.error("Não foi possível enviar o desafio.");
+        toast.error(res.error);
         setSentToUserId(null);
       }
     });
@@ -138,7 +149,11 @@ export function BattleLobby({
         pokemonIds: myPokemonIds,
       });
 
-      if (res.ok && res.accepted && res.matchId) {
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      if (res.accepted && res.matchId) {
         toast.success("Batalha iniciada!");
         onStartMatch(res.matchId);
       } else if (!accept) {
@@ -167,7 +182,7 @@ export function BattleLobby({
       if (res.ok && res.matchId) {
         onStartMatch(res.matchId);
       } else {
-        toast.error("Erro ao iniciar batalha solo.");
+        toast.error(res.ok ? "Erro ao iniciar batalha solo." : res.error);
       }
     });
   }
