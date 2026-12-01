@@ -21,6 +21,7 @@ import {
   type ScoredPokemon,
 } from "@/features/engine/recommend";
 import {
+  evaluateTeamMembers,
   getSwapRecommendations,
   type ScoredSwapCandidate,
   type SwapRecommendationResult,
@@ -264,23 +265,41 @@ export function RecommendationView({
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (isSwapMode) {
+        const outgoingOnTeam =
+          selectedOutgoingId !== null &&
+          allyTeam.some((pokemon) => pokemon.id === selectedOutgoingId);
+        const diagnosis = evaluateTeamMembers(
+          allyTeam,
+          opponentTeam,
+          mode,
+          normalizedWeights,
+        );
         setSnapshot({
           key: requestKey,
           standard: null,
-          swap: getSwapRecommendations(
-            allyTeam,
-            opponentTeam,
-            mode,
-            normalizedWeights,
-            {
-              outgoingId: selectedOutgoingId,
-              limit: 15,
-              regions,
-              boxIds: useBox ? boxIds : null,
-              allowIds,
-              withoutEvolutions,
-            },
-          ),
+          swap: outgoingOnTeam
+            ? getSwapRecommendations(
+                allyTeam,
+                opponentTeam,
+                mode,
+                normalizedWeights,
+                {
+                  outgoingId: selectedOutgoingId,
+                  limit: 15,
+                  regions,
+                  boxIds: useBox ? boxIds : null,
+                  allowIds,
+                  withoutEvolutions,
+                },
+              )
+            : {
+                mode,
+                members: diagnosis.members,
+                weakestMemberId: diagnosis.weakestMemberId,
+                outgoing: null,
+                ranking: [],
+                hasUpgrade: false,
+              },
         });
       } else {
         setSnapshot({
@@ -320,10 +339,17 @@ export function RecommendationView({
   const standardResult = snapshot?.standard ?? null;
   const swapResult = snapshot?.swap ?? null;
   const hasResult = isSwapMode ? swapResult !== null : standardResult !== null;
+  const swapChoiceOpen =
+    isSwapMode &&
+    selectedOutgoingId !== null &&
+    allyTeam.some((pokemon) => pokemon.id === selectedOutgoingId);
   const ranking: readonly (ScoredPokemon | ScoredSwapCandidate)[] = isSwapMode
-    ? (swapResult?.ranking ?? [])
+    ? swapChoiceOpen
+      ? (swapResult?.ranking ?? [])
+      : []
     : (standardResult?.ranking ?? []);
-  const activeOutgoing = isSwapMode && !missingOpponent ? (swapResult?.outgoing ?? null) : null;
+  const activeOutgoing =
+    swapChoiceOpen && !missingOpponent ? (swapResult?.outgoing ?? null) : null;
   const rankingPending = snapshot?.key !== requestKey;
 
   return (
@@ -331,7 +357,9 @@ export function RecommendationView({
       <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {rankingPending
           ? "Atualizando recomendações."
-          : isSwapMode && activeOutgoing
+          : isSwapMode && !swapChoiceOpen
+            ? "Diagnóstico do time completo. Nenhum membro marcado para sair."
+            : isSwapMode && activeOutgoing
             ? `${ranking.length} substitutos disponíveis para ${activeOutgoing.pokemon.name}.${
                 ranking[0]
                   ? ` Primeiro colocado: ${ranking[0].pokemon.name}, pontuação ${ranking[0].score.toFixed(1)}.`
@@ -639,13 +667,15 @@ export function RecommendationView({
           {isSwapMode ? (
             missingOpponent ? null : rankingPending && !swapResult ? (
               <FullTeamSkeleton />
-            ) : swapResult?.outgoing ? (
+            ) : swapResult && swapResult.members.length > 0 ? (
               <SwapMemberSelector
                 members={swapResult.members}
-                selectedOutgoingId={swapResult.outgoing.pokemon.id}
+                selectedOutgoingId={swapChoiceOpen ? selectedOutgoingId : null}
                 onSelectOutgoing={setSelectedOutgoingId}
-                hasUpgrade={swapResult.hasUpgrade}
-                bestDelta={swapResult.ranking[0]?.scoreDelta ?? null}
+                hasUpgrade={swapChoiceOpen && swapResult.hasUpgrade}
+                bestDelta={
+                  swapChoiceOpen ? (swapResult.ranking[0]?.scoreDelta ?? null) : null
+                }
               />
             ) : null
           ) : rankingPending && !standardResult ? (
@@ -718,7 +748,9 @@ export function RecommendationView({
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="v3-title-panel text-[1.125rem] text-v3-cream sm:text-[1.25rem]">
-                {isSwapMode && activeOutgoing
+                {isSwapMode && !swapChoiceOpen
+                  ? "DIAGNÓSTICO DO TIME"
+                  : isSwapMode && activeOutgoing
                   ? swapResult?.hasUpgrade
                     ? "SUBSTITUTOS RECOMENDADOS"
                     : "SIMULAÇÃO DE TROCA"
@@ -727,6 +759,8 @@ export function RecommendationView({
               <span className="v3-caption text-[0.8125rem] text-v3-cream/75">
                 {rankingPending && hasResult ? (
                   "Recalculando..."
+                ) : isSwapMode && !swapChoiceOpen ? (
+                  "Nenhum membro marcado para sair"
                 ) : isSwapMode && activeOutgoing ? (
                   <>
                     Substitutos para{" "}
@@ -780,6 +814,14 @@ export function RecommendationView({
                       ABRIR POKÉ PC
                     </Button>
                   </div>
+                </V3Panel>
+              ) : swapChoiceOpen && rankingPending && ranking.length === 0 ? (
+                <RankingSkeleton />
+              ) : isSwapMode && !swapChoiceOpen ? (
+                <V3Panel tone="cream" className="p-8 text-center">
+                  <p className="v3-body text-v3-ink-2">
+                    O time de 6 permanece. Escolha um membro no diagnóstico para simular uma troca.
+                  </p>
                 </V3Panel>
               ) : ranking.length === 0 && allowIds ? (
                 <V3Panel tone="cream" className="p-8 text-center">
