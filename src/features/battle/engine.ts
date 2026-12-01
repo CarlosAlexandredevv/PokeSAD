@@ -31,6 +31,7 @@ export type DamageResult = {
   typeMult: number;
   isStab: boolean;
   isCritical: boolean;
+  missed: boolean;
 };
 
 export function calculateDamage(
@@ -38,10 +39,18 @@ export function calculateDamage(
   defender: BattlePokemon,
   move: BattleMove,
   deterministic = false,
+  rng: () => number = Math.random,
 ): DamageResult {
   const typeMult = getAttackMultiplier(move.type, defender.types);
   if (typeMult === 0) {
-    return { damage: 0, typeMult: 0, isStab: false, isCritical: false };
+    return { damage: 0, typeMult: 0, isStab: false, isCritical: false, missed: false };
+  }
+
+  if (!deterministic) {
+    const roll = Math.floor(rng() * 100) + 1;
+    if (roll > move.accuracy) {
+      return { damage: 0, typeMult, isStab: false, isCritical: false, missed: true };
+    }
   }
 
   const isStab = attacker.types.some((t) => t.toLowerCase() === move.type.toLowerCase());
@@ -61,7 +70,31 @@ export function calculateDamage(
     Math.floor(baseDamage * stabMult * typeMult * critMult * randomFactor),
   );
 
-  return { damage, typeMult, isStab, isCritical };
+  return { damage, typeMult, isStab, isCritical, missed: false };
+}
+
+export function isLegalBattleAction(side: BattleSide, action: BattleAction): boolean {
+  if (action.type === "forfeit") return true;
+
+  if (action.type === "switch") {
+    const target = side.team[action.switchIndex];
+    return Boolean(
+      target &&
+        !target.fainted &&
+        target.currentHp > 0 &&
+        action.switchIndex !== side.activeIndex,
+    );
+  }
+
+  const active = side.team[side.activeIndex];
+  return Boolean(
+    active &&
+      !active.fainted &&
+      active.currentHp > 0 &&
+      Number.isInteger(action.moveIndex) &&
+      action.moveIndex >= 0 &&
+      action.moveIndex < active.moves.length,
+  );
 }
 
 export function isTeamWiped(side: BattleSide): boolean {
@@ -77,7 +110,7 @@ export function executeTurn(
   state: BattleState,
   hostAction: BattleAction,
   guestAction: BattleAction,
-  options?: { deterministic?: boolean },
+  options?: { deterministic?: boolean; rng?: () => number },
 ): BattleState {
   if (state.status === "finished") return state;
 
@@ -123,7 +156,6 @@ export function executeTurn(
 
   // 2. Process Attacks
   type AttackerOrder = {
-    actor: "host" | "guest";
     side: BattleSide;
     enemySide: BattleSide;
     action: Extract<BattleAction, { type: "attack" }>;
@@ -131,39 +163,52 @@ export function executeTurn(
 
   const attackers: AttackerOrder[] = [];
   if (hostAction.type === "attack") {
-    attackers.push({ actor: "host", side: host, enemySide: guest, action: hostAction });
+    attackers.push({ side: host, enemySide: guest, action: hostAction });
   }
   if (guestAction.type === "attack") {
-    attackers.push({ actor: "guest", side: guest, enemySide: host, action: guestAction });
+    attackers.push({ side: guest, enemySide: host, action: guestAction });
   }
 
   attackers.sort((a, b) => {
     const pokeA = a.side.team[a.side.activeIndex];
     const pokeB = b.side.team[b.side.activeIndex];
-    const moveA = pokeA.moves[a.action.moveIndex] || pokeA.moves[0];
-    const moveB = pokeB.moves[b.action.moveIndex] || pokeB.moves[0];
+    if (!pokeA || !pokeB) return 0;
+    const moveA = pokeA.moves[a.action.moveIndex];
+    const moveB = pokeB.moves[b.action.moveIndex];
 
-    const prioA = moveA.priority || 0;
-    const prioB = moveB.priority || 0;
+    const prioA = moveA?.priority || 0;
+    const prioB = moveB?.priority || 0;
     if (prioA !== prioB) return prioB - prioA;
 
     return pokeB.bst - pokeA.bst;
   });
 
-  for (const { actor, side, enemySide, action } of attackers) {
+  for (const { side, enemySide, action } of attackers) {
     const attackerPoke = side.team[side.activeIndex];
     const defenderPoke = enemySide.team[enemySide.activeIndex];
 
-    if (attackerPoke.fainted || attackerPoke.currentHp <= 0) continue;
-    if (defenderPoke.fainted || defenderPoke.currentHp <= 0) continue;
+    if (!attackerPoke || attackerPoke.fainted || attackerPoke.currentHp <= 0) continue;
+    if (!defenderPoke || defenderPoke.fainted || defenderPoke.currentHp <= 0) continue;
 
-    const move = attackerPoke.moves[action.moveIndex] || attackerPoke.moves[0];
+    const move = attackerPoke.moves[action.moveIndex];
+    if (!move) continue;
     addLog(
       `${capitalize(attackerPoke.name)} de ${side.trainerName} usou ${move.name}!`,
       "normal",
     );
 
-    const result = calculateDamage(attackerPoke, defenderPoke, move, options?.deterministic);
+    const result = calculateDamage(
+      attackerPoke,
+      defenderPoke,
+      move,
+      options?.deterministic,
+      options?.rng,
+    );
+
+    if (result.missed) {
+      addLog(`${capitalize(attackerPoke.name)} errou o ataque!`, "normal");
+      continue;
+    }
 
     if (result.typeMult === 0) {
       addLog(`Não teve nenhum efeito contra ${capitalize(defenderPoke.name)}...`, "immune");
@@ -190,16 +235,19 @@ export function executeTurn(
     if (defenderPoke.currentHp <= 0) {
       defenderPoke.fainted = true;
       addLog(`${capitalize(defenderPoke.name)} desmaiou!`, "faint");
-
-      const nextAliveIdx = enemySide.team.findIndex((p) => !p.fainted && p.currentHp > 0);
-      if (nextAliveIdx !== -1) {
-        enemySide.activeIndex = nextAliveIdx;
-        addLog(
-          `${enemySide.trainerName} enviou ${capitalize(enemySide.team[nextAliveIdx].name)}!`,
-          "switch",
-        );
-      }
     }
+  }
+
+  for (const side of [host, guest]) {
+    const active = side.team[side.activeIndex];
+    if (active && !active.fainted && active.currentHp > 0) continue;
+    const nextAliveIdx = side.team.findIndex((pokemon) => !pokemon.fainted && pokemon.currentHp > 0);
+    if (nextAliveIdx === -1) continue;
+    side.activeIndex = nextAliveIdx;
+    addLog(
+      `${side.trainerName} enviou ${capitalize(side.team[nextAliveIdx].name)}!`,
+      "switch",
+    );
   }
 
   // 3. Check Match Finish

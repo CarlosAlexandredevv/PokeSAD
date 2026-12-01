@@ -34,7 +34,8 @@ export type BattleSide = {
 
 export type BattleAction =
   | { type: "attack"; moveIndex: number }
-  | { type: "switch"; switchIndex: number };
+  | { type: "switch"; switchIndex: number }
+  | { type: "forfeit" };
 
 export type BattleLogEntry = {
   id: string;

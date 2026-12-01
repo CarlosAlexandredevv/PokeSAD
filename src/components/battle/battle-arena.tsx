@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Image from "@/components/accessible-image";
 import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { Button } from "@/components/ui/8bit/button";
@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/8bit/badge";
 import { TypeChip } from "@/components/ui/8bit/type-chip";
 import { useToast } from "@/components/ui/retro-toast";
 import { getBattleStateAction, submitBattleActionAction } from "@/actions/battle/actions";
+import { battlePerspective, preferNewerBattleState } from "@/features/battle/view-state";
 import type { BattleAction, BattlePokemon, BattleState } from "@/features/battle/types";
 import { playRetroSelectSound, playRetroHopSound } from "@/features/audio/sound-effects";
 import { Swords, ArrowLeft, RotateCcw, Shield, Heart, Zap, Award } from "lucide-react";
@@ -70,6 +71,19 @@ export function BattleArena({ matchId, myUserId, onExit }: BattleArenaProps) {
   const [isWaitingOpponent, setIsWaitingOpponent] = useState(false);
   const [viewMode, setViewMode] = useState<"moves" | "switch" | "logs">("moves");
   const [shakeTarget, setShakeTarget] = useState<"player" | "enemy" | null>(null);
+  const stateRef = useRef<BattleState | null>(null);
+
+  const publishState = useCallback((incoming: BattleState, waiting: boolean) => {
+    const next = preferNewerBattleState(stateRef.current, incoming);
+    if (stateRef.current && next === stateRef.current && incoming !== stateRef.current) return;
+    if (stateRef.current && incoming.turn > stateRef.current.turn) {
+      setShakeTarget("enemy");
+      setTimeout(() => setShakeTarget(null), 500);
+    }
+    stateRef.current = next;
+    setState(next);
+    setIsWaitingOpponent(waiting);
+  }, []);
 
   // Sync state & Polling loop
   useEffect(() => {
@@ -79,26 +93,16 @@ export function BattleArena({ matchId, myUserId, onExit }: BattleArenaProps) {
       try {
         const res = await getBattleStateAction(matchId);
         if (!active || !res.ok) return;
-
-        setState((prev) => {
-          // Detect damage or faint for screen shake animation
-          if (prev && res.state.turn > prev.turn) {
-            setShakeTarget("enemy");
-            setTimeout(() => setShakeTarget(null), 500);
-          }
-          return res.state;
-        });
+        publishState(res.state, Boolean(res.isWaitingForOpponent));
         setIsSolo(Boolean(res.isSolo));
-        setIsWaitingOpponent(Boolean(res.isWaitingForOpponent));
       } catch {
         // silencioso
       }
     }
 
     void fetchState();
-    // Se o jogo está ativo e não é solo, atualiza a cada 1.5s
     const interval = setInterval(() => {
-      if (state?.status !== "finished") {
+      if (stateRef.current?.status !== "finished") {
         void fetchState();
       }
     }, 1500);
@@ -107,7 +111,7 @@ export function BattleArena({ matchId, myUserId, onExit }: BattleArenaProps) {
       active = false;
       clearInterval(interval);
     };
-  }, [matchId, state?.status]);
+  }, [matchId, publishState]);
 
   if (!state) {
     return (
@@ -120,10 +124,22 @@ export function BattleArena({ matchId, myUserId, onExit }: BattleArenaProps) {
     );
   }
 
-  // Identifica quem é o jogador e quem é o oponente
-  const isHost = !myUserId || state.host.userId === myUserId;
-  const player = isHost ? state.host : state.guest;
-  const opponent = isHost ? state.guest : state.host;
+  const perspective = battlePerspective(state, myUserId);
+  if (!perspective) {
+    return (
+      <div className="flex h-96 w-full flex-col items-center justify-center gap-4 p-8">
+        <p className="v3-font-pixel text-sm uppercase text-v3-ink text-center">
+          Não foi possível identificar seu treinador nesta batalha.
+        </p>
+        <Button variant="outline" onClick={onExit} className="v3-font-pixel text-xs uppercase">
+          Sair
+        </Button>
+      </div>
+    );
+  }
+
+  const player = perspective === "host" ? state.host : state.guest;
+  const opponent = perspective === "host" ? state.guest : state.host;
 
   const playerActive = player.team[player.activeIndex] || player.team[0];
   const opponentActive = opponent.team[opponent.activeIndex] || opponent.team[0];
@@ -138,18 +154,27 @@ export function BattleArena({ matchId, myUserId, onExit }: BattleArenaProps) {
     startTransition(async () => {
       const res = await submitBattleActionAction({ matchId, action });
       if (res.ok) {
-        setState(res.state);
+        publishState(res.state, !res.turnExecuted);
         if (!res.turnExecuted) {
-          setIsWaitingOpponent(true);
           toast.info("Ação registrada! Aguardando oponente...");
         } else {
-          setIsWaitingOpponent(false);
           setShakeTarget("player");
           setTimeout(() => setShakeTarget(null), 500);
         }
       } else {
         toast.error(res.error);
       }
+    });
+  }
+
+  function leaveBattle() {
+    if (stateRef.current?.status === "finished") {
+      onExit();
+      return;
+    }
+    startTransition(async () => {
+      await submitBattleActionAction({ matchId, action: { type: "forfeit" } });
+      onExit();
     });
   }
 
@@ -161,7 +186,7 @@ export function BattleArena({ matchId, myUserId, onExit }: BattleArenaProps) {
           <Button
             variant="outline"
             size="sm"
-            onClick={onExit}
+            onClick={leaveBattle}
             className="v3-font-pixel text-[11px] uppercase bg-v3-night-2"
           >
             <ArrowLeft className="size-3.5 mr-1" />
@@ -288,7 +313,7 @@ export function BattleArena({ matchId, myUserId, onExit }: BattleArenaProps) {
           <div className="mt-4 flex justify-center gap-3">
             <Button
               variant="default"
-              onClick={onExit}
+              onClick={leaveBattle}
               className="v3-font-pixel text-xs uppercase bg-v3-night text-v3-cream hover:bg-v3-night-2"
             >
               Voltar ao Saguão de Duelos
@@ -458,7 +483,7 @@ export function BattleArena({ matchId, myUserId, onExit }: BattleArenaProps) {
 
                 <Button
                   variant="destructive"
-                  onClick={onExit}
+                  onClick={leaveBattle}
                   className="v3-font-pixel text-xs uppercase"
                 >
                   Fugir / Desistir
