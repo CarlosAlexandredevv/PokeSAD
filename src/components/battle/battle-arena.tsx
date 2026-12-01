@@ -4,14 +4,12 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Image from "@/components/accessible-image";
 import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { Button } from "@/components/ui/8bit/button";
-import { Badge } from "@/components/ui/8bit/badge";
 import { TypeChip } from "@/components/ui/8bit/type-chip";
 import { useToast } from "@/components/ui/retro-toast";
 import { getBattleStateAction, submitBattleActionAction } from "@/actions/battle/actions";
 import { battlePerspective, preferNewerBattleState } from "@/features/battle/view-state";
 import type { BattleAction, BattlePokemon, BattleState } from "@/features/battle/types";
-import { playRetroSelectSound, playRetroHopSound } from "@/features/audio/sound-effects";
-import { Swords, ArrowLeft, RotateCcw, Shield, Heart, Zap, Award } from "lucide-react";
+import { playRetroSelectSound } from "@/features/audio/sound-effects";
 
 export type BattleArenaProps = {
   matchId: string;
@@ -21,43 +19,65 @@ export type BattleArenaProps = {
 
 function HpBar({ current, max }: { current: number; max: number }) {
   const percent = Math.max(0, Math.min(100, Math.round((current / max) * 100)));
-  const color =
-    percent > 50
-      ? "bg-v3-green text-white"
-      : percent > 20
-        ? "bg-v3-gold text-v3-ink"
-        : "bg-v3-red text-white";
+  const fill = percent > 50 ? "bg-v3-green" : percent > 20 ? "bg-v3-gold" : "bg-v3-red";
 
   return (
-    <div className="flex flex-col gap-1 w-full">
-      <div className="relative h-4 w-full border-2 border-v3-ink bg-v3-night-2 overflow-hidden">
-        <div
-          className={`h-full transition-all duration-500 ease-out ${color}`}
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-      <div className="flex justify-between items-center text-[10px] v3-font-mono font-bold">
-        <span className="text-v3-ink/80">HP</span>
-        <span className="text-v3-ink">
-          {current} / {max} ({percent}%)
+    <div className="flex w-full flex-col gap-1">
+      <div className="flex items-center justify-between">
+        <span className="v3-font-pixel text-[0.75rem] font-bold text-v3-red">HP</span>
+        <span className="v3-font-mono text-[0.75rem] font-bold text-v3-ink tabular-nums">
+          {current}/{max}
         </span>
+      </div>
+      <div
+        className="h-3 w-full border-2 border-v3-ink bg-v3-night"
+        role="meter"
+        aria-valuenow={current}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-label={`HP ${percent}%`}
+      >
+        <div className={`h-full ${fill}`} style={{ width: `${percent}%` }} />
       </div>
     </div>
   );
 }
 
-function PokeballsRemaining({ team }: { team: BattlePokemon[] }) {
+function PartyPips({ team }: { team: BattlePokemon[] }) {
   return (
-    <div className="flex items-center gap-1">
-      {team.map((poke, i) => (
+    <div className="flex gap-1" aria-label="Pokémon do time">
+      {team.map((poke, index) => (
         <span
-          key={i}
-          title={`${poke.name}: ${poke.fainted ? "Desmaiado" : "Pronto"}`}
-          className={`size-3 rounded-full border border-v3-ink ${
-            poke.fainted ? "bg-v3-ink/30" : "bg-v3-red"
-          }`}
+          key={`${poke.id}-${index}`}
+          title={`${poke.name}: ${poke.fainted ? "desmaiado" : "pronto"}`}
+          className={`size-3 border border-v3-ink ${poke.fainted ? "pvp-ball-fainted" : "pvp-ball"}`}
         />
       ))}
+    </div>
+  );
+}
+
+function FighterSprite({
+  pokemon,
+  shaking,
+  large,
+}: {
+  pokemon: BattlePokemon;
+  shaking: boolean;
+  large?: boolean;
+}) {
+  return (
+    <div className={`flex shrink-0 flex-col items-center ${large ? "w-36 sm:w-44" : "w-28 sm:w-36"}`}>
+      <Image
+        src={pokemon.sprite}
+        alt={pokemon.name}
+        width={large ? 144 : 112}
+        height={large ? 144 : 112}
+        className={`pixelated object-contain ${large ? "size-32 sm:size-40" : "size-24 sm:size-32"} ${
+          shaking ? "pvp-shake" : ""
+        } ${pokemon.fainted ? "opacity-40 grayscale" : ""}`}
+      />
+      <div className="pvp-platform -mt-2 w-full" aria-hidden="true" />
     </div>
   );
 }
@@ -116,9 +136,9 @@ export function BattleArena({ matchId, myUserId, onExit }: BattleArenaProps) {
   if (!state) {
     return (
       <div className="flex h-96 w-full flex-col items-center justify-center p-8">
-        <div className="size-10 animate-spin border-4 border-v3-ink border-t-v3-gold" />
-        <p className="v3-font-pixel text-sm uppercase text-v3-ink mt-4">
-          Conectando à arena de batalha...
+        <div className="size-10 animate-spin border-4 border-v3-cream border-t-v3-gold" />
+        <p className="v3-font-pixel mt-4 text-center text-[0.875rem] text-v3-cream uppercase">
+          Conectando à arena...
         </p>
       </div>
     );
@@ -127,11 +147,11 @@ export function BattleArena({ matchId, myUserId, onExit }: BattleArenaProps) {
   const perspective = battlePerspective(state, myUserId);
   if (!perspective) {
     return (
-      <div className="flex h-96 w-full flex-col items-center justify-center gap-4 p-8">
-        <p className="v3-font-pixel text-sm uppercase text-v3-ink text-center">
+      <div className="mx-auto flex min-h-80 w-full max-w-lg flex-col items-center justify-center gap-4 p-6 text-center">
+        <p className="v3-font-pixel text-[0.875rem] text-v3-cream uppercase">
           Não foi possível identificar seu treinador nesta batalha.
         </p>
-        <Button variant="outline" onClick={onExit} className="v3-font-pixel text-xs uppercase">
+        <Button type="button" v3Tone="cream" className="min-h-11" onClick={onExit}>
           Sair
         </Button>
       </div>
@@ -178,249 +198,172 @@ export function BattleArena({ matchId, myUserId, onExit }: BattleArenaProps) {
     });
   }
 
+  const prompt = isWaitingOpponent
+    ? "Aguardando a decisão do adversário."
+    : state.logs.at(-1)?.text ?? `O que ${playerActive.name.toUpperCase()} deve fazer?`;
+
+  const resultTitle = isWinner ? "Vitória" : state.winnerUserId ? "Derrota" : "Empate";
+  const resultCopy = isWinner
+    ? `${player.trainerName}, o time ficou de pé.`
+    : state.winnerUserId
+      ? "O oponente levou esta luta."
+      : "Os dois times caíram juntos.";
+
   return (
-    <div className="flex w-full flex-col gap-4 p-2 sm:p-4 max-w-5xl mx-auto">
-      {/* Top Header Navigation */}
-      <div className="flex items-center justify-between border-2 border-v3-ink bg-v3-night px-4 py-2 text-v3-cream">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={leaveBattle}
-            className="v3-font-pixel text-[11px] uppercase bg-v3-night-2"
-          >
-            <ArrowLeft className="size-3.5 mr-1" />
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 p-2 sm:p-4">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-4 border-v3-ink bg-v3-night px-3 py-2 text-v3-cream">
+        <div className="flex min-w-0 items-center gap-2">
+          <Button type="button" v3Tone="cream" size="sm" className="min-h-11" onClick={leaveBattle}>
             Sair
           </Button>
-          <span className="v3-font-pixel text-xs text-v3-gold uppercase">
-            Turno #{state.turn} {isSolo ? "· Treino Solo (IA)" : "· PVP Online"}
-          </span>
+          <p className="v3-font-pixel truncate text-[0.75rem] text-v3-gold uppercase sm:text-[0.875rem]">
+            Turno {state.turn}
+            <span className="text-v3-cream"> · {isSolo ? "Treino" : "Duelo"}</span>
+          </p>
         </div>
+        <Button
+          type="button"
+          v3Tone="night"
+          size="sm"
+          className="min-h-11"
+          onClick={() => setViewMode(viewMode === "logs" ? "moves" : "logs")}
+        >
+          {viewMode === "logs" ? "Campo" : "Histórico"}
+        </Button>
+      </header>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setViewMode(viewMode === "logs" ? "moves" : "logs")}
-            className="v3-font-pixel text-[10px] uppercase"
-          >
-            {viewMode === "logs" ? "Voltar ao Combate" : "Histórico de Turnos"}
-          </Button>
-        </div>
-      </div>
-
-      {/* Main Stadium Battlefield */}
-      <div className="relative border-4 border-v3-ink bg-gradient-to-b from-v3-night to-v3-cream-2 p-4 sm:p-6 overflow-hidden min-h-[380px] flex flex-col justify-between">
-        {/* Opponent Platform (Top Right) */}
-        <div className="flex flex-col sm:flex-row items-end sm:items-start justify-end gap-4">
-          {/* Opponent HUD */}
-          <div className="w-full sm:w-64 border-2 border-v3-ink bg-v3-cream p-3 shadow-md">
-            <div className="flex items-center justify-between mb-1">
-              <span className="v3-font-pixel text-xs font-bold uppercase text-v3-ink truncate">
-                {opponentActive.name}
-              </span>
-              <span className="v3-font-pixel text-[10px] text-v3-ink/80">Nv. 50</span>
+      <section className="pvp-field relative flex min-h-[22rem] flex-col justify-between gap-6 overflow-hidden border-4 border-v3-ink p-3 sm:min-h-[26rem] sm:p-6">
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="w-full border-4 border-v3-ink bg-v3-cream p-3 text-v3-ink sm:max-w-xs">
+            <div className="mb-1 flex items-baseline justify-between gap-2">
+              <p className="v3-font-pixel truncate text-[0.875rem] font-bold uppercase">{opponentActive.name}</p>
+              <span className="v3-font-mono shrink-0 text-[0.75rem] font-bold">Nv.50</span>
             </div>
-            <div className="flex items-center gap-1 mb-2">
-              {opponentActive.types.map((t) => (
-                <TypeChip key={t} type={t} className="text-[9px] py-0 px-1" />
+            <div className="mb-2 flex flex-wrap gap-1">
+              {opponentActive.types.map((type) => (
+                <TypeChip key={type} type={type} />
               ))}
             </div>
             <HpBar current={opponentActive.currentHp} max={opponentActive.maxHp} />
-            <div className="mt-2 flex items-center justify-between">
-              <span className="v3-font-pixel text-[10px] text-v3-ink/70">
-                {opponent.trainerName}
-              </span>
-              <PokeballsRemaining team={opponent.team} />
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <span className="v3-caption truncate text-v3-ink">{opponent.trainerName}</span>
+              <PartyPips team={opponent.team} />
             </div>
           </div>
-
-          {/* Opponent Sprite */}
-          <div
-            className={`relative size-28 sm:size-36 shrink-0 flex items-center justify-center transition-transform ${
-              shakeTarget === "enemy" ? "animate-wiggle" : ""
-            }`}
-          >
-            <div className="absolute -bottom-2 w-28 h-6 bg-v3-ink/20 rounded-full blur-[2px]" />
-            <Image
-              src={opponentActive.sprite}
-              alt={opponentActive.name}
-              width={120}
-              height={120}
-              className={`pixelated size-full object-contain ${
-                opponentActive.fainted ? "opacity-30 grayscale" : ""
-              }`}
-            />
-          </div>
+          <FighterSprite pokemon={opponentActive} shaking={shakeTarget === "enemy"} />
         </div>
 
-        {/* Player Platform (Bottom Left) */}
-        <div className="flex flex-col-reverse sm:flex-row items-start justify-start gap-4 mt-6">
-          {/* Player Sprite */}
-          <div
-            className={`relative size-32 sm:size-40 shrink-0 flex items-center justify-center transition-transform ${
-              shakeTarget === "player" ? "animate-wiggle" : ""
-            }`}
-          >
-            <div className="absolute -bottom-2 w-32 h-6 bg-v3-ink/20 rounded-full blur-[2px]" />
-            <Image
-              src={playerActive.sprite}
-              alt={playerActive.name}
-              width={140}
-              height={140}
-              className={`pixelated size-full object-contain ${
-                playerActive.fainted ? "opacity-30 grayscale" : ""
-              }`}
-            />
-          </div>
-
-          {/* Player HUD */}
-          <div className="w-full sm:w-72 border-2 border-v3-ink bg-v3-cream p-3 shadow-md">
-            <div className="flex items-center justify-between mb-1">
-              <span className="v3-font-pixel text-sm font-bold uppercase text-v3-ink truncate">
-                {playerActive.name}
-              </span>
-              <span className="v3-font-pixel text-[10px] text-v3-ink/80">Nv. 50</span>
+        <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <FighterSprite pokemon={playerActive} shaking={shakeTarget === "player"} large />
+          <div className="w-full border-4 border-v3-ink bg-v3-cream p-3 text-v3-ink sm:max-w-sm">
+            <div className="mb-1 flex items-baseline justify-between gap-2">
+              <p className="v3-font-pixel truncate text-[1rem] font-bold uppercase">{playerActive.name}</p>
+              <span className="v3-font-mono shrink-0 text-[0.75rem] font-bold">Nv.50</span>
             </div>
-            <div className="flex items-center gap-1 mb-2">
-              {playerActive.types.map((t) => (
-                <TypeChip key={t} type={t} className="text-[9px] py-0 px-1" />
+            <div className="mb-2 flex flex-wrap gap-1">
+              {playerActive.types.map((type) => (
+                <TypeChip key={type} type={type} />
               ))}
             </div>
             <HpBar current={playerActive.currentHp} max={playerActive.maxHp} />
-            <div className="mt-2 flex items-center justify-between">
-              <span className="v3-font-pixel text-[10px] text-v3-ink/70">
-                {player.trainerName} (Você)
-              </span>
-              <PokeballsRemaining team={player.team} />
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <span className="v3-caption truncate text-v3-ink">{player.trainerName} · você</span>
+              <PartyPips team={player.team} />
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Result Card overlay if finished */}
-      {isFinished && (
-        <div className="border-4 border-v3-ink bg-v3-gold p-6 text-center text-v3-ink shadow-xl">
-          <Award className="size-12 mx-auto mb-2 text-v3-ink animate-bounce" />
-          <h2 className="v3-font-pixel text-xl sm:text-2xl font-bold uppercase">
-            {isWinner ? "🏆 VITÓRIA ACACHAPANTE!" : "BATALHA ENCERRADA"}
-          </h2>
-          <p className="v3-font-pixel text-xs sm:text-sm mt-1">
-            {isWinner
-              ? `Parabéns, ${player.trainerName}! Seu time triunfou com maestria na arena!`
-              : `${state.winnerUserId ? "O oponente levou a melhor desta vez." : "Empate acirrado!"} Reajuste seus tipos e tente novamente!`}
-          </p>
-          <div className="mt-4 flex justify-center gap-3">
-            <Button
-              variant="default"
-              onClick={leaveBattle}
-              className="v3-font-pixel text-xs uppercase bg-v3-night text-v3-cream hover:bg-v3-night-2"
-            >
-              Voltar ao Saguão de Duelos
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* Command & Control Center */}
-      {!isFinished && (
+      {isFinished ? (
+        <section
+          className={`border-4 border-v3-ink p-5 text-center ${
+            isWinner ? "bg-v3-gold text-v3-ink" : state.winnerUserId ? "bg-v3-night text-v3-cream" : "bg-v3-cream text-v3-ink"
+          }`}
+        >
+          <h2 className="v3-font-pixel text-[1.25rem] uppercase">{resultTitle}</h2>
+          <p className="v3-body mt-2 text-[0.9375rem]">{resultCopy}</p>
+          <Button type="button" v3Tone={isWinner ? "night" : "gold"} className="mt-4 min-h-11" onClick={leaveBattle}>
+            Voltar ao saguão
+          </Button>
+        </section>
+      ) : (
         <V3Panel tone="cream">
           {viewMode === "logs" ? (
-            /* Historical Logs View */
-            <div className="p-3">
-              <div className="flex items-center justify-between mb-2">
-                <span className="v3-font-pixel text-xs font-bold uppercase text-v3-ink">
-                  Relatório Completo de Ações
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setViewMode("moves")}
-                  className="v3-font-pixel text-[10px] uppercase"
-                >
+            <div className="flex flex-col gap-3 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="v3-font-pixel text-[0.875rem] font-bold text-v3-ink uppercase">Histórico</h2>
+                <Button type="button" v3Tone="night" size="sm" className="min-h-11" onClick={() => setViewMode("moves")}>
                   Voltar
                 </Button>
               </div>
-              <div className="max-h-60 overflow-y-auto flex flex-col gap-1.5 p-2 border-2 border-v3-ink bg-v3-night text-v3-cream v3-font-pixel text-xs">
+              <div className="flex max-h-64 flex-col gap-1.5 overflow-y-auto border-4 border-v3-ink bg-v3-night p-3">
                 {state.logs.map((log) => (
-                  <div
+                  <p
                     key={log.id}
-                    className={`leading-relaxed ${
+                    className={`v3-caption leading-relaxed ${
                       log.tone === "super"
-                        ? "text-v3-gold font-bold"
-                        : log.tone === "critical"
-                          ? "text-v3-red font-bold"
-                          : log.tone === "faint"
-                            ? "text-v3-red"
-                            : log.tone === "switch"
-                              ? "text-v3-blue"
+                        ? "font-bold text-v3-gold"
+                        : log.tone === "critical" || log.tone === "faint"
+                          ? "font-bold text-v3-red"
+                          : log.tone === "switch"
+                            ? "text-v3-blue-soft"
+                            : log.tone === "immune"
+                              ? "text-v3-cream/70"
                               : "text-v3-cream"
                     }`}
                   >
-                    ▶ {log.text}
-                  </div>
+                    {log.text}
+                  </p>
                 ))}
               </div>
             </div>
           ) : viewMode === "switch" ? (
-            /* Switch Pokemon View */
-            <div className="p-3">
-              <div className="flex items-center justify-between mb-3">
-                <span className="v3-font-pixel text-xs font-bold uppercase text-v3-ink">
-                  Trocar Pokémon Ativo ({player.team.length} no Time)
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setViewMode("moves")}
-                  className="v3-font-pixel text-[10px] uppercase"
-                >
-                  Voltar aos Ataques
+            <div className="flex flex-col gap-3 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="v3-font-pixel text-[0.875rem] font-bold text-v3-ink uppercase">Banco</h2>
+                <Button type="button" v3Tone="night" size="sm" className="min-h-11" onClick={() => setViewMode("moves")}>
+                  Ataques
                 </Button>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                {player.team.map((poke, idx) => {
-                  const isCurrent = idx === player.activeIndex;
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {player.team.map((poke, index) => {
+                  const isCurrent = index === player.activeIndex;
                   const canSwitch = !isCurrent && !poke.fainted && poke.currentHp > 0;
-
                   return (
                     <div
-                      key={poke.id}
-                      className={`flex items-center justify-between p-2 border-2 border-v3-ink ${
-                        isCurrent
-                          ? "bg-v3-gold/30 border-v3-gold"
-                          : poke.fainted
-                            ? "bg-v3-cream/40 opacity-50"
-                            : "bg-v3-cream-2"
+                      key={`${poke.id}-${index}`}
+                      className={`flex items-center justify-between gap-2 border-4 border-v3-ink p-2 ${
+                        isCurrent ? "bg-v3-gold" : poke.fainted ? "bg-v3-cream-2 opacity-60" : "bg-v3-cream"
                       }`}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
                         <Image
                           src={poke.sprite}
-                          alt={poke.name}
-                          width={36}
-                          height={36}
-                          className="pixelated size-9"
+                          alt=""
+                          width={40}
+                          height={40}
+                          className="pixelated size-10"
                         />
-                        <div>
-                          <div className="v3-font-pixel text-xs font-bold uppercase text-v3-ink">
-                            {poke.name} {isCurrent && "(Em Campo)"}
-                          </div>
-                          <div className="v3-font-mono text-[10px] text-v3-ink/80">
-                            {poke.currentHp} / {poke.maxHp} HP
-                          </div>
+                        <div className="min-w-0">
+                          <p className="v3-font-pixel truncate text-[0.8125rem] font-bold text-v3-ink uppercase">
+                            {poke.name}
+                            {isCurrent ? " · em campo" : ""}
+                          </p>
+                          <p className="v3-font-mono text-[0.75rem] text-v3-ink tabular-nums">
+                            {poke.currentHp}/{poke.maxHp}
+                          </p>
                         </div>
                       </div>
-
                       <Button
-                        variant={canSwitch ? "default" : "secondary"}
+                        type="button"
+                        v3Tone={canSwitch ? "blue" : "cream"}
                         size="sm"
                         disabled={!canSwitch || isPending}
+                        className="min-h-11 shrink-0"
                         onClick={() => {
-                          handleAction({ type: "switch", switchIndex: idx });
+                          handleAction({ type: "switch", switchIndex: index });
                           setViewMode("moves");
                         }}
-                        className="v3-font-pixel text-[10px] uppercase"
                       >
                         {isCurrent ? "Ativo" : poke.fainted ? "Nocaute" : "Trocar"}
                       </Button>
@@ -430,63 +373,36 @@ export function BattleArena({ matchId, myUserId, onExit }: BattleArenaProps) {
               </div>
             </div>
           ) : (
-            /* Moves View (Default) */
-            <div className="p-3">
-              {/* Retro Message Dialogue Box */}
-              <div className="border-2 border-v3-ink bg-v3-night p-3 mb-3 min-h-[52px] flex items-center">
-                <span className="v3-font-pixel text-xs sm:text-sm text-v3-gold">
-                  {isWaitingOpponent
-                    ? "⏳ Aguardando a decisão do adversário..."
-                    : state.logs.length > 0
-                      ? state.logs[state.logs.length - 1].text
-                      : `O que ${playerActive.name.toUpperCase()} deve fazer?`}
-                </span>
-              </div>
-
-              {/* Action Buttons: 4 Attacks + Switch Mode Button */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {playerActive.moves.map((move, idx) => (
+            <div className="flex flex-col gap-3 p-3">
+              <p className="v3-caption min-h-12 border-4 border-v3-ink bg-v3-night px-3 py-2 text-v3-gold" aria-live="polite">
+                {prompt}
+              </p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {playerActive.moves.map((move, index) => (
                   <button
                     key={move.id}
                     type="button"
                     disabled={isPending || isWaitingOpponent || playerActive.fainted}
-                    onClick={() => handleAction({ type: "attack", moveIndex: idx })}
-                    className="flex flex-col justify-between p-2.5 border-2 border-v3-ink bg-v3-cream-2 hover:bg-v3-gold/20 active:translate-y-0.5 text-left transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={() => handleAction({ type: "attack", moveIndex: index })}
+                    className="flex min-h-11 cursor-pointer flex-col gap-1 border-4 border-v3-ink bg-v3-cream-2 p-3 text-left text-v3-ink transition-colors hover:bg-v3-gold/30 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <div className="flex items-center justify-between w-full mb-1">
-                      <span className="v3-font-pixel text-xs sm:text-sm font-bold uppercase text-v3-ink">
-                        {move.name}
-                      </span>
-                      <TypeChip type={move.type} className="text-[9px] py-0 px-1" />
-                    </div>
-                    <div className="flex items-center justify-between w-full text-[10px] v3-font-mono text-v3-ink/80">
-                      <span>Poder: {move.power}</span>
-                      <span>Precisão: {move.accuracy}%</span>
-                    </div>
-                    <p className="v3-font-pixel text-[10px] text-v3-ink/60 mt-1 line-clamp-1">
-                      {move.description}
-                    </p>
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="v3-font-pixel text-[0.875rem] font-bold uppercase">{move.name}</span>
+                      <TypeChip type={move.type} />
+                    </span>
+                    <span className="v3-font-mono text-[0.75rem] text-v3-ink">
+                      Poder {move.power} · Precisão {move.accuracy}%
+                    </span>
+                    <span className="v3-caption line-clamp-2 text-v3-ink-2">{move.description}</span>
                   </button>
                 ))}
               </div>
-
-              {/* Secondary Options */}
-              <div className="mt-3 flex items-center justify-between pt-2 border-t border-v3-ink/20">
-                <Button
-                  variant="outline"
-                  onClick={() => setViewMode("switch")}
-                  className="v3-font-pixel text-xs uppercase"
-                >
-                  <RotateCcw className="size-3.5 mr-1" />
+              <div className="flex flex-col gap-2 border-t-4 border-v3-ink/15 pt-3 sm:flex-row sm:justify-between">
+                <Button type="button" v3Tone="night" className="min-h-11" onClick={() => setViewMode("switch")}>
                   Trocar Pokémon
                 </Button>
-
-                <Button
-                  variant="destructive"
-                  onClick={leaveBattle}
-                  className="v3-font-pixel text-xs uppercase"
-                >
-                  Fugir / Desistir
+                <Button type="button" v3Tone="red" className="min-h-11" onClick={leaveBattle}>
+                  Desistir
                 </Button>
               </div>
             </div>

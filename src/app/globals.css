@@ -871,3 +871,62 @@ html.high-contrast [data-slot="swap-member-selector"] [data-slot="swap-verdict-b
 html.high-contrast [data-slot="swap-member-selector"] [data-slot="swap-verdict-bar"] * {
   color: #ffffff !important;
 }
+
+/* Campo do PvP: céu noturno em cima, gramado embaixo, plataforma pixel. */
+.pvp-field {
+  background-color: var(--v3-green);
+  background-image:
+    linear-gradient(var(--v3-night) 0 46%, transparent 46%),
+    linear-gradient(to right, rgb(255 255 255 / 10%) 1px, transparent 1px);
+  background-size: auto, 18px 100%;
+}
+
+.pvp-platform {
+  height: 12px;
+  border: 3px solid var(--v3-ink);
+  background: var(--v3-cream-2);
+  box-shadow: inset 0 3px 0 #fff;
+}
+
+.pvp-ball {
+  background-image: linear-gradient(
+    var(--v3-red) 0 45%,
+    var(--v3-ink) 45% 55%,
+    var(--v3-cream) 55%
+  );
+}
+
+.pvp-ball-fainted {
+  background: color-mix(in srgb, var(--v3-ink) 40%, var(--v3-cream));
+}
+
+@keyframes pvp-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-4px, 1px);
+  }
+  50% {
+    transform: translate(4px, -1px);
+  }
+  75% {
+    transform: translate(-2px, 0);
+  }
+}
+
+.pvp-shake {
+  animation: pvp-shake 0.35s steps(2, end);
+}
+
+html.high-contrast .pvp-field,
+html.high-contrast .pvp-platform,
+html.high-contrast .pvp-ball,
+html.high-contrast .pvp-ball-fainted {
+  background: #000 !important;
+  background-image: none !important;
+  color: #fff !important;
+  border-color: #fff !important;
+  box-shadow: none !important;
+}
