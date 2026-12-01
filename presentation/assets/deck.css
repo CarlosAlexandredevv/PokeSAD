@@ -1,0 +1,373 @@
+/* PokeSAD · Apresentação HyperFrames (Design System 8-bit v3) */
+
+:root {
+  --v3-night: #14142b;
+  --v3-night-2: #1e1e3f;
+  --v3-night-3: #282852;
+  --v3-ink: #0a0a1c;
+  --v3-ink-2: #3a3852;
+  --v3-cream: #f4f1e6;
+  --v3-cream-2: #e4dfcb;
+  --v3-blue: #1f4fe0;
+  --v3-blue-dark: #163db5;
+  --v3-blue-soft: #d5e1ff;
+  --v3-red: #c41c27;
+  --v3-red-dark: #a6151f;
+  --v3-red-soft: #ffdada;
+  --v3-green: #0b7a4b;
+  --v3-green-dark: #085c38;
+  --v3-green-soft: #d7f2e5;
+  --v3-gold: #ffcb2f;
+  --v3-gold-soft: #fff2c2;
+  --v3-muted-light: #cfcce6;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.slide {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background-color: var(--v3-night);
+  background-image:
+    linear-gradient(to right, rgba(30, 30, 63, 0.85) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 30, 63, 0.85) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--v3-cream);
+  font-family: "IBM Plex Mono", monospace;
+  padding: 52px 72px 48px 72px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Tipografia v3 */
+.font-display {
+  font-family: "Press Start 2P", monospace;
+}
+
+.font-pixel {
+  font-family: "Pixelify Sans", sans-serif;
+}
+
+.font-mono {
+  font-family: "IBM Plex Mono", monospace;
+}
+
+/* Cabeçalho padrão dos slides */
+.slide-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 28px;
+  flex-shrink: 0;
+}
+
+.slide-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eyebrow-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.block-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  border: 3px solid var(--v3-ink);
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.block-pill--gold {
+  background: var(--v3-gold);
+  color: var(--v3-ink);
+  box-shadow: inset 0 3px 0 #ffe484, inset 0 -3px 0 #c99600;
+}
+
+.block-pill--blue {
+  background: var(--v3-blue);
+  color: #ffffff;
+  box-shadow: inset 0 3px 0 #5b82ff, inset 0 -3px 0 #1436a3;
+}
+
+.block-pill--red {
+  background: var(--v3-red);
+  color: #ffffff;
+  box-shadow: inset 0 3px 0 #f25a64, inset 0 -3px 0 #8a1018;
+}
+
+.block-pill--green {
+  background: var(--v3-green);
+  color: #ffffff;
+  box-shadow: inset 0 3px 0 #26a870, inset 0 -3px 0 #075434;
+}
+
+.block-pill--night {
+  background: var(--v3-night-2);
+  color: var(--v3-cream);
+  border-color: var(--v3-gold);
+}
+
+.time-tag {
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--v3-gold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.slide-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 32px;
+  line-height: 1.4;
+  color: var(--v3-cream);
+  letter-spacing: 0.02em;
+}
+
+.slide-brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  background: var(--v3-night-2);
+  border: 3px solid var(--v3-ink);
+  box-shadow: inset 0 3px 0 #2f2f5c, inset 0 -3px 0 var(--v3-ink);
+  flex-shrink: 0;
+}
+
+.slide-brand-name {
+  font-family: "Press Start 2P", monospace;
+  font-size: 18px;
+  color: var(--v3-gold);
+}
+
+.slide-brand-sep {
+  color: var(--v3-muted-light);
+  font-size: 18px;
+}
+
+.slide-brand-num {
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--v3-cream);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rodapé sutil */
+.slide-footer {
+  margin-top: auto;
+  padding-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  border-top: 2px solid var(--v3-night-3);
+  flex-shrink: 0;
+}
+
+.slide-footer-text {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 16px;
+  color: var(--v3-muted-light);
+  letter-spacing: 0.04em;
+}
+
+/* Painéis 8-bit v3 */
+.v3-panel {
+  border: 4px solid var(--v3-ink);
+  border-radius: 0;
+}
+
+.v3-panel--cream {
+  background: var(--v3-cream);
+  color: var(--v3-ink);
+  box-shadow: inset 0 4px 0 #ffffff, inset 0 -4px 0 var(--v3-cream-2);
+}
+
+.v3-panel--night {
+  background: var(--v3-night-2);
+  color: var(--v3-cream);
+  box-shadow: inset 0 4px 0 #2f2f5c, inset 0 -4px 0 var(--v3-ink);
+}
+
+.v3-panel--gold {
+  background: var(--v3-cream);
+  color: var(--v3-ink);
+  border-color: var(--v3-gold);
+  box-shadow: inset 0 4px 0 #ffffff, inset 0 -4px 0 var(--v3-cream-2);
+}
+
+.v3-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 4px solid var(--v3-ink);
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.v3-bar--blue {
+  background: var(--v3-blue);
+  color: #ffffff;
+  box-shadow: inset 0 4px 0 #5b82ff;
+}
+
+.v3-bar--red {
+  background: var(--v3-red);
+  color: #ffffff;
+  box-shadow: inset 0 4px 0 #f25a64;
+}
+
+.v3-bar--green {
+  background: var(--v3-green);
+  color: #ffffff;
+  box-shadow: inset 0 4px 0 #26a870;
+}
+
+.v3-bar--gold {
+  background: var(--v3-gold);
+  color: var(--v3-ink);
+  box-shadow: inset 0 4px 0 #ffe484;
+}
+
+.v3-bar--night {
+  background: var(--v3-night);
+  color: var(--v3-cream);
+  box-shadow: inset 0 4px 0 #2f2f5c;
+}
+
+/* Chips de tipos Pokémon (contraste WCAG AA+) */
+.type-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border: 2px solid var(--v3-ink);
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.type-fire { background: #b83a0c; color: #ffffff; }
+.type-flying { background: #4a3fb5; color: #ffffff; }
+.type-rock { background: #6b5618; color: #ffffff; }
+.type-ground { background: #7a581c; color: #ffffff; }
+.type-water { background: #1d52c2; color: #ffffff; }
+.type-electric { background: #ffcb2f; color: #0a0a1c; }
+.type-grass { background: #1c6b28; color: #ffffff; }
+.type-poison { background: #732682; color: #ffffff; }
+.type-dark { background: #3b2d26; color: #ffffff; }
+.type-psychic { background: #b51f52; color: #ffffff; }
+.type-normal { background: #52524a; color: #ffffff; }
+.type-dragon { background: #4a23bd; color: #ffffff; }
+.type-fighting { background: #9e261b; color: #ffffff; }
+
+/* Medidor segmentado 10 blocos (igual ScoreMeter do PokeSAD) */
+.meter-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.meter-label {
+  width: 112px;
+  font-family: "Pixelify Sans", sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--v3-ink);
+  flex-shrink: 0;
+}
+
+.meter-blocks {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+
+.meter-cell {
+  flex: 1;
+  height: 18px;
+  border: 2px solid var(--v3-ink);
+  background: var(--v3-cream-2);
+}
+
+.meter-cell--blue { background: var(--v3-blue); }
+.meter-cell--green { background: var(--v3-green); }
+.meter-cell--gold { background: var(--v3-gold); }
+.meter-cell--red { background: var(--v3-red); }
+
+.meter-val {
+  width: 68px;
+  text-align: right;
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--v3-ink);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* Badge numerado (1, 2, 3) para anotações da interface */
+.num-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: var(--v3-gold);
+  color: var(--v3-ink);
+  border: 3px solid var(--v3-ink);
+  box-shadow: inset 0 3px 0 #ffe484, inset 0 -3px 0 #c99600;
+  font-family: "Press Start 2P", monospace;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.num-badge--blue {
+  background: var(--v3-blue);
+  color: #ffffff;
+  box-shadow: inset 0 3px 0 #5b82ff, inset 0 -3px 0 #1436a3;
+}
+
+.num-badge--red {
+  background: var(--v3-red);
+  color: #ffffff;
+  box-shadow: inset 0 3px 0 #f25a64, inset 0 -3px 0 #8a1018;
+}
+
+.num-badge--green {
+  background: var(--v3-green);
+  color: #ffffff;
+  box-shadow: inset 0 3px 0 #26a870, inset 0 -3px 0 #075434;
+}
