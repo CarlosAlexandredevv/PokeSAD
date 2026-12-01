@@ -156,18 +156,20 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
               >
                 Montar na mão
               </ChoiceButton>
-              {JOURNEY_BATTLES.filter((item) => !item.id.startsWith("blue-")).map((item) => (
-                <ChoiceButton
-                  key={item.id}
-                  night={night}
-                  pressed={selection.battleId === item.id}
-                  onClick={() => chooseBattle(item.id)}
-                  sprite={item.sprite}
-                  detail={item.detail}
-                >
-                  {item.label}
-                </ChoiceButton>
-              ))}
+              <div className={BATTLE_GRID_CLASS}>
+                {JOURNEY_BATTLES.filter((item) => !item.id.startsWith("blue-")).map((item) => (
+                  <ChoiceButton
+                    key={item.id}
+                    night={night}
+                    pressed={selection.battleId === item.id}
+                    onClick={() => chooseBattle(item.id)}
+                    sprite={item.sprite}
+                    detail={item.detail}
+                  >
+                    {item.label}
+                  </ChoiceButton>
+                ))}
+              </div>
               <BlueAccordion night={night} selection={selection} onFight={chooseBattle} />
             </AgainstAccordion>
           ) : null}
@@ -178,6 +180,9 @@ export function JourneyPanel({ tone, mode, onApplyBattle }: JourneyPanelProps) {
 }
 
 const BLUE_FIGHTS = JOURNEY_BATTLES.filter((battle) => battle.id.startsWith("blue-"));
+const BATTLE_GRID_CLASS =
+  "grid grid-cols-1 gap-1.5 @[18rem]:grid-cols-2 @[34rem]:grid-cols-3 @[46rem]:grid-cols-4";
+const BATTLE_SPRITE_CLASS = "pixelated size-12 shrink-0 @[34rem]:size-16";
 
 function AgainstAccordion({
   night,
@@ -192,7 +197,7 @@ function AgainstAccordion({
     ? "border-v3-cream/25 bg-v3-night text-v3-cream"
     : "border-v3-ink/30 bg-white text-v3-ink";
   return (
-    <details className="group/against mt-2.5">
+    <details className="@container group/against mt-2.5">
       <summary
         onClick={() => playRetroSelectSound()}
         className={`flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 border-2 px-2.5 py-1.5 [&::-webkit-details-marker]:hidden ${face}`}
@@ -236,9 +241,10 @@ function BlueAccordion({
         <Image
           src={fight.sprite}
           alt=""
-          width={40}
-          height={40}
-          className="pixelated pointer-events-none size-10 shrink-0"
+          width={64}
+          height={64}
+          loading="eager"
+          className={`pointer-events-none ${BATTLE_SPRITE_CLASS}`}
         />
         <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
           <span className="v3-font-pixel text-[0.75rem] font-bold uppercase">Blue</span>
@@ -252,7 +258,7 @@ function BlueAccordion({
         <span aria-hidden="true" className="v3-font-pixel shrink-0 group-open/blue:hidden">▾</span>
         <span aria-hidden="true" className="v3-font-pixel hidden shrink-0 group-open/blue:inline">▴</span>
       </summary>
-      <div className="mt-1.5 flex flex-col gap-1.5">
+      <div className={`mt-1.5 ${BATTLE_GRID_CLASS}`}>
         {BLUE_FIGHTS.map((item) => (
           <ChoiceButton
             key={item.id}
@@ -304,22 +310,24 @@ function ChoiceButton({
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`v3-font-pixel flex min-h-11 cursor-pointer items-center gap-2 rounded-none border-2 px-2.5 py-1.5 text-left text-[0.75rem] font-bold uppercase transition-colors ${sprite ? "w-full" : ""} ${face}`}
+      className={`v3-font-pixel flex min-h-11 cursor-pointer items-center gap-1.5 rounded-none border-2 px-2 py-1.5 text-left text-[0.75rem] font-bold uppercase transition-colors @[34rem]:gap-2 @[34rem]:px-2.5 ${sprite ? "w-full" : ""} ${face}`}
     >
       {sprite ? (
         <Image
           src={sprite}
           alt=""
-          width={80}
-          height={80}
+          width={64}
+          height={64}
           loading="eager"
-          className="pixelated h-20 w-20 shrink-0"
+          className={BATTLE_SPRITE_CLASS}
         />
       ) : null}
-      <span className="flex flex-col items-start gap-0.5">
+      <span className="flex min-w-0 flex-col items-start gap-0.5">
         <span>{children}</span>
         {detail ? (
-          <span className="text-[0.625rem] font-semibold tracking-normal normal-case">{detail}</span>
+          <span className="text-[0.625rem] leading-tight font-semibold tracking-normal normal-case">
+            {detail}
+          </span>
         ) : null}
       </span>
     </button>
