@@ -39,6 +39,8 @@ import { allowlistFor, JOURNEY_EMPTY_MESSAGE } from "@/features/journey/journey"
 import { useJourney } from "@/features/journey/use-journey";
 import { useNoEvolutionPreference } from "@/features/pokemon/use-no-evolution";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
+import { SaveTeamButton } from "@/components/team-save-bar";
+import type { TeamEditorStatus } from "@/features/teams/editor";
 
 export type MobileRecommendationsProps = {
   allyTeam: Pokemon[];
@@ -54,6 +56,11 @@ export type MobileRecommendationsProps = {
   onBack: () => void;
   onShare: () => void;
   onApplyOpponent: (team: Pokemon[]) => void;
+  saveStatus: TeamEditorStatus;
+  saveBusy: boolean;
+  saveError?: string | null;
+  openTeamName?: string | null;
+  onSaveTeam: () => void;
 };
 
 export function MobileRecommendations({
@@ -70,6 +77,11 @@ export function MobileRecommendations({
   onBack,
   onShare,
   onApplyOpponent,
+  saveStatus,
+  saveBusy,
+  saveError = null,
+  openTeamName = null,
+  onSaveTeam,
 }: MobileRecommendationsProps) {
   const journey = useJourney();
   const allowIds = allowlistFor(journey);
@@ -201,6 +213,13 @@ export function MobileRecommendations({
         </Button>
 
         <div className="flex flex-wrap items-center gap-2">
+          <SaveTeamButton
+            status={saveStatus}
+            count={allyTeam.length}
+            busy={saveBusy}
+            openName={openTeamName}
+            onSave={onSaveTeam}
+          />
           <Button
             type="button"
             v3Tone="cream"
@@ -223,6 +242,15 @@ export function MobileRecommendations({
           </Button>
         </div>
       </div>
+
+      {saveError ? (
+        <p
+          role="alert"
+          className="v3-caption border-b-2 border-v3-red bg-v3-red-soft px-3 py-1 text-[0.75rem] font-semibold text-v3-red"
+        >
+          {saveError}
+        </p>
+      ) : null}
 
       {/* Conteúdo */}
       <div className="flex-1 p-[min(1rem,3.5vw)] pb-20">

@@ -279,6 +279,11 @@ export function MobilePokeSadApp({
               setActiveStep?.("arena");
             }}
             onShare={onShare}
+            saveStatus={library.status}
+            saveBusy={library.busy}
+            saveError={library.barError}
+            openTeamName={openTeam?.name ?? null}
+            onSaveTeam={library.askSave}
             onApplyOpponent={(team) =>
               setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }))
             }

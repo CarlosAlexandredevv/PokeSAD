@@ -787,6 +787,14 @@ export function PokeSadApp({
               onRegionsChange={setRegions}
               onShare={() => void shareAnalysis()}
               onGoToBattle={() => handleStepChange("battle")}
+              openTeam={openTeam}
+              suggestedTeamName={suggestedTeamName}
+              onOpenTeamChange={handleOpenTeamChange}
+              onApplyTeam={applySavedTeam}
+              onAllyTeamChange={(team) =>
+                setBattleSetup((prev) => ({ ...prev, team }))
+              }
+              teamSource={teamSource}
               onApplyOpponent={(team) => {
                 setBattleSetup((prev) => ({ ...prev, opponent: team, mode: "opponent" }));
               }}

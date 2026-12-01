@@ -4,6 +4,8 @@ import {
   STATUS_LABEL,
   canSave,
   leaveActionLabel,
+  saveTeamEnabled,
+  saveTeamTitle,
   leaveChoices,
   swapNeighbor,
   teamStatus,
@@ -26,6 +28,20 @@ test("canSave aceita 1 e 6 e recusa 0 e 7", () => {
   assert.equal(canSave(1), true);
   assert.equal(canSave(6), true);
   assert.equal(canSave(7), false);
+});
+
+test("salvar o time só fica disponível com elenco válido ainda não gravado", () => {
+  assert.equal(saveTeamEnabled("unsaved", 3), true);
+  assert.equal(saveTeamEnabled("dirty", 6), true);
+  assert.equal(saveTeamEnabled("saved", 3), false);
+  assert.equal(saveTeamEnabled("empty", 0), false);
+  assert.equal(saveTeamEnabled("unsaved", 0), false);
+  assert.equal(saveTeamEnabled("dirty", 7), false);
+  assert.equal(saveTeamTitle("unsaved", 3, null), "Salvar o time atual.");
+  assert.equal(saveTeamTitle("dirty", 4, "Azul"), 'Salvar alterações em "Azul".');
+  assert.equal(saveTeamTitle("saved", 4, "Azul"), 'Time "Azul" já está salvo.');
+  assert.equal(saveTeamTitle("saved", 4, null), "Time já salvo.");
+  assert.equal(saveTeamTitle("empty", 0, null), "O time precisa ter entre 1 e 6 Pokémon para salvar.");
 });
 
 test("saved e empty não pedem aviso", () => {
