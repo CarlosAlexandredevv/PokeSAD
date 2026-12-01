@@ -27,6 +27,7 @@ import {
 import { SwapMemberSelector } from "@/components/swap-member-selector";
 import { getRecommendations, type ScoredPokemon } from "@/features/engine/recommend";
 import {
+  evaluateTeamMembers,
   getSwapRecommendations,
   type ScoredSwapCandidate,
 } from "@/features/engine/swap";
@@ -153,8 +154,24 @@ export function MobileRecommendations({
     withoutEvolutions,
   ]);
 
+  const swapChoiceOpen =
+    isTeamFull &&
+    selectedOutgoingId !== null &&
+    allyTeam.some((pokemon) => pokemon.id === selectedOutgoingId);
+
   const swapResult = useMemo(() => {
     if (!isTeamFull || missingOpponent) return null;
+    if (!swapChoiceOpen || selectedOutgoingId === null) {
+      const diagnosis = evaluateTeamMembers(allyTeam, opponentTeam, mode, normalizedWeights);
+      return {
+        mode,
+        members: diagnosis.members,
+        weakestMemberId: diagnosis.weakestMemberId,
+        outgoing: null,
+        ranking: [],
+        hasUpgrade: false,
+      };
+    }
     return getSwapRecommendations(allyTeam, opponentTeam, mode, normalizedWeights, {
       outgoingId: selectedOutgoingId,
       limit: 15,
@@ -166,6 +183,7 @@ export function MobileRecommendations({
   }, [
     isTeamFull,
     missingOpponent,
+    swapChoiceOpen,
     allyTeam,
     opponentTeam,
     mode,
@@ -179,10 +197,12 @@ export function MobileRecommendations({
   ]);
 
   const candidates: readonly (ScoredPokemon | ScoredSwapCandidate)[] = isTeamFull
-    ? (swapResult?.ranking ?? [])
+    ? swapChoiceOpen
+      ? (swapResult?.ranking ?? [])
+      : []
     : (standardResult?.ranking ?? []);
   const activeOutgoing =
-    isTeamFull && !missingOpponent ? (swapResult?.outgoing ?? null) : null;
+    swapChoiceOpen && !missingOpponent ? (swapResult?.outgoing ?? null) : null;
   const bestChoice = candidates[0];
   const otherChoices = candidates.slice(1);
   const allyIds = useMemo(() => new Set(allyTeam.map((p) => p.id)), [allyTeam]);
@@ -192,7 +212,9 @@ export function MobileRecommendations({
       <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {missingOpponent
           ? "Nenhum oponente definido."
-          : isTeamFull && activeOutgoing
+          : isTeamFull && !swapChoiceOpen
+            ? "Diagnóstico do time completo. Nenhum membro marcado para sair."
+            : isTeamFull && activeOutgoing
             ? `${candidates.length} substitutos disponíveis para ${activeOutgoing.pokemon.name}.${
                 bestChoice
                   ? ` Primeiro colocado: ${bestChoice.pokemon.name}, pontuação ${bestChoice.score.toFixed(1)}.`
@@ -259,14 +281,18 @@ export function MobileRecommendations({
             PASSO 2 · DECISÃO
           </span>
           <h1 className="v3-title-panel mt-1 text-[min(1.125rem,5.2vw)] text-v3-cream">
-            {isTeamFull && activeOutgoing
+            {isTeamFull && !swapChoiceOpen
+              ? "DIAGNÓSTICO DO TIME"
+              : isTeamFull && activeOutgoing
               ? swapResult?.hasUpgrade
                 ? "SUBSTITUTOS RECOMENDADOS"
                 : "SIMULAÇÃO DE TROCA"
               : "TOP RECOMENDAÇÕES"}
           </h1>
           <p className="v3-caption mt-1 text-v3-cream/80 [overflow-wrap:anywhere]">
-            {isTeamFull && activeOutgoing ? (
+            {isTeamFull && !swapChoiceOpen ? (
+              "O time de 6 permanece. Toque em um membro para simular uma troca."
+            ) : isTeamFull && activeOutgoing ? (
               <>
                 Substituir{" "}
                 <span className="capitalize">{activeOutgoing.pokemon.name}</span> no time
@@ -303,19 +329,21 @@ export function MobileRecommendations({
           </div>
         ) : (
           <>
-            {isTeamFull && swapResult?.outgoing && (
+            {isTeamFull && swapResult && swapResult.members.length > 0 && (
               <div className="mb-4">
                 <SwapMemberSelector
                   members={swapResult.members}
-                  selectedOutgoingId={swapResult.outgoing.pokemon.id}
+                  selectedOutgoingId={swapChoiceOpen ? selectedOutgoingId : null}
                   onSelectOutgoing={setSelectedOutgoingId}
-                  hasUpgrade={swapResult.hasUpgrade}
-                  bestDelta={swapResult.ranking[0]?.scoreDelta ?? null}
+                  hasUpgrade={swapChoiceOpen && swapResult.hasUpgrade}
+                  bestDelta={
+                    swapChoiceOpen ? (swapResult.ranking[0]?.scoreDelta ?? null) : null
+                  }
                 />
               </div>
             )}
 
-            {candidates.length === 0 ? (
+            {isTeamFull && !swapChoiceOpen ? null : candidates.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-none border-4 border-v3-ink bg-v3-cream p-6 text-center text-v3-ink">
                 <Info className="mb-2 size-8 text-v3-blue" />
                 <p className="v3-font-pixel text-[1rem] font-bold uppercase">

@@ -9,8 +9,8 @@ import type { TeamMemberEvaluation } from "@/features/engine/swap";
 
 export type SwapMemberSelectorProps = {
   members: readonly TeamMemberEvaluation[];
-  selectedOutgoingId: number;
-  onSelectOutgoing: (pokemonId: number) => void;
+  selectedOutgoingId: number | null;
+  onSelectOutgoing: (pokemonId: number | null) => void;
   hasUpgrade: boolean;
   bestDelta: number | null;
 };
@@ -31,9 +31,10 @@ export function SwapMemberSelector({
   if (members.length === 0) return null;
 
   const selected =
-    members.find((member) => member.pokemon.id === selectedOutgoingId) ??
-    members.find((member) => member.isWeakest) ??
-    members[0];
+    selectedOutgoingId === null
+      ? null
+      : members.find((member) => member.pokemon.id === selectedOutgoingId) ?? null;
+  const weakest = members.find((member) => member.isWeakest) ?? members[0];
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let step = 0;
@@ -49,13 +50,13 @@ export function SwapMemberSelector({
     const nextIndex = (index + step + members.length) % members.length;
     const nextMember = members[nextIndex];
     radioRefs.current[nextIndex]?.focus();
-    if (nextMember.pokemon.id !== selected.pokemon.id) {
+    if (nextMember.pokemon.id !== selected?.pokemon.id) {
       playRetroSelectSound();
       onSelectOutgoing(nextMember.pokemon.id);
     }
   }
 
-  const selectedScore = formatPtBr(selected.score);
+  const selectedScore = selected ? formatPtBr(selected.score) : null;
   const displayDelta =
     bestDelta !== null ? Math.round(bestDelta * 10) / 10 || 0 : null;
   const formattedDelta =
@@ -66,7 +67,7 @@ export function SwapMemberSelector({
       data-slot="swap-member-selector"
       tone="cream"
       headerTone="gold"
-      headerTitle="DIAGNÓSTICO · QUEM SAI?"
+      headerTitle={selected ? "DIAGNÓSTICO · QUEM SAI?" : "DIAGNÓSTICO DO TIME"}
       headerRight={
         <span className="v3-font-mono text-[0.875rem] font-bold tabular-nums text-v3-ink">
           TIME 6/6
@@ -76,8 +77,8 @@ export function SwapMemberSelector({
     >
       <div className="flex flex-col gap-3 p-4">
         <p className="v3-caption text-v3-ink-2">
-          Selecione qual membro deseja simular substituir. O SAD destaca
-          automaticamente o elo mais fraco pelos critérios atuais.
+          O elo mais fraco fica em destaque. O time permanece até você escolher
+          um membro para simular a troca.
         </p>
 
         <div
@@ -86,7 +87,7 @@ export function SwapMemberSelector({
           className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-2.5"
         >
           {members.map((member, index) => {
-            const isSelected = member.pokemon.id === selected.pokemon.id;
+            const isSelected = selected?.pokemon.id === member.pokemon.id;
             const scoreLabel = formatPtBr(member.score);
 
             return (
@@ -98,12 +99,11 @@ export function SwapMemberSelector({
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
-                tabIndex={isSelected ? 0 : -1}
+                tabIndex={selected ? (isSelected ? 0 : -1) : index === 0 ? 0 : -1}
                 onKeyDown={(event) => handleKeyDown(event, index)}
                 onClick={() => {
-                  if (isSelected) return;
                   playRetroSelectSound();
-                  onSelectOutgoing(member.pokemon.id);
+                  onSelectOutgoing(isSelected ? null : member.pokemon.id);
                 }}
                 className={`flex w-full cursor-pointer flex-col items-center justify-between gap-2 rounded-none border-2 p-2.5 text-center text-v3-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-v3-ink ${
                   isSelected
@@ -179,7 +179,13 @@ export function SwapMemberSelector({
             hasUpgrade ? "border-v3-green" : "border-v3-blue"
           }`}
         >
-          {hasUpgrade && displayDelta !== null && displayDelta > 0 ? (
+          {!selected ? (
+            <>
+              <span className="font-bold text-v3-blue">ELO MAIS FRACO:</span>{" "}
+              <span className="font-bold capitalize">{weakest.pokemon.name}</span>{" "}
+              ({formatPtBr(weakest.score)} pts). O time de 6 permanece.
+            </>
+          ) : hasUpgrade && displayDelta !== null && displayDelta > 0 ? (
             <>
               <span className="font-bold text-v3-green">
                 ▲ UPGRADE DISPONÍVEL:
