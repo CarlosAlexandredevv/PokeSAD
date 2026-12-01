@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Image from "@/components/accessible-image";
 import { V3Panel } from "@/components/ui/8bit/v3-panel";
 import { Button } from "@/components/ui/8bit/button";
-import { Badge } from "@/components/ui/8bit/badge";
 import { useToast } from "@/components/ui/retro-toast";
 import {
   heartbeatAction,
@@ -18,7 +17,6 @@ import { TRAINERS, getTrainer, type TrainerId } from "@/features/trainers/traine
 import type { Pokemon } from "@/features/pokemon/pool";
 import { getPokemonById } from "@/features/pokemon/pool";
 import { playRetroSelectSound, playRetroHopSound } from "@/features/audio/sound-effects";
-import { Swords, UserCheck, Bot, RefreshCw, Trophy, Zap, AlertCircle } from "lucide-react";
 
 export type BattleLobbyProps = {
   myTeam: Pokemon[];
@@ -187,112 +185,95 @@ export function BattleLobby({
     });
   }
 
+  const waitingFor = onlineTrainers.find((trainer) => trainer.userId === sentToUserId);
+
   return (
-    <div className="flex w-full flex-col gap-5 p-2 sm:p-4">
-      {/* Top Header Card */}
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 p-2 sm:p-4">
       <V3Panel
         tone="night"
-        headerTitle={
-          <div className="flex items-center gap-2">
-            <Swords className="size-5 text-v3-gold" />
-            <span className="v3-font-pixel text-[13px] tracking-wider uppercase text-v3-gold">
-              Saguão de Treinadores PVP Online
-            </span>
-          </div>
-        }
+        headerTitle="Saguão"
+        headerTone="gold"
         headerRight={
-          <div className="flex items-center gap-2">
-            <span className="flex size-2 rounded-full bg-v3-green animate-pulse" />
-            <span className="v3-font-pixel text-[11px] uppercase text-v3-cream">
-              Ao Vivo
-            </span>
-          </div>
+          <span className="v3-font-pixel text-[0.75rem] font-bold tracking-[0.08em] text-v3-ink uppercase">
+            {onlineTrainers.length} na sala
+          </span>
         }
       >
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 p-4">
-          <div className="flex items-center gap-4">
-            <div className="relative size-16 shrink-0 border-2 border-v3-ink bg-v3-night-2 p-1">
+        <div className="flex flex-col gap-4 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="size-16 shrink-0 border-4 border-v3-ink bg-v3-night p-1">
               <Image
                 src={`/trainers/${currentTrainer.id}.png`}
-                alt={currentTrainer.name}
+                alt=""
                 width={64}
                 height={64}
                 className="pixelated size-full object-contain"
               />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="v3-font-pixel text-base font-bold text-v3-cream">
-                  {currentTrainer.name}
-                </span>
-                <Badge variant="outline" className="text-[10px] text-v3-gold border-v3-gold">
-                  {currentTrainer.title}
-                </Badge>
-              </div>
-              <p className="v3-font-pixel text-[11px] text-v3-cream/70">
-                Seu Time: {myTeam.length}/6 Pokémon prontos para o combate
+            <div className="min-w-0">
+              <p className="v3-font-pixel truncate text-[1rem] font-bold text-v3-cream">
+                {currentTrainer.name}
               </p>
-              <div className="mt-2 flex items-center gap-1.5 flex-wrap">
+              <p className="v3-caption text-v3-gold">{currentTrainer.title}</p>
+              <p className="v3-caption mt-1 text-v3-cream">
+                {myTeam.length === 0
+                  ? "Monte pelo menos 1 Pokémon na arena para duelar."
+                  : `${myTeam.length} de 6 prontos`}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1">
                 {myTeam.map((poke) => (
-                  <div
-                    key={poke.id}
-                    title={poke.name}
-                    className="size-8 border border-v3-ink bg-v3-night p-0.5"
-                  >
+                  <span key={poke.id} title={poke.name} className="size-8 border-2 border-v3-ink bg-v3-night p-0.5">
                     <Image
                       src={poke.sprite}
                       alt={poke.name}
-                      width={32}
-                      height={32}
+                      width={28}
+                      height={28}
                       className="pixelated size-full object-contain"
                     />
-                  </div>
+                  </span>
                 ))}
               </div>
             </div>
           </div>
-
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={onBackToArena}
-              className="v3-font-pixel text-xs uppercase"
-            >
-              Voltar à Arena
-            </Button>
-          </div>
+          <Button type="button" v3Tone="cream" className="min-h-11 shrink-0" onClick={onBackToArena}>
+            Voltar à arena
+          </Button>
         </div>
       </V3Panel>
 
-      {/* Incoming Challenge Alert Modal */}
+      {waitingFor && (
+        <p className="v3-caption border-4 border-v3-ink bg-v3-night px-3 py-2 text-v3-gold" role="status">
+          Desafio enviado para {waitingFor.trainerName}. A sala espera a resposta.
+        </p>
+      )}
+
       {incomingChallenge && (
-        <div className="animate-bounce border-4 border-v3-ink bg-v3-gold p-4 text-v3-ink shadow-2xl">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <Zap className="size-6 text-v3-ink" />
-              <div>
-                <span className="v3-font-pixel text-sm font-bold uppercase">
-                  Desafio de Batalha Recebido!
-                </span>
-                <p className="v3-font-pixel text-xs">
-                  O treinador <strong>{incomingChallenge.fromTrainerName}</strong> desafiou você para um duelo!
-                </p>
-              </div>
+        <div className="border-4 border-v3-ink bg-v3-gold p-3 text-v3-ink sm:p-4" role="alert">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="v3-font-pixel text-[0.875rem] font-bold tracking-[0.06em] uppercase">
+                Desafio recebido
+              </p>
+              <p className="v3-body mt-1 text-[0.9375rem]">
+                {incomingChallenge.fromTrainerName} quer duelar com o time que está na arena.
+              </p>
             </div>
             <div className="flex gap-2">
               <Button
-                variant="default"
+                type="button"
+                v3Tone="green"
                 disabled={isPending}
+                className="min-h-11 flex-1 sm:flex-none"
                 onClick={() => handleRespond(true)}
-                className="v3-font-pixel bg-v3-green text-white hover:bg-v3-green/90 text-xs uppercase"
               >
-                Aceitar Duelo!
+                Aceitar
               </Button>
               <Button
-                variant="destructive"
+                type="button"
+                v3Tone="red"
                 disabled={isPending}
+                className="min-h-11 flex-1 sm:flex-none"
                 onClick={() => handleRespond(false)}
-                className="v3-font-pixel text-xs uppercase"
               >
                 Recusar
               </Button>
@@ -301,87 +282,67 @@ export function BattleLobby({
         </div>
       )}
 
-      {/* Main Grid: Online Players & Solo Practice */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Online Trainers List */}
-        <V3Panel
-          tone="cream"
-          headerTitle={
-            <div className="flex items-center gap-2">
-              <UserCheck className="size-4 text-v3-blue" />
-              <span className="v3-font-pixel text-xs font-bold uppercase text-v3-ink">
-                Treinadores no Saguão ({onlineTrainers.length})
-              </span>
-            </div>
-          }
-        >
-          <div className="p-3 flex flex-col gap-3 min-h-[220px]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <V3Panel tone="cream" headerTitle={`Na sala (${onlineTrainers.length})`} headerTone="blue">
+          <div className="flex min-h-56 flex-col gap-2 p-3">
             {onlineTrainers.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-8 text-center text-v3-ink/70">
-                <AlertCircle className="size-8 text-v3-ink/40 mb-2" />
-                <p className="v3-font-pixel text-xs font-bold uppercase">
-                  Nenhum outro jogador no saguão agora.
+              <div className="flex flex-1 flex-col items-start justify-center gap-2 border-2 border-dashed border-v3-ink/40 p-4">
+                <p className="v3-font-pixel text-[0.875rem] font-bold text-v3-ink uppercase">
+                  Sala vazia
                 </p>
-                <p className="v3-font-pixel text-[11px] text-v3-ink/60 mt-1 max-w-sm">
-                  Deixe esta tela aberta enquanto outros treinadores entram, ou pratique imediatamente no modo Treino com IA ao lado!
+                <p className="v3-caption max-w-sm text-v3-ink">
+                  Deixe esta tela aberta. Quem entrar aparece aqui. Enquanto isso, o treino contra um mestre está ao lado.
                 </p>
               </div>
             ) : (
               onlineTrainers.map((trainer) => {
                 const isSent = sentToUserId === trainer.userId;
+                const shown = trainer.pokemonIds.slice(0, 6);
                 return (
                   <div
                     key={trainer.userId}
-                    className="flex items-center justify-between border-2 border-v3-ink bg-v3-cream-2 p-2.5"
+                    className="flex flex-col gap-3 border-4 border-v3-ink bg-v3-cream-2 p-3 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="size-11 border border-v3-ink bg-v3-cream p-0.5">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="size-12 shrink-0 border-2 border-v3-ink bg-v3-cream p-0.5">
                         <Image
                           src={`/trainers/${trainer.trainerId}.png`}
-                          alt={trainer.trainerName}
+                          alt=""
                           width={44}
                           height={44}
                           className="pixelated size-full object-contain"
                         />
                       </div>
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="v3-font-pixel text-xs font-bold text-v3-ink">
-                            {trainer.trainerName}
-                          </span>
-                          <span className="size-2 rounded-full bg-v3-green" />
-                        </div>
-                        <div className="flex items-center gap-1 mt-1">
-                          {trainer.pokemonIds.slice(0, 4).map((id) => {
-                            const p = getPokemonById(id);
-                            if (!p) return null;
+                      <div className="min-w-0">
+                        <p className="v3-font-pixel truncate text-[0.875rem] font-bold text-v3-ink">
+                          {trainer.trainerName}
+                        </p>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {shown.map((id) => {
+                            const pokemon = getPokemonById(id);
+                            if (!pokemon) return null;
                             return (
                               <Image
                                 key={id}
-                                src={p.sprite}
-                                alt={p.name}
-                                width={20}
-                                height={20}
-                                className="pixelated size-5"
+                                src={pokemon.sprite}
+                                alt={pokemon.name}
+                                width={22}
+                                height={22}
+                                className="pixelated size-5 border border-v3-ink bg-white"
                               />
                             );
                           })}
-                          {trainer.pokemonIds.length > 4 && (
-                            <span className="v3-font-pixel text-[9px] text-v3-ink/60">
-                              +{trainer.pokemonIds.length - 4}
-                            </span>
-                          )}
                         </div>
                       </div>
                     </div>
-
                     <Button
-                      variant={isSent ? "secondary" : "default"}
-                      disabled={isPending || isSent}
+                      type="button"
+                      v3Tone={isSent ? "cream" : "blue"}
+                      disabled={isPending || isSent || myTeam.length === 0}
                       onClick={() => handleSendChallenge(trainer)}
-                      className="v3-font-pixel text-[11px] uppercase tracking-wider"
+                      className="min-h-11 w-full sm:w-auto"
                     >
-                      {isSent ? "Aguardando..." : "Desafiar ⚔️"}
+                      {isSent ? "Aguardando" : "Desafiar"}
                     </Button>
                   </div>
                 );
@@ -390,56 +351,38 @@ export function BattleLobby({
           </div>
         </V3Panel>
 
-        {/* Solo Battle / Bot Practice */}
-        <V3Panel
-          tone="cream"
-          headerTitle={
-            <div className="flex items-center gap-2">
-              <Bot className="size-4 text-v3-red" />
-              <span className="v3-font-pixel text-xs font-bold uppercase text-v3-ink">
-                Treino Rápido com Mestres (IA)
-              </span>
-            </div>
-          }
-        >
-          <div className="p-3 flex flex-col gap-2.5">
-            <p className="v3-font-pixel text-[11px] text-v3-ink/80 mb-1">
-              Teste seu time instantaneamente contra a inteligência artificial dos melhores treinadores do mundo Pokémon:
+        <V3Panel tone="cream" headerTitle="Treino com mestres" headerTone="red">
+          <div className="flex flex-col gap-3 p-3">
+            <p className="v3-caption text-v3-ink">
+              O mestre joga na hora, com um time fixo. Serve para testar o seu antes de chamar alguém.
             </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {BOT_ROSTER.map((bot) => (
-                <div
-                  key={bot.id}
-                  className="flex flex-col justify-between border-2 border-v3-ink bg-v3-cream-2 p-2.5"
-                >
-                  <div className="flex items-center gap-2.5 mb-2">
-                    <div className="size-10 border border-v3-ink bg-v3-cream p-0.5">
+                <div key={bot.id} className="flex flex-col gap-2 border-4 border-v3-ink bg-v3-cream-2 p-3">
+                  <div className="flex items-center gap-2">
+                    <div className="size-12 shrink-0 border-2 border-v3-ink bg-v3-cream p-0.5">
                       <Image
                         src={`/trainers/${bot.id}.png`}
-                        alt={bot.name}
-                        width={40}
-                        height={40}
+                        alt=""
+                        width={44}
+                        height={44}
                         className="pixelated size-full object-contain"
                       />
                     </div>
-                    <div>
-                      <span className="v3-font-pixel text-xs font-bold text-v3-ink">
-                        {bot.name}
-                      </span>
-                      <p className="v3-font-pixel text-[9px] text-v3-ink/70">
-                        {bot.title}
-                      </p>
+                    <div className="min-w-0">
+                      <p className="v3-font-pixel text-[0.875rem] font-bold text-v3-ink">{bot.name}</p>
+                      <p className="v3-caption text-v3-ink">{bot.title}</p>
                     </div>
                   </div>
-
+                  <p className="v3-caption text-v3-ink-2">“{bot.quote}”</p>
                   <Button
-                    variant="outline"
-                    disabled={isPending}
+                    type="button"
+                    v3Tone="night"
+                    disabled={isPending || myTeam.length === 0}
                     onClick={() => handleStartSolo(bot.id)}
-                    className="v3-font-pixel text-[10px] uppercase w-full bg-v3-night text-v3-cream hover:bg-v3-night-2"
+                    className="min-h-11 w-full"
                   >
-                    Batalhar Agora ⚔️
+                    Batalhar
                   </Button>
                 </div>
               ))}
