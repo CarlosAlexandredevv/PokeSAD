@@ -32,7 +32,12 @@ import { useJourney } from "@/features/journey/use-journey";
 import { useNoEvolutionPreference } from "@/features/pokemon/use-no-evolution";
 import { JourneyPanel } from "@/components/journey-panel";
 import { CardAccordion } from "@/components/card-accordion";
+import { ArenaDialogs } from "@/components/arena-dialogs";
+import { SaveTeamButton } from "@/components/team-save-bar";
 import { playRetroConfirmSound, playRetroSelectSound } from "@/features/audio/sound-effects";
+import { useTeamLibrary } from "@/features/teams/use-team-library";
+import type { OpenTeam, SavedTeam } from "@/features/teams/types";
+import type { TeamLibrarySource } from "@/features/teams/library-source";
 import { FullTeamSkeleton, RankingSkeleton } from "@/components/loading-skeletons";
 import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 
@@ -52,6 +57,12 @@ type RecommendationViewProps = {
   onShare: () => void;
   onApplyOpponent: (team: Pokemon[]) => void;
   onGoToBattle?: () => void;
+  openTeam: OpenTeam | null;
+  suggestedTeamName?: string | null;
+  onOpenTeamChange: (team: OpenTeam | null) => void;
+  onApplyTeam: (team: SavedTeam, pokemon: Pokemon[]) => void;
+  onAllyTeamChange: (team: Pokemon[]) => void;
+  teamSource?: TeamLibrarySource;
 };
 
 type SnapshotState = {
@@ -143,6 +154,12 @@ export function RecommendationView({
   onShare,
   onApplyOpponent,
   onGoToBattle,
+  openTeam,
+  suggestedTeamName = null,
+  onOpenTeamChange,
+  onApplyTeam,
+  onAllyTeamChange,
+  teamSource,
 }: RecommendationViewProps) {
   const journey = useJourney();
   const allowIds = allowlistFor(journey);
@@ -156,6 +173,15 @@ export function RecommendationView({
     return window.localStorage.getItem("pokesad-box-filter") === "on";
   });
   const { withoutEvolutions, toggleWithoutEvolutions } = useNoEvolutionPreference();
+  const library = useTeamLibrary({
+    allyTeam,
+    setAllyTeam: onAllyTeamChange,
+    openTeam,
+    suggestedName: suggestedTeamName,
+    onOpenTeamChange,
+    onApplyTeam,
+    source: teamSource,
+  });
 
   function toggleUseBox() {
     playRetroSelectSound();
@@ -346,6 +372,13 @@ export function RecommendationView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <SaveTeamButton
+            status={library.status}
+            count={allyTeam.length}
+            busy={library.busy}
+            openName={openTeam?.name ?? null}
+            onSave={library.askSave}
+          />
           {onGoToBattle && (
             <Button
               type="button"
@@ -371,6 +404,15 @@ export function RecommendationView({
           </Button>
         </div>
       </div>
+
+      {library.barError ? (
+        <p
+          role="alert"
+          className="v3-caption border-2 border-v3-red bg-v3-red-soft px-2 py-1 text-[0.75rem] font-semibold text-v3-red"
+        >
+          {library.barError}
+        </p>
+      ) : null}
 
       {/* Painel retrátil de Pesos */}
       {showSliders && (
@@ -957,6 +999,8 @@ export function RecommendationView({
           </div>
         </div>
       </div>
+
+      <ArenaDialogs library={library} openTeam={openTeam} allyCount={allyTeam.length} />
     </div>
   );
 }

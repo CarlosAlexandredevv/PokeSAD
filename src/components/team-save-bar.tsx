@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Plus, Copy, Pencil, Check, X, ShieldAlert, MoreVertical, FolderOpen, Share2 } from "lucide-react";
+import { Button } from "@/components/ui/8bit/button";
 import { TEAM_NAME_MAX } from "@/features/teams/types";
-import { type TeamEditorStatus, canSave } from "@/features/teams/editor";
+import { type TeamEditorStatus, canSave, saveTeamEnabled, saveTeamTitle } from "@/features/teams/editor";
 import { playRetroSelectSound } from "@/features/audio/sound-effects";
 
 export type TeamSaveBarProps = {
@@ -322,6 +323,70 @@ export function TeamSaveBar({
           <span>{renameError || actionError}</span>
         </div>
       )}
+    </div>
+  );
+}
+
+const SAVE_STATUS_BADGE: Record<
+  Exclude<TeamEditorStatus, "empty">,
+  { label: string; className: string }
+> = {
+  saved: {
+    label: "SALVO",
+    className: "border-v3-green bg-v3-green text-white",
+  },
+  dirty: {
+    label: "NÃO SALVO",
+    className: "border-v3-ink bg-v3-gold text-v3-ink",
+  },
+  unsaved: {
+    label: "NÃO GRAVADO",
+    className: "border-v3-gold bg-v3-gold/30 text-v3-ink",
+  },
+};
+
+export type SaveTeamButtonProps = {
+  status: TeamEditorStatus;
+  count: number;
+  busy: boolean;
+  openName?: string | null;
+  onSave: () => void;
+};
+
+export function SaveTeamButton({
+  status,
+  count,
+  busy,
+  openName = null,
+  onSave,
+}: SaveTeamButtonProps) {
+  const saveEnabled = saveTeamEnabled(status, count);
+  const badge = status === "empty" ? null : SAVE_STATUS_BADGE[status];
+  const title = saveTeamTitle(status, count, openName);
+
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {badge ? (
+        <span
+          data-slot="team-status-badge"
+          data-status={status}
+          className={`v3-font-pixel rounded-none border-2 px-2 py-0.5 text-[0.75rem] font-bold uppercase ${badge.className}`}
+        >
+          {badge.label}
+        </span>
+      ) : null}
+      <Button
+        type="button"
+        v3Tone="gold"
+        size="sm"
+        disabled={!saveEnabled || busy}
+        onClick={onSave}
+        title={title}
+        aria-label={title}
+        data-slot="save-team-button"
+      >
+        SALVAR TIME
+      </Button>
     </div>
   );
 }

@@ -29,6 +29,23 @@ export function canSave(count: number): boolean {
   return count >= 1 && count <= 6;
 }
 
+export function saveTeamEnabled(status: TeamEditorStatus, count: number): boolean {
+  return (status === "unsaved" || status === "dirty") && canSave(count);
+}
+
+export function saveTeamTitle(
+  status: TeamEditorStatus,
+  count: number,
+  openName?: string | null,
+): string {
+  if (!canSave(count)) return "O time precisa ter entre 1 e 6 Pokémon para salvar.";
+  if (status === "saved") {
+    return openName ? `Time "${openName}" já está salvo.` : "Time já salvo.";
+  }
+  if (openName) return `Salvar alterações em "${openName}".`;
+  return "Salvar o time atual.";
+}
+
 export function leaveChoices(status: TeamEditorStatus, allyCount: number): LeaveChoice[] {
   if (status === "saved" || status === "empty") return [];
   if (canSave(allyCount)) {
