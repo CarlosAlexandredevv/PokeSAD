@@ -441,7 +441,6 @@ export function TeamBuilderArena({
                     error={library.barError}
                   />
                 }
-                footer={<TeamCoveragePanel team={allyTeam} variant="bar" />}
               />
 
               {/* Divisor horizontal com selo VS */}
@@ -496,6 +495,8 @@ export function TeamBuilderArena({
                   </div>
                 }
               />
+
+              <TeamCoveragePanel team={allyTeam} variant="bar" />
             </div>
           ) : (
             /* Página 4: Modo Complementar — 2 colunas: SEU TIME 3x2 + COBERTURA 3x6 */

@@ -114,9 +114,10 @@ export function TeamCoveragePanel({
   }
 
   return (
-    <div
+    <section
       data-tour="coverage"
-      className="relative border-t-2 border-v3-cream-2 bg-v3-cream"
+      aria-label="Cobertura de tipos do time"
+      className="overflow-hidden rounded-none border-4 border-v3-ink bg-v3-cream text-v3-ink v3-bevel-cream"
     >
       <button
         type="button"
@@ -126,7 +127,7 @@ export function TeamCoveragePanel({
           playRetroSelectSound();
           setOpen((current) => !current);
         }}
-        className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-2 text-left transition-colors hover:bg-v3-cream-2/60"
+        className="flex w-full cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-left transition-colors hover:bg-v3-cream-2/60"
       >
         <span className="inline-flex items-center gap-1.5">
           <span className="v3-font-pixel text-[0.875rem] font-bold tracking-[0.08em] uppercase text-v3-ink">
@@ -160,7 +161,7 @@ export function TeamCoveragePanel({
           id={panelId}
           role="region"
           aria-label="Cobertura e fraquezas do time"
-          className="absolute inset-x-0 bottom-full z-30 max-h-[45dvh] overflow-y-auto border-4 border-v3-ink bg-v3-night-2 p-3 text-v3-cream shadow-none"
+          className="max-h-[45dvh] overflow-y-auto border-t-4 border-v3-ink bg-v3-night-2 p-3 text-v3-cream"
         >
           {team.length === 0 ? (
             <p className="v3-caption py-2 text-center text-v3-cream/80">
@@ -208,6 +209,6 @@ export function TeamCoveragePanel({
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }
